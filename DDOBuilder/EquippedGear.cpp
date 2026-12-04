@@ -935,8 +935,13 @@ bool EquippedGear::ProcessClipboardLine(CString line, size_t pif, char* buffer, 
     CString lineCopy(line);
     bool bSuccess = false;
     InventorySlotType st = Inventory_Unknown;
-    // first try and determine which slot this line references
-    if (line.Find("Goggles: ", 0) >= 0)
+    if (line.Find(" - ") == 0)
+    {
+        // an augment line, already applied to the item above it
+        bSuccess = true;
+    }
+    // then try and determine which slot this line references
+    else if (line.Find("Goggles: ", 0) >= 0)
     {
         st = Inventory_Goggles;
         line.Replace("Goggles: ", "");
@@ -1024,7 +1029,7 @@ bool EquippedGear::ProcessClipboardLine(CString line, size_t pif, char* buffer, 
             {
                 CString lineOfText;
                 pif = ExtractLine(&lineOfText, pif, buffer, uSize);
-                if (lineOfText.Find(" - ") >= 0)
+                if (lineOfText.Find(" - ") == 0)
                 {
                     CString augmentText = lineOfText.Right(lineOfText.GetLength() - lineOfText.Find(":") - 2);
                     ApplyClipboardItemAugment(&i, augmentText);
@@ -1038,9 +1043,16 @@ bool EquippedGear::ProcessClipboardLine(CString line, size_t pif, char* buffer, 
             // finally set the item in gear
             SetItem(st, NULL, i);
         }
+        else
+        {
+            // its augment lines are skipped with it
+            CString text;
+            text.Format("   Item not recognised \"%s\"", (LPCTSTR)itemName);
+            GetLog().AddLogEntry(text);
+        }
         bSuccess = true;
     }
-    else
+    else if (!bSuccess)
     {
         CString text;
         text.Format("   Failed to process import line \"%s\"", (LPCTSTR)lineCopy);
