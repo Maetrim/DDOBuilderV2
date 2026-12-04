@@ -1101,6 +1101,15 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
     // "Deadly +11 Competence (ML 32)"
     // "Acid Damage [d6] +9 Enhancement (ML 32)"
     // "Intimidate +20 Enhancement (ML 32)"
+    // "Legendary Dust"
+
+    // pull off the "(ML n)"
+    int mlPos = augmentText.Find("(ML ");
+    if (mlPos >= 0)
+    {
+        augmentText = augmentText.Left(mlPos);
+    }
+    augmentText.Trim();
 
     // break the line up into it's components and we need to find all text
     // items in a given augments compatible augment descriptions
@@ -1124,9 +1133,8 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
         {
             CString element = augmentText.Mid(start, pis - start);
             element.MakeLower();
-            if (element != "(ml")      // ignore these
+            if (element != "")      // runs of spaces
             {
-                element.Replace(")", "");
                 augmentComponents.push_back(element);
             }
             ++pis;      // skip the ' ' we found last
@@ -1135,12 +1143,9 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
     }
     if (augmentComponents.size() > 0)
     {
-        // drop the last augmentComponents element as its the augment level and we don't need that
-        augmentComponents.pop_back();
-        if (augmentComponents.size() > 0
-                && augmentComponents.back() == "enhancement")
+        if (augmentComponents.back() == "enhancement")
         {
-            augmentComponents.pop_back(); // also don't need the "enhancement" field if present
+            augmentComponents.pop_back(); // don't need the "enhancement" field if present
         }
         // now we have the elements, search all augment slots in order on this item
         // to see if we can assign the selection to it, if it does not already have one
