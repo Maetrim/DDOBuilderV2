@@ -988,7 +988,16 @@ bool EquippedGear::ProcessClipboardLine(CString line, size_t pif, char* buffer, 
         // an augment line, already applied to the item above it
         bSuccess = true;
     }
+    else if (ProcessClipboardFiligreeLine(line))
+    {
+        bSuccess = true;
+    }
     // then try and determine which slot this line references
+    else if (line.Find("Quiver: ", 0) == 0)
+    {
+        st = Inventory_Quiver;
+        line.Replace("Quiver: ", "");
+    }
     else if (line.Find("Goggles: ", 0) >= 0)
     {
         st = Inventory_Goggles;
@@ -1387,6 +1396,75 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentLine)
         text.Format("      Augment not recognised \"%s\"", (LPCTSTR)augmentLine);
         GetLog().AddLogEntry(text);
     }
+}
+
+bool EquippedGear::ProcessClipboardFiligreeLine(CString line)
+{
+    // example lines are:
+    // "Filigree 3: Angelic Wings: +1 Charisma (Rare)"
+    // "Artifact Filigree 1: Celerity: +1 Dexterity"
+    bool bFiligreeLine = false;
+    bool bArtifact = false;
+    CString rest;
+    if (line.Find("Artifact Filigree ") == 0)
+    {
+        bFiligreeLine = true;
+        bArtifact = true;
+        rest = line.Mid(18);
+    }
+    else if (line.Find("Filigree ") == 0)
+    {
+        bFiligreeLine = true;
+        rest = line.Mid(9);
+    }
+    if (bFiligreeLine)
+    {
+        int colon = rest.Find(':');
+        int number = colon > 0 ? atoi(rest.Left(colon)) : 0;
+        CString name = colon > 0 ? rest.Mid(colon + 1) : CString("");
+        name.Trim();
+        bool bRare = false;
+        if (name.GetLength() > 6 && name.Right(6).CompareNoCase("(Rare)") == 0)
+        {
+            bRare = true;
+            name = name.Left(name.GetLength() - 6);
+            name.Trim();
+        }
+        size_t maxNumber = bArtifact ? MAX_ARTIFACT_FILIGREE : MAX_FILIGREE;
+        const Filigree& filigree = FindFiligreeByName((LPCTSTR)name);
+        if (number < 1
+                || static_cast<size_t>(number) > maxNumber
+                || name.IsEmpty()
+                || filigree.Name() != (LPCTSTR)name)
+        {
+            CString text;
+            text.Format("   Filigree not recognised \"%s\"", (LPCTSTR)line);
+            GetLog().AddLogEntry(text);
+        }
+        else if (bArtifact)
+        {
+            size_t fi = static_cast<size_t>(number - 1);
+            SetArtifactFiligree(fi, (LPCTSTR)name);
+            if (bRare != IsRareArtifactFiligree(fi))
+            {
+                SetArtifactFiligreeRare(fi, bRare);
+            }
+        }
+        else
+        {
+            size_t fi = static_cast<size_t>(number - 1);
+            if (fi >= NumFiligrees())
+            {
+                SetNumFiligrees(fi + 1);
+            }
+            SetFiligree(fi, (LPCTSTR)name);
+            if (bRare != IsRareFiligree(fi))
+            {
+                SetFiligreeRare(fi, bRare);
+            }
+        }
+    }
+    return bFiligreeLine;
 }
 
 void EquippedGear::UpdateItem(
