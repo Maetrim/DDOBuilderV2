@@ -16,6 +16,72 @@ namespace
     DL_DEFINE_NAMES(EquippedGear_PROPERTIES)
 
     const unsigned f_verCurrent = 1;
+
+    size_t ItemLevelIndex(const Augment& augment, const Item& item)
+    {
+        // augments without a Levels list take their value from the item's level
+        size_t index = item.MinLevel() > 0 ? item.MinLevel() - 1 : 0;
+        if (augment.HasLevelValue()
+                && augment.LevelValue().size() > 0
+                && index >= augment.LevelValue().size())
+        {
+            index = augment.LevelValue().size() - 1;
+        }
+        return index;
+    }
+
+    // The level index for an augment chosen at minimum level ml: the highest
+    // of its Levels at or below ml.
+    size_t LevelIndexForLevel(const Augment& augment, size_t ml, const Item& item)
+    {
+        size_t index = 0;
+        if (augment.HasLevels())
+        {
+            const std::vector<int>& levels = augment.Levels();
+            for (size_t i = 0; i < levels.size(); ++i)
+            {
+                if (levels[i] <= static_cast<int>(ml))
+                {
+                    index = i;
+                }
+            }
+        }
+        else
+        {
+            index = ItemLevelIndex(augment, item);
+        }
+        return index;
+    }
+
+    // The level index whose value is value, preferring the highest at or
+    // below ml; -1 if the augment never has that value.
+    int LevelIndexForValue(const Augment& augment, int value, size_t ml, const Item& item)
+    {
+        int index = -1;
+        if (augment.HasLevelValue())
+        {
+            const std::vector<double>& values = augment.LevelValue();
+            for (size_t i = 0; i < values.size(); ++i)
+            {
+                if (static_cast<int>(values[i]) == value)
+                {
+                    bool bAtOrBelowMl = !augment.HasLevels()
+                            || (i < augment.Levels().size()
+                                && augment.Levels()[i] <= static_cast<int>(ml));
+                    if (index < 0 || bAtOrBelowMl)
+                    {
+                        index = static_cast<int>(i);
+                    }
+                }
+            }
+        }
+        if (index >= 0 && !augment.HasLevels())
+        {
+            // the value is set by the item's level, not chosen
+            index = static_cast<int>(ItemLevelIndex(augment, item));
+        }
+        return index;
+    }
 }
 
 EquippedGear::EquippedGear(const std::string& name) :
@@ -1103,10 +1169,16 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
     // "Intimidate +20 Enhancement (ML 32)"
     // "Legendary Dust"
 
-    // pull off the "(ML n)"
+    // pull off the "(ML n)": the level of an augment chosen by level
+    size_t ml = pItem->MinLevel();
     int mlPos = augmentText.Find("(ML ");
     if (mlPos >= 0)
     {
+        int lineMl = atoi(augmentText.Mid(mlPos + 4));
+        if (lineMl > 0)
+        {
+            ml = static_cast<size_t>(lineMl);
+        }
         augmentText = augmentText.Left(mlPos);
     }
     augmentText.Trim();
@@ -1149,7 +1221,6 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
         }
         // now we have the elements, search all augment slots in order on this item
         // to see if we can assign the selection to it, if it does not already have one
-        int levelIndex = 0;
         bool bPlaced = false;
         std::vector<ItemAugment> augments = pItem->Augments();
         for (size_t i = 0; !bPlaced && i < augments.size(); ++i)
@@ -1165,6 +1236,7 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
                     CString description = (*it).Description().c_str();
                     description.MakeLower();
                     bPlaced = true;     // assume, gets cleared if not compatible
+                    int levelIndex = -1;
                     for (size_t j = 0; bPlaced && j < augmentComponents.size(); ++j)
                     {
                         // all text augments component items must be found in the description text
@@ -1173,22 +1245,8 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
                             && value != 0)
                         {
                             // need to match by value here
-                            std::vector<double> values = (*it).LevelValue();
-                            for (auto&& vit : values)
-                            {
-                                if (vit == value)
-                                {
-                                    bPlaced = true;
-                                }
-                                else
-                                {
-                                    ++levelIndex;
-                                }
-                            }
-                            if (levelIndex == static_cast<int>(values.size()))
-                            {
-                                bPlaced = false;
-                            }
+                            levelIndex = LevelIndexForValue(*it, value, ml, *pItem);
+                            bPlaced = (levelIndex >= 0);
                         }
                         else
                         {
@@ -1202,7 +1260,9 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
                         augments[i].Set_SelectedAugment((*it).Name());
                         if ((*it).HasChooseLevel())
                         {
-                            augments[i].Set_SelectedLevelIndex(levelIndex);
+                            augments[i].Set_SelectedLevelIndex(levelIndex >= 0
+                                    ? levelIndex
+                                    : static_cast<int>(LevelIndexForLevel(*it, ml, *pItem)));
                         }
                     }
                     ++it;
