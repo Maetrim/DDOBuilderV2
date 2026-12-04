@@ -101,7 +101,7 @@ class EquippedGear :
         bool ProcessFileLine(CString line);
         bool ProcessClipboardLine(CString line, size_t pif, char* buffer, size_t uSize);
         void ApplyFileItemAugment(Item* pItem, CString augmentText);
-        void ApplyClipboardItemAugment(Item* pItem, CString augmentText);
+        void ApplyClipboardItemAugment(Item* pItem, CString augmentLine);
         void UpdateItem(InventorySlotType slot, const Item& item);
 
         friend class CEquipmentPane;

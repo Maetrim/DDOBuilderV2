@@ -17,6 +17,17 @@ namespace
 
     const unsigned f_verCurrent = 1;
 
+    // Does an augment line's slot label name this augment slot type? Labels
+    // may be the type itself ("Red", "IoD: Weapon: Scale Slot") or the type
+    // followed by " Augment Slot" ("Red Augment Slot").
+    bool SlotLabelMatches(CString type, CString label)
+    {
+        type.Trim();
+        label.Trim();
+        return label.CompareNoCase(type) == 0
+                || label.CompareNoCase(type + " Augment Slot") == 0;
+    }
+
     size_t ItemLevelIndex(const Augment& augment, const Item& item)
     {
         // augments without a Levels list take their value from the item's level
@@ -81,6 +92,43 @@ namespace
             index = static_cast<int>(ItemLevelIndex(augment, item));
         }
         return index;
+    }
+
+    // Does augment match the words of an augment line? All must appear in
+    // its name or description, except numbers, which for an augment chosen
+    // by level must be one of its values. *pLevelIndex gets the level whose
+    // value matched, or -1 if none was given.
+    bool AugmentMatchesWords(
+            const Augment& augment,
+            const std::vector<CString>& words,
+            size_t ml,
+            const Item& item,
+            int* pLevelIndex)
+    {
+        // the name too: "Lunar Gem of Accuracy" says "Weapon Attacks"
+        CString description = augment.Name().c_str();
+        description += " ";
+        description += augment.Description().c_str();
+        description.MakeLower();
+        bool bMatch = (words.size() > 0);
+        *pLevelIndex = -1;
+        for (size_t j = 0; bMatch && j < words.size(); ++j)
+        {
+            int value = atoi(words[j]);
+            if (augment.HasChooseLevel()
+                && value != 0)
+            {
+                // need to match by value here
+                *pLevelIndex = LevelIndexForValue(augment, value, ml, item);
+                bMatch = (*pLevelIndex >= 0);
+            }
+            else
+            {
+                // match by text
+                bMatch = (description.Find(words[j]) >= 0);
+            }
+        }
+        return bMatch;
     }
 }
 
@@ -1031,8 +1079,7 @@ bool EquippedGear::ProcessClipboardLine(CString line, size_t pif, char* buffer, 
                 pif = ExtractLine(&lineOfText, pif, buffer, uSize);
                 if (lineOfText.Find(" - ") == 0)
                 {
-                    CString augmentText = lineOfText.Right(lineOfText.GetLength() - lineOfText.Find(":") - 2);
-                    ApplyClipboardItemAugment(&i, augmentText);
+                    ApplyClipboardItemAugment(&i, lineOfText);
                 }
                 else
                 {
@@ -1173,15 +1220,51 @@ void EquippedGear::ApplyFileItemAugment(Item* pItem, CString augmentText)
     GetLog().AddLogEntry(text);
 }
 
-void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
+void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentLine)
 {
-    // example augmentText is:
-    // "Deadly +11 Competence (ML 32)"
-    // "Acid Damage [d6] +9 Enhancement (ML 32)"
-    // "Intimidate +20 Enhancement (ML 32)"
-    // "Legendary Dust"
+    // example augmentLine is:
+    // " - Yellow Augment Slot: Deadly +11 Competence (ML 32)"
+    // " - Red Augment Slot: Acid Damage [d6] +9 Enhancement (ML 32)"
+    // " - Blue Augment Slot: Sapphire of Dodge (ML 32)"
+    // The text after the slot label is either an augment's exact name or
+    // words that must all appear in its name or description. "(ML n)" gives
+    // the level for augments chosen by level.
+    std::vector<ItemAugment> augments = pItem->Augments();
 
-    // pull off the "(ML n)": the level of an augment chosen by level
+    augmentLine.Trim();
+    if (augmentLine.Find("- ") == 0)
+    {
+        augmentLine = augmentLine.Mid(2);
+    }
+    // split off the slot label; a slot type can itself contain ':'
+    // ("IoD: Weapon: Scale Slot") so prefer the longest type that prefixes it
+    CString slotLabel;
+    CString augmentText(augmentLine);
+    int colon = augmentLine.Find(':');
+    if (colon >= 0)
+    {
+        slotLabel = augmentLine.Left(colon);
+        augmentText = augmentLine.Mid(colon + 1);
+    }
+    for (size_t i = 0; i < augments.size(); ++i)
+    {
+        CString type = augments[i].Type().c_str();
+        type.Trim();
+        CString typeAndAugmentSlot = type + " Augment Slot";
+        CString candidates[2] = { type, typeAndAugmentSlot };
+        for (size_t c = 0; c < 2; ++c)
+        {
+            CString prefix = candidates[c] + ":";
+            if (candidates[c].GetLength() > slotLabel.GetLength()
+                    && augmentLine.Left(prefix.GetLength()).CompareNoCase(prefix) == 0)
+            {
+                slotLabel = candidates[c];
+                augmentText = augmentLine.Mid(prefix.GetLength());
+            }
+        }
+    }
+    augmentText.Trim();
+    // pull off the "(ML n)"
     size_t ml = pItem->MinLevel();
     int mlPos = augmentText.Find("(ML ");
     if (mlPos >= 0)
@@ -1192,11 +1275,32 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
             ml = static_cast<size_t>(lineMl);
         }
         augmentText = augmentText.Left(mlPos);
+        augmentText.Trim();
     }
-    augmentText.Trim();
 
-    // break the line up into it's components and we need to find all text
-    // items in a given augments compatible augment descriptions
+    // the slots this line can go in: the empty ones its label names, or if
+    // it names none of the item's slots, any empty slot
+    std::vector<size_t> targetSlots;
+    for (size_t i = 0; i < augments.size(); ++i)
+    {
+        if (!augments[i].HasSelectedAugment()
+                && SlotLabelMatches(augments[i].Type().c_str(), slotLabel))
+        {
+            targetSlots.push_back(i);
+        }
+    }
+    if (targetSlots.size() == 0)
+    {
+        for (size_t i = 0; i < augments.size(); ++i)
+        {
+            if (!augments[i].HasSelectedAugment())
+            {
+                targetSlots.push_back(i);
+            }
+        }
+    }
+
+    // break the rest up into its words, for the second pass
     std::vector<CString> augmentComponents;
     augmentComponents.reserve(10);
     int pis = 0;    // position in string
@@ -1225,72 +1329,62 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentText)
         }
         start = pis;
     }
-    if (augmentComponents.size() > 0)
+    if (augmentComponents.size() > 0
+            && augmentComponents.back() == "enhancement")
     {
-        if (augmentComponents.back() == "enhancement")
+        augmentComponents.pop_back(); // don't need the "enhancement" field if present
+    }
+
+    // first pass by exact augment name, second by the words of its name and description
+    bool bPlaced = false;
+    for (size_t pass = 0; !augmentText.IsEmpty() && !bPlaced && pass < 2; ++pass)
+    {
+        for (size_t t = 0; !bPlaced && t < targetSlots.size(); ++t)
         {
-            augmentComponents.pop_back(); // don't need the "enhancement" field if present
-        }
-        // now we have the elements, search all augment slots in order on this item
-        // to see if we can assign the selection to it, if it does not already have one
-        bool bPlaced = false;
-        std::vector<ItemAugment> augments = pItem->Augments();
-        for (size_t i = 0; !bPlaced && i < augments.size(); ++i)
-        {
-            if (!augments[i].HasSelectedAugment())
+            size_t i = targetSlots[t];
+            std::list<Augment> compatibleAugments = CompatibleAugments(augments[i], pItem->MinLevel(), "");
+            std::list<Augment>::const_iterator it = compatibleAugments.begin();
+            while (!bPlaced && it != compatibleAugments.end())
             {
-                // this augment has no selection, see if we can place this augment here
-                // first find the list of compatible augments for this augment slot
-                std::list<Augment> compatibleAugments = CompatibleAugments(augments[i], pItem->MinLevel(), "");
-                std::list<Augment>::const_iterator it = compatibleAugments.begin();
-                while (!bPlaced && it != compatibleAugments.end())
+                int levelIndex = -1;
+                bool bMatch = false;
+                if (pass == 0)
                 {
-                    CString description = (*it).Description().c_str();
-                    description.MakeLower();
-                    bPlaced = true;     // assume, gets cleared if not compatible
-                    int levelIndex = -1;
-                    for (size_t j = 0; bPlaced && j < augmentComponents.size(); ++j)
-                    {
-                        // all text augments component items must be found in the description text
-                        int value = atoi(augmentComponents[j]);
-                        if ((*it).HasChooseLevel()
-                            && value != 0)
-                        {
-                            // need to match by value here
-                            levelIndex = LevelIndexForValue(*it, value, ml, *pItem);
-                            bPlaced = (levelIndex >= 0);
-                        }
-                        else
-                        {
-                            // match by text
-                            bPlaced = (description.Find(augmentComponents[j]) >= 0);
-                        }
-                    }
-                    if (bPlaced)
-                    {
-                        // this augment goes in this slot. Place it
-                        augments[i].Set_SelectedAugment((*it).Name());
-                        if ((*it).HasChooseLevel())
-                        {
-                            augments[i].Set_SelectedLevelIndex(levelIndex >= 0
-                                    ? levelIndex
-                                    : static_cast<int>(LevelIndexForLevel(*it, ml, *pItem)));
-                        }
-                    }
-                    ++it;
+                    // some augment names carry stray spaces ("Legendary Dust ")
+                    CString augmentName = (*it).Name().c_str();
+                    augmentName.Trim();
+                    bMatch = (augmentText.CompareNoCase(augmentName) == 0);
                 }
+                else
+                {
+                    bMatch = AugmentMatchesWords(*it, augmentComponents, ml, *pItem, &levelIndex);
+                }
+                if (bMatch)
+                {
+                    // this augment goes in this slot. Place it
+                    augments[i].Set_SelectedAugment((*it).Name());
+                    if ((*it).HasChooseLevel())
+                    {
+                        augments[i].Set_SelectedLevelIndex(levelIndex >= 0
+                                ? levelIndex
+                                : static_cast<int>(LevelIndexForLevel(*it, ml, *pItem)));
+                    }
+                    bPlaced = true;
+                }
+                ++it;
             }
         }
-        pItem->Set_Augments(augments);
-        CString text;
-        if (bPlaced)
-        {
-            text.Format("      Recognised augment \"%s\"", (LPCTSTR)augmentText);
-        }
-        else
-        {
-            text.Format("      Augment not recognised \"%s\"", (LPCTSTR)augmentText);
-        }
+    }
+    pItem->Set_Augments(augments);
+    CString text;
+    if (bPlaced)
+    {
+        text.Format("      Recognised augment \"%s\"", (LPCTSTR)augmentLine);
+        GetLog().AddLogEntry(text);
+    }
+    else if (!augmentText.IsEmpty())    // else an empty slot
+    {
+        text.Format("      Augment not recognised \"%s\"", (LPCTSTR)augmentLine);
         GetLog().AddLogEntry(text);
     }
 }
