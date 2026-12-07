@@ -50,7 +50,7 @@ void CIconButton::OnPaint()
     }
     else
     {
-        pdc.FillSolidRect(rect, GetSysColor(COLOR_BTNFACE));
+        pdc.FillSolidRect(rect, ControlFaceColour());
     }
     m_image.TransparentBlt(
             pdc.GetSafeHdc(),

@@ -9,6 +9,28 @@
 #include "SetBonus.h"
 #include "GlobalSupportFunctions.h"
 
+namespace
+{
+    // Coloured tip text (green ranks, red/green requirements) is chosen for the
+    // light tooltip background. On the dark background darker colours are
+    // lightened, by mixing them half way to white, so they stay readable.
+    COLORREF TipTextColour(COLORREF colour)
+    {
+        if (DarkModeEnabled())
+        {
+            int luminance = (GetRValue(colour) * 299 + GetGValue(colour) * 587 + GetBValue(colour) * 114) / 1000;
+            if (luminance < 140)
+            {
+                colour = RGB(
+                        (GetRValue(colour) + 255) / 2,
+                        (GetGValue(colour) + 255) / 2,
+                        (GetBValue(colour) + 255) / 2);
+            }
+        }
+        return colour;
+    }
+}
+
 bool InfoTipItem::s_bFontsCreated = false;
 CFont InfoTipItem::s_standardFont;
 CFont InfoTipItem::s_boldFont;
@@ -201,7 +223,7 @@ void InfoTipItem_Header::Draw(CDC* pDC, const CRect& rect)
     CSize sizeCost = pDC->GetTextExtent(m_cost);
     CSize sizeRanks = pDC->GetTextExtent(m_ranks);
     pDC->TextOut(rect.right - c_controlSpacing - sizeCost.cx, rect.top + c_controlSpacing, m_cost);
-    COLORREF old = pDC->SetTextColor(RGB(0,128, 0));
+    COLORREF old = pDC->SetTextColor(TipTextColour(RGB(0,128, 0)));
     pDC->TextOut(rect.right - c_controlSpacing - sizeRanks.cx, rect.top + c_controlSpacing + sizeCost.cy, m_ranks);
     pDC->SetTextColor(old);
     pDC->RestoreDC(-1);
@@ -418,7 +440,7 @@ void InfoTipItem_Requirements::Draw(CDC* pDC, const CRect& rect)
     {
         CString text = m_requirements[ri];
         // text drawn in green or red depending on whether the requirement is met or not
-        pDC->SetTextColor(m_bRequirementMet[ri] ? m_activeColour : m_inactiveColour);
+        pDC->SetTextColor(TipTextColour(m_bRequirementMet[ri] ? m_activeColour : m_inactiveColour));
         CString copy(text);
         copy += "A";            // ensure blank lines are correct height
         CRect rctRequirement;

@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "TreeListHeaderCtrl.h"
+#include "GlobalSupportFunctions.h"
 
 using MfcControls::CTreeListHeaderCtrl;
 
@@ -87,6 +88,12 @@ void CTreeListHeaderCtrl::DrawItem( LPDRAWITEMSTRUCT lpDrawItemStruct )
     NULL);                     // lpszFacename
 
     dc.SelectObject(font);
+    if (DarkModeEnabled())
+    {
+        // the header background has already been painted dark
+        dc.SetBkMode(TRANSPARENT);
+        dc.SetTextColor(RGB(255, 255, 255));
+    }
 
     // Determine format for drawing column label
     UINT uFormat = DT_SINGLELINE | DT_NOPREFIX | DT_NOCLIP

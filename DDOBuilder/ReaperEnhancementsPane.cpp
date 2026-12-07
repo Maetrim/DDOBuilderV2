@@ -148,6 +148,9 @@ BOOL CReaperEnhancementsPane::OnEraseBkgnd(CDC* pDC)
         0 // end marker
     };
 
+    // the clip region set up below is removed again before returning
+    pDC->SaveDC();
+
     // exclude any visible enhancement view windows
     for (size_t i = 0; i < m_treeViews.size(); ++i)
     {
@@ -161,7 +164,9 @@ BOOL CReaperEnhancementsPane::OnEraseBkgnd(CDC* pDC)
         }
     }
 
-    return OnEraseBackground(this, pDC, controlsNotToBeErased);
+    BOOL bResult = OnEraseBackground(this, pDC, controlsNotToBeErased);
+    pDC->RestoreDC(-1);
+    return bResult;
 }
 
 std::vector<EnhancementTree> CReaperEnhancementsPane::DetermineTrees()

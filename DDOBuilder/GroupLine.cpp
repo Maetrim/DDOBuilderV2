@@ -3,6 +3,7 @@
 #include "stdafx.h"
 #include "GroupLine.h"
 #include "afxvisualmanager.h"
+#include "GlobalSupportFunctions.h"
 
 using MfcControls::CGroupLine;
 
@@ -97,6 +98,7 @@ void CGroupLine::OnPaint()
 
     CPaintDC dc(this); // device context for painting
     dc.SaveDC();
+    const bool bDark = DarkModeEnabled();
 
     CRect clientRect;
     GetClientRect(clientRect);
@@ -125,12 +127,18 @@ void CGroupLine::OnPaint()
         }
         //COLORREF col = CMFCVisualManager::GetInstance()->GetMenuItemTextColor();
         //dc.SetTextColor(col);
+        if (bDark)
+        {
+            // light text on the dark background, grey when disabled
+            dc.SetTextColor(IsWindowEnabled() ? RGB(255, 255, 255) : RGB(150, 150, 150));
+        }
         dc.DrawText(text, textRect, DT_END_ELLIPSIS|DT_LEFT|DT_NOCLIP|DT_NOPREFIX|DT_SINGLELINE|DT_VCENTER);
     }
 
-    // draw line
-    COLORREF upperCol = ::GetSysColor(COLOR_3DSHADOW);
-    COLORREF lowerCol = ::GetSysColor(COLOR_3DHIGHLIGHT);
+    // draw line: an etched line of a shadow above a highlight, in darker and
+    // lighter greys than the dark background when dark mode is active
+    COLORREF upperCol = bDark ? RGB(50, 50, 50) : ::GetSysColor(COLOR_3DSHADOW);
+    COLORREF lowerCol = bDark ? RGB(115, 115, 115) : ::GetSysColor(COLOR_3DHIGHLIGHT);
     int lineUpper = (clientRect.top + clientRect.bottom) / 2;
     int lineLower = lineUpper + 1;
     CPen upperPen(PS_SOLID, 1, upperCol);

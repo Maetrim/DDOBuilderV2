@@ -2,11 +2,14 @@
 //
 #include "stdafx.h"
 #include "CustomTabbedPane.h"
+#include "GlobalSupportFunctions.h"
+#include "CustomMultiPaneFrameWnd.h"
 
 //---------------------------------------------------------------------------
 #pragma warning(push)
 #pragma warning(disable: 4407) // warning C4407: cast between different pointer to member representations, compiler may generate incorrect code
 BEGIN_MESSAGE_MAP(CCustomTabbedPane, CTabbedPane)
+    ON_WM_CREATE()
 END_MESSAGE_MAP()
 #pragma warning(pop)
 
@@ -23,8 +26,22 @@ CCustomTabbedPane::~CCustomTabbedPane()
 {
 }
 
+int CCustomTabbedPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
+{
+    // CDockablePane::CreateEx sets the floating frame class before the window
+    // is created, so replace it here with the one that draws the pane icon
+    m_pMiniFrameRTC = RUNTIME_CLASS(CCustomMultiPaneFrameWnd);
+    return CTabbedPane::OnCreate(lpCreateStruct);
+}
+
 void CCustomTabbedPane::DrawCaption(CDC* pDC, CRect rectCaption)
 {
+    const bool bDark = DarkModeEnabled();
+    if (bDark)
+    {
+        // fill the whole caption, including behind the icon, in the dark caption colour
+        CMFCVisualManager::GetInstance()->OnDrawPaneCaption(pDC, this, m_bActive, rectCaption, CRect(0, 0, 0, 0));
+    }
     int iTab = m_pTabWnd->GetActiveTab();
     if (iTab >= 0)
     {
@@ -44,8 +61,8 @@ void CCustomTabbedPane::DrawCaption(CDC* pDC, CRect rectCaption)
     rctIcon.bottom += 2;
     rctIcon.right = rctIcon.bottom;
     pDC->Draw3dRect(rctIcon,
-                ::GetSysColor(COLOR_BTNHIGHLIGHT),
-                ::GetSysColor(COLOR_BTNSHADOW));
+                bDark ? RGB(120, 120, 120) : ::GetSysColor(COLOR_BTNHIGHLIGHT),
+                bDark ? RGB(40, 40, 40) : ::GetSysColor(COLOR_BTNSHADOW));
     // make sure we don't over draw the icon we just drew
     rectCaption.left += ::GetSystemMetrics(SM_CXSMICON) + 4;
     // let the base class draw the rest

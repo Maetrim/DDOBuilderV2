@@ -4,6 +4,7 @@
 #include "stdafx.h"
 #include "TreeListCtrl.h"
 #include "MemoryDC.h"
+#include "GlobalSupportFunctions.h"
 
 using MfcControls::CTreeListCtrl;
 
@@ -13,6 +14,31 @@ namespace
     const int c_treeControlId = 2;
     const int f_noWidthSetup = -1;
     const char * f_registrySection = "BreakdownsView";
+    const COLORREF c_darkWindowColour = RGB(83, 83, 83);
+    const COLORREF c_darkDisabledWindowColour = RGB(64, 64, 64);
+
+    // the tree background, following dark mode when it is active
+    COLORREF TreeBackgroundColour(COLORREF lightColour, bool enabled)
+    {
+        if (DarkModeEnabled())
+        {
+            return enabled ? c_darkWindowColour : c_darkDisabledWindowColour;
+        }
+        return lightColour;
+    }
+
+    // item text colour: items left in the default (black) text colour are
+    // shown white in dark mode, items given a highlight colour keep it
+    COLORREF TreeTextColour(COLORREF itemColour)
+    {
+        if (DarkModeEnabled()
+                && (itemColour == RGB(0, 0, 0)
+                    || itemColour == ::GetSysColor(COLOR_WINDOWTEXT)))
+        {
+            return RGB(255, 255, 255);
+        }
+        return itemColour;
+    }
 }
 /////////////////////////////////////////////////////////////////////////////
 // CTreeListCtrl
@@ -821,7 +847,7 @@ BOOL CTreeListCtrl::OnEraseBkgnd(CDC *  pDC)
 
     CRect clip;
     pDC->GetClipBox(&clip);
-    pDC->FillSolidRect(clip, GetSysColor(COLOR_WINDOW));
+    pDC->FillSolidRect(clip, TreeBackgroundColour(GetSysColor(COLOR_WINDOW), IsWindowEnabled() != FALSE));
 
     pDC->RestoreDC(-1);
 
@@ -1170,7 +1196,7 @@ BOOL CTlcTree::OnEraseBkgnd(CDC *  pDC)
 
     CRect clip;
     pDC->GetClipBox(&clip);
-    pDC->FillSolidRect(clip, GetSysColor(COLOR_WINDOW));
+    pDC->FillSolidRect(clip, TreeBackgroundColour(GetSysColor(COLOR_WINDOW), IsWindowEnabled() != FALSE));
 
     pDC->RestoreDC(-1);
 
@@ -1386,6 +1412,7 @@ void CTlcTree::OnPaint()
     if (GetUpdateRect(NULL)) // do we have an update rectangle?
     {
         RecalcColumnsWidth();
+        const COLORREF wndColour = TreeBackgroundColour(m_wndColor, IsWindowEnabled() != FALSE);
 
         // Note: Do not use a CPaintDC here, as it validates the client area in its constructor
         // and can cause bad screen updates when calling DefWindowProc later in the function when this
@@ -1406,14 +1433,14 @@ void CTlcTree::OnPaint()
             rgn.CreateRectRgnIndirect(&rcClip);
             memDc.SelectClipRgn(&rgn);
             memDc.SetViewportOrg(m_nOffset, 0);
-            memDc.SetTextColor(m_wndColor);
+            memDc.SetTextColor(wndColour);
 
             // First let the control do its default drawing.
             CWnd::DefWindowProc(WM_PAINT, (WPARAM)memDc.m_hDC, 0);
 
             HTREEITEM hItem = GetFirstVisibleItem();
             int n = GetVisibleCount(), m_nWidth;
-            memDc.FillSolidRect(GetColumnWidth(0),1,rcClient.Width(),rcClient.Height(),m_wndColor);
+            memDc.FillSolidRect(GetColumnWidth(0),1,rcClient.Width(),rcClient.Height(),wndColour);
 
             CTLItem *pItem;
             // the most urgent thing is to erase the labels that were drawn by the tree
@@ -1429,7 +1456,7 @@ void CTlcTree::OnPaint()
                 else
                     rect.left = m_labelRect.left;
                 rect.right = m_nColumnsWidth;
-                memDc.FillSolidRect(rect.left,rect.top,rect.Width(),rect.Height(),m_wndColor);
+                memDc.FillSolidRect(rect.left,rect.top,rect.Width(),rect.Height(),wndColour);
 
                 hItem = GetNextVisibleItem( hItem );
                 n--;
@@ -1474,9 +1501,9 @@ void CTlcTree::OnPaint()
                     rect.right = m_nColumnsWidth;
 
 
-                    memDc.SetBkColor(m_wndColor);
+                    memDc.SetBkColor(wndColour);
 
-                    memDc.SetTextColor(pItem->Colour());
+                    memDc.SetTextColor(TreeTextColour(pItem->Colour()));
 
                     if(pItem->Bold())
                     {

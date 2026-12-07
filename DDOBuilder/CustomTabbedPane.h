@@ -12,6 +12,7 @@ class CCustomTabbedPane :
         virtual ~CCustomTabbedPane();
 
         //MFC
+        afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
         DECLARE_MESSAGE_MAP()
         DECLARE_SERIAL(CCustomTabbedPane)
 

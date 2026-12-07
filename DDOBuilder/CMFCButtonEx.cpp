@@ -71,7 +71,11 @@ void CMFCButtonEx::OnDraw(CDC* pDC, const CRect& rect, UINT uiState)
     ENSURE(pOldFont != NULL);
 
     pDC->SetBkMode(TRANSPARENT);
-    COLORREF clrText = m_clrRegular == clrDefault ? GetGlobalData()->clrBtnText : m_clrRegular;
+    // the button face is drawn dark by the visual manager in dark mode
+    const bool bDark = DarkModeEnabled();
+    COLORREF clrText = m_clrRegular == clrDefault
+            ? (bDark ? RGB(255, 255, 255) : GetGlobalData()->clrBtnText)
+            : m_clrRegular;
 
     if (m_bHighlighted && m_clrHover != clrDefault)
     {
@@ -112,7 +116,12 @@ void CMFCButtonEx::OnDraw(CDC* pDC, const CRect& rect, UINT uiState)
         uiDTFlags |= DT_RTLREADING;
     }
 
-    if ((uiState & ODS_DISABLED) && m_bGrayDisabled)
+    if ((uiState & ODS_DISABLED) && m_bGrayDisabled && bDark)
+    {
+        // flat grey text, the etched highlight below does not suit a dark face
+        clrText = RGB(150, 150, 150);
+    }
+    else if ((uiState & ODS_DISABLED) && m_bGrayDisabled)
     {
         pDC->SetTextColor(GetGlobalData()->clrBtnHilite);
 

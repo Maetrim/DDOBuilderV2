@@ -92,7 +92,8 @@ CDDOBuilderView::CDDOBuilderView() :
     CFormView(CDDOBuilderView::IDD),
     m_pCharacter(NULL),
     m_bIgnoreFocus(false),
-    m_bHadIntialUpdate(false)
+    m_bHadIntialUpdate(false),
+    m_clrGuildBackground(CLR_INVALID)
 {
 }
 
@@ -111,18 +112,18 @@ void CDDOBuilderView::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_NAME, m_editName);
     DDX_Control(pDX, IDC_COMBO_RACE, m_comboRace);
     DDX_Control(pDX, IDC_COMBO_ALIGNMENT, m_comboAlignment);
-    DDX_Control(pDX, IDC_EDIT_STR, m_editStr);
-    DDX_Control(pDX, IDC_EDIT_DEX, m_editDex);
-    DDX_Control(pDX, IDC_EDIT_CON, m_editCon);
-    DDX_Control(pDX, IDC_EDIT_INT, m_editInt);
-    DDX_Control(pDX, IDC_EDIT_WIS, m_editWis);
-    DDX_Control(pDX, IDC_EDIT_CHA, m_editCha);
-    DDX_Control(pDX, IDC_EDIT_STR_COST, m_editCostStr);
-    DDX_Control(pDX, IDC_EDIT_DEX_COST, m_editCostDex);
-    DDX_Control(pDX, IDC_EDIT_CON_COST, m_editCostCon);
-    DDX_Control(pDX, IDC_EDIT_INT_COST, m_editCostInt);
-    DDX_Control(pDX, IDC_EDIT_WIS_COST, m_editCostWis);
-    DDX_Control(pDX, IDC_EDIT_CHA_COST, m_editCostCha);
+    DDX_Control(pDX, IDC_STATIC_STR_VALUE, m_staticValueStr);
+    DDX_Control(pDX, IDC_STATIC_DEX_VALUE, m_staticValueDex);
+    DDX_Control(pDX, IDC_STATIC_CON_VALUE, m_staticValueCon);
+    DDX_Control(pDX, IDC_STATIC_INT_VALUE, m_staticValueInt);
+    DDX_Control(pDX, IDC_STATIC_WIS_VALUE, m_staticValueWis);
+    DDX_Control(pDX, IDC_STATIC_CHA_VALUE, m_staticValueCha);
+    DDX_Control(pDX, IDC_STATIC_STR_COST, m_staticCostStr);
+    DDX_Control(pDX, IDC_STATIC_DEX_COST, m_staticCostDex);
+    DDX_Control(pDX, IDC_STATIC_CON_COST, m_staticCostCon);
+    DDX_Control(pDX, IDC_STATIC_INT_COST, m_staticCostInt);
+    DDX_Control(pDX, IDC_STATIC_WIS_COST, m_staticCostWis);
+    DDX_Control(pDX, IDC_STATIC_CHA_COST, m_staticCostCha);
     DDX_Control(pDX, IDC_COMBO_TOME_STR, m_comboTomeStr);
     DDX_Control(pDX, IDC_COMBO_TOME_DEX, m_comboTomeDex);
     DDX_Control(pDX, IDC_COMBO_TOME_CON, m_comboTomeCon);
@@ -193,12 +194,12 @@ void CDDOBuilderView::OnInitialUpdate()
         m_bHadIntialUpdate = true;
         OnThemeChanged(DarkModeEnabled(), 0L);
 
-        EnableBuddyButton2(m_editStr.GetSafeHwnd(), m_buttonStrMinus.GetSafeHwnd(), m_buttonStrPlus.GetSafeHwnd());
-        EnableBuddyButton2(m_editDex.GetSafeHwnd(), m_buttonDexMinus.GetSafeHwnd(), m_buttonDexPlus.GetSafeHwnd());
-        EnableBuddyButton2(m_editCon.GetSafeHwnd(), m_buttonConMinus.GetSafeHwnd(), m_buttonConPlus.GetSafeHwnd());
-        EnableBuddyButton2(m_editInt.GetSafeHwnd(), m_buttonIntMinus.GetSafeHwnd(), m_buttonIntPlus.GetSafeHwnd());
-        EnableBuddyButton2(m_editWis.GetSafeHwnd(), m_buttonWisMinus.GetSafeHwnd(), m_buttonWisPlus.GetSafeHwnd());
-        EnableBuddyButton2(m_editCha.GetSafeHwnd(), m_buttonChaMinus.GetSafeHwnd(), m_buttonChaPlus.GetSafeHwnd());
+        EnableBuddyButton2(m_staticValueStr.GetSafeHwnd(), m_buttonStrMinus.GetSafeHwnd(), m_buttonStrPlus.GetSafeHwnd());
+        EnableBuddyButton2(m_staticValueDex.GetSafeHwnd(), m_buttonDexMinus.GetSafeHwnd(), m_buttonDexPlus.GetSafeHwnd());
+        EnableBuddyButton2(m_staticValueCon.GetSafeHwnd(), m_buttonConMinus.GetSafeHwnd(), m_buttonConPlus.GetSafeHwnd());
+        EnableBuddyButton2(m_staticValueInt.GetSafeHwnd(), m_buttonIntMinus.GetSafeHwnd(), m_buttonIntPlus.GetSafeHwnd());
+        EnableBuddyButton2(m_staticValueWis.GetSafeHwnd(), m_buttonWisMinus.GetSafeHwnd(), m_buttonWisPlus.GetSafeHwnd());
+        EnableBuddyButton2(m_staticValueCha.GetSafeHwnd(), m_buttonChaMinus.GetSafeHwnd(), m_buttonChaPlus.GetSafeHwnd());
         EnableBuddyButton2(m_editGuildLevel.GetSafeHwnd(), m_buttonGuildBuffs.GetSafeHwnd(), m_staticGuildLevel.GetSafeHwnd());
     }
 }
@@ -244,6 +245,18 @@ LRESULT CDDOBuilderView::OnThemeChanged(WPARAM wParam, LPARAM)
     {
         m_staticTheme[i].SetTextColour(clrText);
     }
+    m_staticValueStr.SetTextColour(clrText);
+    m_staticValueDex.SetTextColour(clrText);
+    m_staticValueCon.SetTextColour(clrText);
+    m_staticValueInt.SetTextColour(clrText);
+    m_staticValueWis.SetTextColour(clrText);
+    m_staticValueCha.SetTextColour(clrText);
+    m_staticCostStr.SetTextColour(clrText);
+    m_staticCostDex.SetTextColour(clrText);
+    m_staticCostCon.SetTextColour(clrText);
+    m_staticCostInt.SetTextColour(clrText);
+    m_staticCostWis.SetTextColour(clrText);
+    m_staticCostCha.SetTextColour(clrText);
     return 0;
 }
 
@@ -277,34 +290,22 @@ BOOL CDDOBuilderView::OnEraseBkgnd(CDC* pDC)
         IDC_COMBO_RACE,
         IDC_COMBO_ALIGNMENT,
         IDC_BUTTON_STR_PLUS,
-        IDC_EDIT_STR,
         IDC_BUTTON_STR_MINUS,
-        IDC_EDIT_STR_COST,
         IDC_COMBO_TOME_STR,
         IDC_BUTTON_DEX_PLUS,
-        IDC_EDIT_DEX,
         IDC_BUTTON_DEX_MINUS,
-        IDC_EDIT_DEX_COST,
         IDC_COMBO_TOME_DEX,
         IDC_BUTTON_CON_PLUS,
-        IDC_EDIT_CON,
         IDC_BUTTON_CON_MINUS,
-        IDC_EDIT_CON_COST,
         IDC_COMBO_TOME_CON,
         IDC_BUTTON_INT_PLUS,
-        IDC_EDIT_INT,
         IDC_BUTTON_INT_MINUS,
-        IDC_EDIT_INT_COST,
         IDC_COMBO_TOME_INT,
         IDC_BUTTON_WIS_PLUS,
-        IDC_EDIT_WIS,
         IDC_BUTTON_WIS_MINUS,
-        IDC_EDIT_WIS_COST,
         IDC_COMBO_TOME_WIS,
         IDC_BUTTON_CHA_PLUS,
-        IDC_EDIT_CHA,
         IDC_BUTTON_CHA_MINUS,
-        IDC_EDIT_CHA_COST,
         IDC_COMBO_TOME_CHA,
         //IDC_CHECK_GUILD_BUFFS,
         IDC_EDIT_GUILD_LEVEL,
@@ -363,7 +364,10 @@ BOOL CDDOBuilderView::OnEraseBkgnd(CDC* pDC)
         // next in list
         ++pId;
     }
-    return OnEraseBackground(this, pDC, controlsNotToBeErased);
+    BOOL bResult = OnEraseBackground(this, pDC, controlsNotToBeErased);
+    // remove the clip region set up above, so the DC is returned as it was given
+    pDC->RestoreDC(-1);
+    return bResult;
 }
 // CDDOBuilderView diagnostics
 
@@ -519,19 +523,19 @@ void CDDOBuilderView::RestoreControls()
         m_comboTomeCha.EnableWindow(TRUE);
         SelectComboboxEntry(pBuild->ChaTome(), &m_comboTomeCha);
 
-        DisplayAbilityValue(Ability_Strength, &m_editStr);
-        DisplayAbilityValue(Ability_Dexterity, &m_editDex);
-        DisplayAbilityValue(Ability_Constitution, &m_editCon);
-        DisplayAbilityValue(Ability_Intelligence, &m_editInt);
-        DisplayAbilityValue(Ability_Wisdom, &m_editWis);
-        DisplayAbilityValue(Ability_Charisma, &m_editCha);
+        DisplayAbilityValue(Ability_Strength, &m_staticValueStr);
+        DisplayAbilityValue(Ability_Dexterity, &m_staticValueDex);
+        DisplayAbilityValue(Ability_Constitution, &m_staticValueCon);
+        DisplayAbilityValue(Ability_Intelligence, &m_staticValueInt);
+        DisplayAbilityValue(Ability_Wisdom, &m_staticValueWis);
+        DisplayAbilityValue(Ability_Charisma, &m_staticValueCha);
 
-        DisplaySpendCost(Ability_Strength, &m_editCostStr);
-        DisplaySpendCost(Ability_Dexterity, &m_editCostDex);
-        DisplaySpendCost(Ability_Constitution, &m_editCostCon);
-        DisplaySpendCost(Ability_Intelligence, &m_editCostInt);
-        DisplaySpendCost(Ability_Wisdom, &m_editCostWis);
-        DisplaySpendCost(Ability_Charisma, &m_editCostCha);
+        DisplaySpendCost(Ability_Strength, &m_staticCostStr);
+        DisplaySpendCost(Ability_Dexterity, &m_staticCostDex);
+        DisplaySpendCost(Ability_Constitution, &m_staticCostCon);
+        DisplaySpendCost(Ability_Intelligence, &m_staticCostInt);
+        DisplaySpendCost(Ability_Wisdom, &m_staticCostWis);
+        DisplaySpendCost(Ability_Charisma, &m_staticCostCha);
         UpdateAvailableSpend();
 
         // ability increase selections
@@ -687,7 +691,7 @@ void CDDOBuilderView::EnableButtons()
 
 void CDDOBuilderView::DisplayAbilityValue(
         AbilityType ability,
-        CEdit* control)
+        CStatic* control)
 {
     Build* pBuild = m_pCharacter->ActiveBuild();
     if (pBuild != NULL)
@@ -701,11 +705,17 @@ void CDDOBuilderView::DisplayAbilityValue(
     {
         control->SetWindowText("");
     }
+    // the static draws only its text on the view's background, so have the
+    // view repaint the background behind it to clear the previous text
+    CRect rctControl;
+    control->GetWindowRect(&rctControl);
+    ScreenToClient(&rctControl);
+    InvalidateRect(&rctControl, TRUE);
 }
 
 void CDDOBuilderView::DisplaySpendCost(
         AbilityType ability,
-        CEdit* control)
+        CStatic* control)
 {
     Build* pBuild = m_pCharacter->ActiveBuild();
     if (pBuild != NULL)
@@ -729,6 +739,12 @@ void CDDOBuilderView::DisplaySpendCost(
     {
         control->SetWindowText("");
     }
+    // the static draws only its text on the view's background, so have the
+    // view repaint the background behind it to clear the previous text
+    CRect rctControl;
+    control->GetWindowRect(&rctControl);
+    ScreenToClient(&rctControl);
+    InvalidateRect(&rctControl, TRUE);
 }
 
 void CDDOBuilderView::UpdateAvailableSpend()
@@ -774,7 +790,68 @@ HBRUSH CDDOBuilderView::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
         pDC->SetTextColor(f_abilityOverspendColour);
     }
 
+    // the guild buffs check box and the level static sit inside the guild
+    // level edit, which the view excludes when erasing, so they have to be
+    // given the theme background colour explicitly. (Dark mode support
+    // colours them itself.)
+    if (!DarkModeEnabled()
+            && (pWnd == &m_buttonGuildBuffs || pWnd == &m_staticGuildLevel))
+    {
+        COLORREF clr = ThemeBackgroundColour(pWnd);
+        if (clr != m_clrGuildBackground
+                || m_brushGuildBackground.GetSafeHandle() == NULL)
+        {
+            m_brushGuildBackground.DeleteObject();
+            m_brushGuildBackground.CreateSolidBrush(clr);
+            m_clrGuildBackground = clr;
+        }
+        pDC->SetBkColor(clr);
+        pDC->SetBkMode(TRANSPARENT);
+        hbr = static_cast<HBRUSH>(m_brushGuildBackground.GetSafeHandle());
+    }
+
     return hbr;
+}
+
+COLORREF CDDOBuilderView::ThemeBackgroundColour(CWnd* pControl)
+{
+    // the colour the view's theme background has at the centre of the control
+    CRect rctControl;
+    pControl->GetWindowRect(&rctControl);
+    ScreenToClient(&rctControl);
+    CPoint pt = rctControl.CenterPoint();
+
+    CRect rctClient;
+    GetWindowRect(&rctClient);
+    ScreenToClient(&rctClient);
+
+    COLORREF clr = GetSysColor(COLOR_BTNFACE);
+    CClientDC dcScreen(this);
+    CDC dc;
+    CBitmap bitmap;
+    if (dc.CreateCompatibleDC(&dcScreen)
+            && bitmap.CreateCompatibleBitmap(&dcScreen, 1, 1))
+    {
+        CBitmap* pOldBitmap = dc.SelectObject(&bitmap);
+        dc.SetViewportOrg(-pt.x, -pt.y);
+        CMFCVisualManager* manager = CMFCVisualManager::GetInstance();
+        if (manager != NULL)
+        {
+            manager->OnFillPopupWindowBackground(&dc, rctClient);
+        }
+        else
+        {
+            dc.FillSolidRect(rctClient, GetSysColor(COLOR_BTNFACE));
+        }
+        dc.SetViewportOrg(0, 0);
+        COLORREF sampled = dc.GetPixel(0, 0);
+        if (sampled != CLR_INVALID)
+        {
+            clr = sampled;
+        }
+        dc.SelectObject(pOldBitmap);
+    }
+    return clr;
 }
 
 void CDDOBuilderView::OnButtonStrPlus()
@@ -784,8 +861,8 @@ void CDDOBuilderView::OnButtonStrPlus()
     {
         pBuild->SpendOnAbility(Ability_Strength);
         EnableButtons();
-        DisplayAbilityValue(Ability_Strength, &m_editStr);
-        DisplaySpendCost(Ability_Strength, &m_editCostStr);
+        DisplayAbilityValue(Ability_Strength, &m_staticValueStr);
+        DisplaySpendCost(Ability_Strength, &m_staticCostStr);
         UpdateAvailableSpend();
     }
 }
@@ -797,8 +874,8 @@ void CDDOBuilderView::OnButtonStrMinus()
     {
         pBuild->RevokeSpendOnAbility(Ability_Strength);
         EnableButtons();
-        DisplayAbilityValue(Ability_Strength, &m_editStr);
-        DisplaySpendCost(Ability_Strength, &m_editCostStr);
+        DisplayAbilityValue(Ability_Strength, &m_staticValueStr);
+        DisplaySpendCost(Ability_Strength, &m_staticCostStr);
         UpdateAvailableSpend();
     }
 }
@@ -810,8 +887,8 @@ void CDDOBuilderView::OnButtonDexPlus()
     {
         pBuild->SpendOnAbility(Ability_Dexterity);
         EnableButtons();
-        DisplayAbilityValue(Ability_Dexterity, &m_editDex);
-        DisplaySpendCost(Ability_Dexterity, &m_editCostDex);
+        DisplayAbilityValue(Ability_Dexterity, &m_staticValueDex);
+        DisplaySpendCost(Ability_Dexterity, &m_staticCostDex);
         UpdateAvailableSpend();
     }
 }
@@ -823,8 +900,8 @@ void CDDOBuilderView::OnButtonDexMinus()
     {
         pBuild->RevokeSpendOnAbility(Ability_Dexterity);
         EnableButtons();
-        DisplayAbilityValue(Ability_Dexterity, &m_editDex);
-        DisplaySpendCost(Ability_Dexterity, &m_editCostDex);
+        DisplayAbilityValue(Ability_Dexterity, &m_staticValueDex);
+        DisplaySpendCost(Ability_Dexterity, &m_staticCostDex);
         UpdateAvailableSpend();
     }
 }
@@ -836,8 +913,8 @@ void CDDOBuilderView::OnButtonConPlus()
     {
         pBuild->SpendOnAbility(Ability_Constitution);
         EnableButtons();
-        DisplayAbilityValue(Ability_Constitution, &m_editCon);
-        DisplaySpendCost(Ability_Constitution, &m_editCostCon);
+        DisplayAbilityValue(Ability_Constitution, &m_staticValueCon);
+        DisplaySpendCost(Ability_Constitution, &m_staticCostCon);
         UpdateAvailableSpend();
     }
 }
@@ -849,8 +926,8 @@ void CDDOBuilderView::OnButtonConMinus()
     {
         pBuild->RevokeSpendOnAbility(Ability_Constitution);
         EnableButtons();
-        DisplayAbilityValue(Ability_Constitution, &m_editCon);
-        DisplaySpendCost(Ability_Constitution, &m_editCostCon);
+        DisplayAbilityValue(Ability_Constitution, &m_staticValueCon);
+        DisplaySpendCost(Ability_Constitution, &m_staticCostCon);
         UpdateAvailableSpend();
     }
 }
@@ -862,8 +939,8 @@ void CDDOBuilderView::OnButtonIntPlus()
     {
         pBuild->SpendOnAbility(Ability_Intelligence);
         EnableButtons();
-        DisplayAbilityValue(Ability_Intelligence, &m_editInt);
-        DisplaySpendCost(Ability_Intelligence, &m_editCostInt);
+        DisplayAbilityValue(Ability_Intelligence, &m_staticValueInt);
+        DisplaySpendCost(Ability_Intelligence, &m_staticCostInt);
         UpdateAvailableSpend();
     }
 }
@@ -875,8 +952,8 @@ void CDDOBuilderView::OnButtonIntMinus()
     {
         pBuild->RevokeSpendOnAbility(Ability_Intelligence);
         EnableButtons();
-        DisplayAbilityValue(Ability_Intelligence, &m_editInt);
-        DisplaySpendCost(Ability_Intelligence, &m_editCostInt);
+        DisplayAbilityValue(Ability_Intelligence, &m_staticValueInt);
+        DisplaySpendCost(Ability_Intelligence, &m_staticCostInt);
         UpdateAvailableSpend();
     }
 }
@@ -888,8 +965,8 @@ void CDDOBuilderView::OnButtonWisPlus()
     {
         pBuild->SpendOnAbility(Ability_Wisdom);
         EnableButtons();
-        DisplayAbilityValue(Ability_Wisdom, &m_editWis);
-        DisplaySpendCost(Ability_Wisdom, &m_editCostWis);
+        DisplayAbilityValue(Ability_Wisdom, &m_staticValueWis);
+        DisplaySpendCost(Ability_Wisdom, &m_staticCostWis);
         UpdateAvailableSpend();
     }
 }
@@ -901,8 +978,8 @@ void CDDOBuilderView::OnButtonWisMinus()
     {
         pBuild->RevokeSpendOnAbility(Ability_Wisdom);
         EnableButtons();
-        DisplayAbilityValue(Ability_Wisdom, &m_editWis);
-        DisplaySpendCost(Ability_Wisdom, &m_editCostWis);
+        DisplayAbilityValue(Ability_Wisdom, &m_staticValueWis);
+        DisplaySpendCost(Ability_Wisdom, &m_staticCostWis);
         UpdateAvailableSpend();
     }
 }
@@ -914,8 +991,8 @@ void CDDOBuilderView::OnButtonChaPlus()
     {
         pBuild->SpendOnAbility(Ability_Charisma);
         EnableButtons();
-        DisplayAbilityValue(Ability_Charisma, &m_editCha);
-        DisplaySpendCost(Ability_Charisma, &m_editCostCha);
+        DisplayAbilityValue(Ability_Charisma, &m_staticValueCha);
+        DisplaySpendCost(Ability_Charisma, &m_staticCostCha);
         UpdateAvailableSpend();
     }
 }
@@ -927,8 +1004,8 @@ void CDDOBuilderView::OnButtonChaMinus()
     {
         pBuild->RevokeSpendOnAbility(Ability_Charisma);
         EnableButtons();
-        DisplayAbilityValue(Ability_Charisma, &m_editCha);
-        DisplaySpendCost(Ability_Charisma, &m_editCostCha);
+        DisplayAbilityValue(Ability_Charisma, &m_staticValueCha);
+        DisplaySpendCost(Ability_Charisma, &m_staticCostCha);
         UpdateAvailableSpend();
     }
 }
@@ -945,12 +1022,12 @@ void CDDOBuilderView::OnSelendokComboRace()
         pBuild->SetRace((LPCTSTR)race);
 
         // race may affect any ability stat value
-        DisplayAbilityValue(Ability_Strength, &m_editStr);
-        DisplayAbilityValue(Ability_Dexterity, &m_editDex);
-        DisplayAbilityValue(Ability_Constitution, &m_editCon);
-        DisplayAbilityValue(Ability_Intelligence, &m_editInt);
-        DisplayAbilityValue(Ability_Wisdom, &m_editWis);
-        DisplayAbilityValue(Ability_Charisma, &m_editCha);
+        DisplayAbilityValue(Ability_Strength, &m_staticValueStr);
+        DisplayAbilityValue(Ability_Dexterity, &m_staticValueDex);
+        DisplayAbilityValue(Ability_Constitution, &m_staticValueCon);
+        DisplayAbilityValue(Ability_Intelligence, &m_staticValueInt);
+        DisplayAbilityValue(Ability_Wisdom, &m_staticValueWis);
+        DisplayAbilityValue(Ability_Charisma, &m_staticValueCha);
         m_comboRace.SetFocus(); // ensure it keeps the focus
         // race changes can cause build points to change
         UpdateRadioPoints();
@@ -1426,12 +1503,12 @@ BOOL CDDOBuilderView::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 
     switch (nID)
     {
-    case IDC_EDIT_STR:
-    case IDC_EDIT_DEX:
-    case IDC_EDIT_CON:
-    case IDC_EDIT_INT:
-    case IDC_EDIT_WIS:
-    case IDC_EDIT_CHA:
+    case IDC_STATIC_STR_VALUE:
+    case IDC_STATIC_DEX_VALUE:
+    case IDC_STATIC_CON_VALUE:
+    case IDC_STATIC_INT_VALUE:
+    case IDC_STATIC_WIS_VALUE:
+    case IDC_STATIC_CHA_VALUE:
         m_tipText = "Current ability value of Base + Racial + Spent points";
         break;
     case IDC_BUTTON_STR_PLUS:

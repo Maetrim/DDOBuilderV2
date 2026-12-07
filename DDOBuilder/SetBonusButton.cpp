@@ -58,7 +58,7 @@ void CSetBonusButton::OnPaint()
     rect -= rect.TopLeft(); // convert to client rectangle
 
     // fill the background
-    pdc.FillSolidRect(rect, GetSysColor(COLOR_BTNFACE));
+    pdc.FillSolidRect(rect, ControlFaceColour());
     m_image.TransparentBlt(
             pdc.GetSafeHdc(),
             3,
@@ -82,6 +82,7 @@ void CSetBonusButton::OnPaint()
     // measure the text so its centered horizontally
     CSize textSize = pdc.GetTextExtent(stacks);
     pdc.SetBkMode(TRANSPARENT); // don't erase the text background
+    pdc.SetTextColor(ControlTextColour());
     pdc.TextOut(
             rect.left + (rect.Width() - textSize.cx) / 2,
             rect.bottom - static_cast<LONG>(12 * dScaleFactor),

@@ -103,13 +103,14 @@ class CDDOBuilderView :
         void PopulateComboboxes();
         void RestoreControls();
         void EnableButtons();
-        void DisplayAbilityValue(AbilityType ability, CEdit* control);
-        void DisplaySpendCost(AbilityType ability, CEdit* control);
+        void DisplayAbilityValue(AbilityType ability, CStatic* control);
+        void DisplaySpendCost(AbilityType ability, CStatic* control);
         void UpdateAvailableSpend();
         void UpdateBuildDescription();
         void UpdateRadioPoints();
         void DisableControls();
         void ShowHidControls(size_t level, CComboBox* pCombo, UINT idStatic);
+        COLORREF ThemeBackgroundColour(CWnd* pControl);
 
         Character* m_pCharacter;
         CMFCStaticEx m_staticBuildDescription;
@@ -120,12 +121,12 @@ class CDDOBuilderView :
         CEdit m_editName;
         CComboBox m_comboRace;
         CComboBox m_comboAlignment;
-        CEdit m_editStr;
-        CEdit m_editDex;
-        CEdit m_editCon;
-        CEdit m_editInt;
-        CEdit m_editWis;
-        CEdit m_editCha;
+        CMFCStaticEx m_staticValueStr;
+        CMFCStaticEx m_staticValueDex;
+        CMFCStaticEx m_staticValueCon;
+        CMFCStaticEx m_staticValueInt;
+        CMFCStaticEx m_staticValueWis;
+        CMFCStaticEx m_staticValueCha;
         CButton m_buttonStrPlus;
         CButton m_buttonStrMinus;
         CButton m_buttonDexPlus;
@@ -138,12 +139,12 @@ class CDDOBuilderView :
         CButton m_buttonWisMinus;
         CButton m_buttonChaPlus;
         CButton m_buttonChaMinus;
-        CEdit m_editCostStr;
-        CEdit m_editCostDex;
-        CEdit m_editCostCon;
-        CEdit m_editCostInt;
-        CEdit m_editCostWis;
-        CEdit m_editCostCha;
+        CMFCStaticEx m_staticCostStr;
+        CMFCStaticEx m_staticCostDex;
+        CMFCStaticEx m_staticCostCon;
+        CMFCStaticEx m_staticCostInt;
+        CMFCStaticEx m_staticCostWis;
+        CMFCStaticEx m_staticCostCha;
         CComboBox m_comboTomeStr;
         CComboBox m_comboTomeDex;
         CComboBox m_comboTomeCon;
@@ -169,6 +170,10 @@ class CDDOBuilderView :
         };
         CMFCStaticEx m_staticTheme[MSS_Number];
         CStatic m_staticGuildLevel;
+        // background brush for the guild controls that sit inside the guild
+        // level edit, where the view does not paint its theme background
+        CBrush m_brushGuildBackground;
+        COLORREF m_clrGuildBackground;
 
         bool m_bIgnoreFocus;
         CString m_tipText;

@@ -139,7 +139,7 @@ void CStanceButton::OnPaint()
     }
     else
     {
-        pdc.FillSolidRect(rect, GetSysColor(COLOR_BTNFACE));
+        pdc.FillSolidRect(rect, ControlFaceColour());
     }
     long size = static_cast<LONG>(32 * dScaleFactor);
     m_image.Draw(

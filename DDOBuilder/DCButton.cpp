@@ -54,7 +54,8 @@ void CDCButton::OnPaint()
     rect -= rect.TopLeft(); // convert to client rectangle
 
     // fill the background
-    pdc.FillSolidRect(rect, GetSysColor(COLOR_BTNFACE));
+    pdc.FillSolidRect(rect, ControlFaceColour());
+    pdc.SetTextColor(ControlTextColour());
     m_image.Draw(pdc.GetSafeHdc(), 3, 3, static_cast<LONG>(32 * dScaleFactor), static_cast<LONG>(32 * dScaleFactor));
     // also show the current DC value under the icon
     int dc = m_dc.CalculateDC(m_pCharacter->ActiveBuild());

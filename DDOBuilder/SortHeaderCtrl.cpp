@@ -12,6 +12,7 @@ Purpose:  Provides the header control, with drawing of the arrows, for
 ----------------------------------------------------------------------*/
 #include "stdafx.h"
 #include "SortHeaderCtrl.h"
+#include "GlobalSupportFunctions.h"
 
 CSortHeaderCtrl::CSortHeaderCtrl() :
     m_iSortColumn(-1),
@@ -79,9 +80,12 @@ void CSortHeaderCtrl::DrawItem(
     (void)dc.SelectObject(&rgn);
     VERIFY(rgn.DeleteObject());
 
-    // draw the background,
-    CBrush brush(GetSysColor(COLOR_3DFACE));
+    // draw the background, in the dark theme colours when dark mode is active
+    const bool bDark = DarkModeEnabled();
+    CBrush brush(bDark ? RGB(64, 64, 64) : GetSysColor(COLOR_3DFACE));
     dc.FillRect(rc, &brush);
+    dc.SetBkMode(TRANSPARENT);
+    dc.SetTextColor(bDark ? RGB(255, 255, 255) : GetSysColor(COLOR_BTNTEXT));
 
     // get the column text and format.
     TCHAR szText[ 256 ];
@@ -139,8 +143,8 @@ void CSortHeaderCtrl::DrawItem(
     if(lpDrawItemStruct->itemID == (UINT)m_iSortColumn)
     {
         // set up the pens to use for drawing the arrow.
-        CPen penLight(PS_SOLID, 1, GetSysColor(COLOR_3DHILIGHT));
-        CPen penShadow(PS_SOLID, 1, GetSysColor(COLOR_3DSHADOW));
+        CPen penLight(PS_SOLID, 1, bDark ? RGB(220, 220, 220) : GetSysColor(COLOR_3DHILIGHT));
+        CPen penShadow(PS_SOLID, 1, bDark ? RGB(160, 160, 160) : GetSysColor(COLOR_3DSHADOW));
         CPen* pOldPen = dc.SelectObject(&penLight);
 
         if(m_bSortAscending)

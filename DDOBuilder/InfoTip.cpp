@@ -171,12 +171,22 @@ void CInfoTip::OnPaint()
     GetClientRect(rc);
 
     // Create the brushes
-    frameBrush.CreateSolidBrush(::GetSysColor(COLOR_INFOTEXT));
-    tooltipColourBrush.CreateSolidBrush(::GetSysColor(COLOR_INFOBK));
+    const bool bDark = DarkModeEnabled();
+    frameBrush.CreateSolidBrush(bDark ? RGB(100, 100, 100) : ::GetSysColor(COLOR_INFOTEXT));
+    tooltipColourBrush.CreateSolidBrush(bDark ? RGB(43, 43, 43) : ::GetSysColor(COLOR_INFOBK));
 
     // Draw the frame
     dc.FillRect(rc, &tooltipColourBrush);
-    dc.DrawEdge(rc, BDR_SUNKENOUTER, BF_RECT);
+    if (bDark)
+    {
+        // a thin light outline, and light text for the items
+        dc.FrameRect(rc, &frameBrush);
+        dc.SetTextColor(RGB(240, 240, 240));
+    }
+    else
+    {
+        dc.DrawEdge(rc, BDR_SUNKENOUTER, BF_RECT);
+    }
     dc.SetBkMode(TRANSPARENT);
 
     dc.SaveDC();

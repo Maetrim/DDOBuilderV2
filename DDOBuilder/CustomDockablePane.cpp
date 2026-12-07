@@ -5,6 +5,7 @@
 #include "CustomTabbedPane.h"
 #include "CustomMultiPaneFrameWnd.h"
 #include "CustomContextMenuManager.h"
+#include "GlobalSupportFunctions.h"
 
 //---------------------------------------------------------------------------
 #pragma warning(push)
@@ -37,7 +38,7 @@ CCustomDockablePane::CCustomDockablePane(UINT uViewId) :
             ::GetSystemMetrics(SM_CXSMICON),
             ::GetSystemMetrics(SM_CYSMICON), 0);
     m_pTabbedControlBarRTC = RUNTIME_CLASS(CCustomTabbedPane);
-    //m_pMiniFrameRTC = RUNTIME_CLASS(CCustomMultiPaneFrameWnd);
+    m_pMiniFrameRTC = RUNTIME_CLASS(CCustomMultiPaneFrameWnd);
 }
 
 CCustomDockablePane::~CCustomDockablePane()
@@ -49,7 +50,7 @@ CCustomDockablePane::~CCustomDockablePane()
 int CCustomDockablePane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
     m_pTabbedControlBarRTC = RUNTIME_CLASS(CCustomTabbedPane);
-    //m_pMiniFrameRTC = RUNTIME_CLASS(CCustomMultiPaneFrameWnd);
+    m_pMiniFrameRTC = RUNTIME_CLASS(CCustomMultiPaneFrameWnd);
     if (CDockablePane::OnCreate(lpCreateStruct) == -1)
     {
         return -1;
@@ -152,6 +153,12 @@ BOOL CCustomDockablePane::OnCmdMsg(
 
 void CCustomDockablePane::DrawCaption(CDC* pDC, CRect rectCaption)
 {
+    const bool bDark = DarkModeEnabled();
+    if (bDark)
+    {
+        // fill the whole caption, including behind the icon, in the dark caption colour
+        CMFCVisualManager::GetInstance()->OnDrawPaneCaption(pDC, this, m_bActive, rectCaption, CRect(0, 0, 0, 0));
+    }
     ::DrawIconEx(
             pDC->GetSafeHdc(),
             rectCaption.left+2,
@@ -166,8 +173,8 @@ void CCustomDockablePane::DrawCaption(CDC* pDC, CRect rectCaption)
     rctIcon.bottom += 2;
     rctIcon.right = rctIcon.bottom;
     pDC->Draw3dRect(rctIcon,
-                ::GetSysColor(COLOR_BTNHIGHLIGHT),
-                ::GetSysColor(COLOR_BTNSHADOW));
+                bDark ? RGB(120, 120, 120) : ::GetSysColor(COLOR_BTNHIGHLIGHT),
+                bDark ? RGB(40, 40, 40) : ::GetSysColor(COLOR_BTNSHADOW));
     // make sure we don't over draw the icon we just drew
     rectCaption.left += ::GetSystemMetrics(SM_CXSMICON) + 4;
     // let the base class draw the rest

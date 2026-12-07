@@ -64,7 +64,7 @@ void CEnhancementSelectionButton::OnPaint()
         // can be disabled at this point
         if (IsWindowEnabled())
         {
-            pdc.FillSolidRect(rect, GetSysColor(COLOR_BTNFACE));
+            pdc.FillSolidRect(rect, ControlFaceColour());
         }
         else
         {

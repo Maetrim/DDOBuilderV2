@@ -353,6 +353,9 @@ BOOL CEquipmentPane::OnEraseBkgnd(CDC* pDC)
         0 // end marker
     };
 
+    // the clip region set up below is removed again before returning
+    pDC->SaveDC();
+
     if (m_inventoryView != NULL
             && ::IsWindow(m_inventoryView->GetSafeHwnd())
             && ::IsWindowVisible(m_inventoryView->GetSafeHwnd()))
@@ -363,7 +366,9 @@ BOOL CEquipmentPane::OnEraseBkgnd(CDC* pDC)
         pDC->ExcludeClipRect(&rctWnd);
     }
 
-    return OnEraseBackground(this, pDC, controlsNotToBeErased);
+    BOOL bResult = OnEraseBackground(this, pDC, controlsNotToBeErased);
+    pDC->RestoreDC(-1);
+    return bResult;
 }
 
 void CEquipmentPane::PopulateCombobox()

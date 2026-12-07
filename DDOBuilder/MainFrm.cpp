@@ -3,11 +3,11 @@
 
 #include "stdafx.h"
 #include "MainFrm.h"
-#include <dwmapi.h>
-
+#include "DarkModeSupport.h"
 #include "DDOBuilder.h"
 #include "DDOBuilderDoc.h"
 #include "CustomDockablePane.h"
+#include "CustomMultiPaneFrameWnd.h"
 #include "GlobalSupportFunctions.h"
 #include "WikiDownloader.h"
 #include "WikiItemFileProcessor.h"
@@ -35,7 +35,6 @@
 #include "StancesPane.h"
 #include "CItemImageDialog.h"
 #include "CWeaponImageDialog.h"
-#include "CMFCVisualManagerOffice2007DarkMode.h"
 #include "WikiLinkDlg.h"
 #include "CFeatImageDialog.h"
 
@@ -115,10 +114,14 @@ CMainFrame::CMainFrame() :
     theApp.m_nAppLook = theApp.GetInt(
             _T("ApplicationLook"),
             ID_VIEW_APPLOOK_OFF_2007_BLUE);
+    // installed here so it is in place before the main view and its controls
+    // are created (that happens inside CFrameWndEx::OnCreate)
+    InstallDarkModeSupport();
 }
 
 CMainFrame::~CMainFrame()
 {
+    RemoveDarkModeSupport();
     for (size_t x = 0; x < m_dockablePanes.size(); x++)
     {
         delete m_dockablePanes[x];
@@ -498,11 +501,6 @@ void CMainFrame::OnApplicationLook(UINT id)
                 break;
             }
 
-            ::DwmSetWindowAttribute(
-                GetSafeHwnd(),
-                DWMWA_USE_IMMERSIVE_DARK_MODE,
-                &bDark,
-                sizeof(bDark));
             CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(CMFCVisualManagerOffice2007DarkMode));
             CDockingManager::SetDockingMode(DT_SMART);
             if (bDark == TRUE)
@@ -513,20 +511,28 @@ void CMainFrame::OnApplicationLook(UINT id)
             }
         }
     }
-    // notify all windows that the theme has changed
-    // do the same for all docked windows also
-    CDocument* pDoc = GetActiveDocument();
-    if (pDoc != NULL)
+    // dark or light title bar to match the selected look. This is done for every
+    // look so that leaving the dark style returns the title bar to normal.
+    HWND hWnd = GetSafeHwnd();
+    if (hWnd != NULL)
     {
-        POSITION pos = pDoc->GetFirstViewPosition();
-        while (pos != NULL)
-        {
-            CView* pView = pDoc->GetNextView(pos);
-            pView->SendMessage(UWM_THEME_CHANGED, bDark, 0L);
-        }
+        ApplyThemeToTitleBar(hWnd, bDark);
     }
-
-    RedrawWindow(NULL, NULL, RDW_ALLCHILDREN | RDW_INVALIDATE | RDW_UPDATENOW | RDW_FRAME | RDW_ERASE);
+    // MFC's black arrow glyphs (sub menu, drop down and customize arrows) are
+    // drawn light on the dark menus and bars; -1 restores the standard black
+    CMenuImages::SetColor(CMenuImages::ImageBlack, bDark ? RGB(220, 220, 220) : (COLORREF)-1);
+    // native Windows menus (system menu, edit box right click menu)
+    ApplyThemeToNativeMenus(bDark != FALSE);
+    // hyperlink controls
+    ApplyThemeToLinkColours(bDark != FALSE);
+    // notify every window that the theme has changed: the main view, docked and
+    // tabbed panes and all their child controls are descendants of the frame
+    if (hWnd != NULL)
+    {
+        NotifyWindowTreeOfThemeChange(hWnd, bDark);
+        // floating panes and modeless dialogs are separate top level windows
+        NotifyOwnedWindowsOfThemeChange(hWnd, bDark);
+    }
 
     theApp.WriteInt(_T("ApplicationLook"), theApp.m_nAppLook);
 }
@@ -543,6 +549,8 @@ BOOL CMainFrame::LoadFrame(UINT nIDResource, DWORD dwDefaultStyle, CWnd* pParent
     {
         return FALSE;
     }
+    // floating panes from the saved layout need to show their icons too
+    CCustomMultiPaneFrameWnd::UpgradeLoadedFloatingFrames();
 
     // enable customization button for all user tool bars
     BOOL bNameValid;
@@ -1104,6 +1112,7 @@ void CMainFrame::OnResetScreenLayout()
     {
         ShowWindow(SW_HIDE);    // hide windows while update occurs
         pAppEx->LoadState(this, "DefaultWorkspace");
+        CCustomMultiPaneFrameWnd::UpgradeLoadedFloatingFrames();
         ShowWindow(SW_SHOW);
         pAppEx->SaveState(this, "Workspace");
     }

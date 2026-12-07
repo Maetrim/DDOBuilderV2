@@ -119,11 +119,13 @@ void CFavorProgressBar::OnPaint()
         CBrush brushRed(COLORREF(RGB(255, 0, 0)));
         pDC->FillRect(rectRed, &brushRed);
     }
-    CBrush brush2(GetSysColor(COLOR_BTNFACE));
+    // the part of the bar not yet earned: a dark track in dark mode
+    const bool bDark = DarkModeEnabled();
+    CBrush brush2(bDark ? RGB(45, 45, 45) : GetSysColor(COLOR_BTNFACE));
     rectWhite.left = xCF;
     pDC->FillRect(rectWhite, &brush2);
 
-    CPen pen(PS_SOLID, 1, COLORREF(RGB(0, 0, 0)));
+    CPen pen(PS_SOLID, 1, bDark ? RGB(200, 200, 200) : RGB(0, 0, 0));
     pDC->SelectObject(pen);
     pDC->MoveTo(xCF-1, rectWhite.top);
     pDC->LineTo(xCF-1, rectWhite.bottom + 1);
@@ -135,7 +137,7 @@ void CFavorProgressBar::OnPaint()
     favorText.Format("%s (%d / %d)", (LPCTSTR)m_patronName, m_currentFavor, m_maxValue);
     CSize textSize = pDC->GetTextExtent(favorText);
     // one colour text for the unselected background
-    pDC->SetTextColor(COLORREF(RGB(0, 0, 0)));
+    pDC->SetTextColor(bDark ? RGB(255, 255, 255) : RGB(0, 0, 0));
     pDC->TextOut((rect.Width() - textSize.cx) / 2, rect.bottom - textSize.cy, favorText);
     // highlighted text colour for the selected background
     pDC->ExcludeClipRect(rectWhite);

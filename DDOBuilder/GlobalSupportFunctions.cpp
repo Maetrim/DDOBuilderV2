@@ -2270,6 +2270,17 @@ bool DarkModeEnabled()
     return bDarkMode;
 }
 
+COLORREF ControlFaceColour()
+{
+    // the dark pane background, so the control blends in as it does in light mode
+    return DarkModeEnabled() ? RGB(83, 83, 83) : ::GetSysColor(COLOR_BTNFACE);
+}
+
+COLORREF ControlTextColour()
+{
+    return DarkModeEnabled() ? RGB(255, 255, 255) : ::GetSysColor(COLOR_BTNTEXT);
+}
+
 bool SearchForText(std::string source, const std::string& find)
 {
     // the search is done in all lower case

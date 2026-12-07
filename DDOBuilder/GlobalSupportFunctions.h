@@ -217,6 +217,8 @@ std::string ReplaceAll(std::string str, const std::string& from, const std::stri
 std::string ReplaceFirst(std::string str, const std::string& from, const std::string& to);
 std::string ExtractBlock(std::string str, const std::string& from, const std::string& to);
 bool DarkModeEnabled();
+COLORREF ControlFaceColour();   // background of our custom drawn controls, follows the theme
+COLORREF ControlTextColour();   // text drawn on ControlFaceColour()
 bool SearchForText(std::string source, const std::string& find);
 std::vector<Spell> FilterSpells(Build* pBuild, std::string& ct, int level);
 size_t WeaponBaseCriticalRange(WeaponType wt);
