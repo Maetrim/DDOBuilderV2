@@ -21,28 +21,68 @@
 | <A HREF="menu_help.htm">Help Menu</A>
 | <a href="hid_view_toolbar.htm">Standard Toolbar</a></b></p>
 
-<p><b>Panes: <A HREF="main_pane.htm">Main View</A>
-| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
+<p><b>Panes: <A HREF="hid_pane_automaticfeats.htm">Automatic Feats</A>
 | <A HREF="hid_pane_bonuses.htm">Bonuses</A>
+| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
 | <A HREF="hid_pane_builds.htm">Builds</A>
 | <A HREF="hid_pane_classandlevels.htm">Class and Levels</A>
 | <A HREF="hid_pane_content.htm">Content I Own</A>
-| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_dcs.htm">DCs</A>
+| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_enhancements.htm">Enhancements</A>
 | <A HREF="hid_pane_epicdestinies.htm">Epic Destinies</A>
 | <A HREF="hid_pane_grantedfeats.htm">Granted Feats</A>
 | <A HREF="hid_pane_gearandfiligrees.htm">Inventory</A>
 | <A HREF="hid_pane_log.htm">Log</A>
+| <A HREF="main_pane.htm">Main View</A>
 | <A HREF="hid_pane_notes.htm">Notes</A>
 | <A HREF="hid_pane_pastlives.htm">Past Lives</A>
 | <A HREF="hid_pane_questsandfavor.htm">Quests and Favor</A>
 | <A HREF="hid_pane_reaperenhancements.htm">Reaper Enhancements</A>
+| <A HREF="hid_pane_selfandpartybuffs.htm">Self and Party Buffs</A>
 | <A HREF="hid_pane_skills.htm">Skills</A>
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p>The Help for this pane has yet to be written.</p>
+<p>The Builds pane allows you to manage the <b>Lives</b> and <b>Builds</b> stored in your character file. A single
+character file can hold multiple lives (e.g. one for each planned reincarnation), and each life can hold multiple
+builds (e.g. alternative variations of the same life that you want to compare).</p>
+<h2>Lives and Builds Tree</h2>
+<p>The tree shows each life as a top level item, labelled with its name (or <b>Life N</b> if it has not been named).
+The builds for that life are listed underneath it, labelled in the form:</p>
+<p><b>B1: L30 - Human - 12 Fighter, 8 Monk, E10</b></p>
+<p>showing the build number, the build level, the race and a summary of the class levels (heroic classes, then
+<b>E</b> epic levels and <b>L</b> legendary levels). The labels update automatically as you change race, class or level.</p>
+<ul>
+	<li>Left click a build to make it the active build. All other panes update to show that build.</li>
+	<li>Left click a life to make the first build of that life the active build.</li>
+	<li>Double click a build (or click an already selected build) to display the <b>Max Level for Build</b> menu, which
+	lets you choose the level the build is planned up to. The current level is shown with a check mark.</li>
+	<li>Double click a life (or click an already selected life) to rename it. Press Enter to accept the new name or Escape
+	to cancel. Builds cannot be renamed.</li>
+</ul>
+<h2>Builds Buttons</h2>
+<p>Buttons are enabled or disabled depending on what is selected in the tree:</p>
+<ul>
+	<li><b>New Life</b> - Adds a new life containing a single default build and selects it. The new life inherits the
+	Past Lives and Special Feats of the currently active life.</li>
+	<li><b>Delete Life</b> - Deletes the selected life and all its builds. Only enabled when a life is selected.</li>
+	<li><b>Add Build</b> - Adds a copy of the active build to the same life, directly after it, and selects it. This lets
+	you try out variations without losing your original build.</li>
+	<li><b>Delete Build</b> - Deletes the selected build. Only enabled when a build is selected.</li>
+</ul>
+<p><i><b>Note: Delete Life and Delete Build do not ask for confirmation and cannot be undone.</b></i></p>
+<p>All of these actions are recorded in the <A HREF="hid_pane_log.htm">Log</A>.</p>
+<h2>Life Context Menu</h2>
+<p>Right click a life or build in the tree to display a menu of actions for that life:</p>
+<ul>
+	<li><b>Export Life to new file...</b> - Saves the life to a new .DDOBuild file, along with the character's tomes and
+	special feats.</li>
+	<li><b>Import Lives from other .DDOBuild file...</b> - Adds all the lives from another character file to this character.</li>
+	<li><b>Copy Life to clipboard</b> - Copies the life to the clipboard in a private format.</li>
+	<li><b>Paste Life from clipboard</b> - Adds a life from the clipboard as a new life. Only enabled if a life has been
+	copied to the clipboard. This allows lives to be moved between character files.</li>
+</ul>
 
 </BODY>
 </HTML>

@@ -21,28 +21,55 @@
 | <A HREF="menu_help.htm">Help Menu</A>
 | <a href="hid_view_toolbar.htm">Standard Toolbar</a></b></p>
 
-<p><b>Panes: <A HREF="main_pane.htm">Main View</A>
-| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
+<p><b>Panes: <A HREF="hid_pane_automaticfeats.htm">Automatic Feats</A>
 | <A HREF="hid_pane_bonuses.htm">Bonuses</A>
+| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
 | <A HREF="hid_pane_builds.htm">Builds</A>
 | <A HREF="hid_pane_classandlevels.htm">Class and Levels</A>
 | <A HREF="hid_pane_content.htm">Content I Own</A>
-| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_dcs.htm">DCs</A>
+| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_enhancements.htm">Enhancements</A>
 | <A HREF="hid_pane_epicdestinies.htm">Epic Destinies</A>
 | <A HREF="hid_pane_grantedfeats.htm">Granted Feats</A>
 | <A HREF="hid_pane_gearandfiligrees.htm">Inventory</A>
 | <A HREF="hid_pane_log.htm">Log</A>
+| <A HREF="main_pane.htm">Main View</A>
 | <A HREF="hid_pane_notes.htm">Notes</A>
 | <A HREF="hid_pane_pastlives.htm">Past Lives</A>
 | <A HREF="hid_pane_questsandfavor.htm">Quests and Favor</A>
 | <A HREF="hid_pane_reaperenhancements.htm">Reaper Enhancements</A>
+| <A HREF="hid_pane_selfandpartybuffs.htm">Self and Party Buffs</A>
 | <A HREF="hid_pane_skills.htm">Skills</A>
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p>The Help for this pane has yet to be written.</p>
+<p>The DCs pane shows the Difficulty Class (DC) of every tactical and special ability DC your build currently has,
+such as Trip, Stunning, Sunder, Assassinate or DCs granted by enhancements and items.</p>
+<p><img src="Images/DCsPane.png" width="480" height="128"></p>
+<p>Each DC is shown as a tile containing the icon of the ability with its current value shown underneath as
+<b>DC: N</b>. Tiles are laid out left to right and wrap onto new rows to fit the width of the pane. A scroll bar
+is shown if all the tiles do not fit.</p>
+<h2>DC Details</h2>
+<p>Mouse over a tile to display a tooltip showing:</p>
+<ul>
+	<li>The DC name and icon.</li>
+	<li>The DC value (or <b>DC: &lt;other&gt; + N</b> where the DC is partly calculated from another value).</li>
+	<li>The number of stacks, if the same DC is granted by more than one source.</li>
+	<li>A description of the ability.</li>
+	<li>How the DC is calculated, listing what it is versus (e.g. Fortitude save) and the contributions that make
+	up the total, e.g. <i>vs N : 10 + Str(12) + ...</i></li>
+</ul>
+<p>A DC value can be made up from a fixed amount, the best of a number of ability scores or ability modifiers,
+skill totals, tactical bonuses, spell school bonuses and class levels.</p>
+<h2>When the DCs Update</h2>
+<p>A tile is added when your build gains a DC (from a feat, enhancement, item etc.) and removed when the last
+source of it is revoked. If the same DC is granted more than once it is stacked on a single tile rather than
+being shown twice.</p>
+<p>DC values are recalculated automatically when you change level, class, feats, enhancements, gear, stances,
+skills or ability scores.</p>
+<p>The tiles have no click actions; hovering is the way to see the full details. The DC list is also included in
+the <A HREF="menu_forumexport.htm">Forum Export</A> as the Tactical DCs section.</p>
 
 </BODY>
 </HTML>

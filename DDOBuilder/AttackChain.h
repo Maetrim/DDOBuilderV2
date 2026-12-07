@@ -16,6 +16,8 @@ class AttackChain :
 
         void AddAttack(const std::string& attackName, size_t insertLoc);
         void RemoveAttackAt(size_t loc);
+        void MoveAttackUp(size_t loc);
+        void MoveAttackDown(size_t loc);
 
     protected:
         XmlLib::SaxContentElementInterface * StartElement(

@@ -746,7 +746,8 @@ void CDestinyPane::EnableDisableTreeSaveLoad()
         if (pBuild != NULL)
         {
             const Destiny_SelectedTrees& selTrees = pBuild->DestinySelectedTrees();
-            for (size_t i = 0; i < MST_Number; ++i)
+            // only the editable trees have a save button, the preview tree does not
+            for (size_t i = 0; i < MAX_DESTINY_TREES; ++i)
             {
                 const std::string& treeName = selTrees.Tree(i);
                 // can only save this tree if points spent in this one
@@ -1001,7 +1002,7 @@ void CDestinyPane::OnSaveTree(UINT nID)
                 NULL,
                 (LPCTSTR)treeName,
                 OFN_EXPLORER | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT,
-                "DDOBuilder Tree Files (*.DDODestinyTree)|*.DDODestinyTree||",
+                "DDOBuilder Destiny Tree Files (*.DDODTree)|*.DDODTree||",
                 this);
             if (filedlg.DoModal() == IDOK)
             {
@@ -1084,7 +1085,7 @@ void CDestinyPane::OnLoadTree()
             NULL,
             NULL,
             OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_HIDEREADONLY,
-            "DDOBuilder Tree Files (*.DDODestinyTree)|*.DDODestinyTree||",
+            "DDOBuilder Destiny Tree Files (*.DDODTree)|*.DDODTree||",
             this);
     if (filedlg.DoModal() == IDOK)
     {
@@ -1155,7 +1156,7 @@ void CDestinyPane::OnLoadTree()
                         bool bTreeHasSpent = (pBuild->APSpentInTree(loadedTree.TreeName()) > 0);
                         if (bTreeHasSpent)
                         {
-                            pBuild->Enhancement_ResetEnhancementTree(loadedTree.TreeName());
+                            pBuild->Destiny_ResetEnhancementTree(loadedTree.TreeName());
                             bHas = true;
                         }
                         else

@@ -325,7 +325,7 @@ void CItemSelectDialog::PopulateAvailableItemList()
                 if (m_armorType == Armor_Unknown
                         && (*it).Armor() == Armor_Docent)
                 {
-                    if (race.HasIsConstruct())
+                    if (!race.HasIsConstruct())
                     {
                         // can't select docents for non-forged characters
                         canSelect = false;

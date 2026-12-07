@@ -63,6 +63,8 @@ BEGIN_MESSAGE_MAP(CDPSPane, CFormView)
     ON_MESSAGE(WM_MOUSELEAVE, &CDPSPane::OnMouseLeave)
     ON_BN_CLICKED(IDC_BUTTON_ADD, &CDPSPane::OnAddAttack)
     ON_BN_CLICKED(IDC_BUTTON_REMOVE, &CDPSPane::OnRemoveAttack)
+    ON_BN_CLICKED(IDC_BUTTON_MOVEUP, &CDPSPane::OnMoveAttackUp)
+    ON_BN_CLICKED(IDC_BUTTON_MOVEDOWN, &CDPSPane::OnMoveAttackDown)
 END_MESSAGE_MAP()
 
 void CDPSPane::OnInitialUpdate()
@@ -560,7 +562,7 @@ BOOL CDPSPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
                     "This is disabled if doing so would violate the cooldown for this attack.";
         break;
     case IDC_BUTTON_ADD:
-        m_tipText = "Add the selected attack to the Attack Chain, under the selected item.\n"
+        m_tipText = "Add the selected attack to the Attack Chain, after the selected item.\n"
                     "This is disabled if doing so would violate the cooldown for this attack.";
         break;
     default:
@@ -629,6 +631,8 @@ void CDPSPane::PopulateAttackChain()
             m_attackList.SetItemState(sel, LVIS_SELECTED, LVIS_SELECTED);
             m_attackList.EnsureVisible(sel, FALSE);
         }
+        // chain timings may have changed, re-check whether Add is allowed
+        EvaluateAddButton();
         CalculateAttackChainDPS();
     }
 }
@@ -693,11 +697,15 @@ void CDPSPane::OnAttackListSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult)
     {
         // item selection has changed
         int sel = pNMListView->iItem;
-        m_buttonRemove.EnableWindow(TRUE);
+        // the last row is the "Total Attack Chain Duration" line, it cannot be removed
+        bool bIsTotalRow = (sel == m_attackList.GetItemCount() - 1);
+        m_buttonRemove.EnableWindow(!bIsTotalRow);
         BOOL enable = EvaluateMoveUp(sel);
         m_buttonMoveUp.EnableWindow(enable);
         enable = EvaluateMoveDown(sel);
         m_buttonMoveDown.EnableWindow(enable);
+        // the insert location for Add has changed
+        EvaluateAddButton();
     }
     *pResult = 0;
 }
@@ -709,21 +717,207 @@ void CDPSPane::OnAvailableSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult)
             && (pNMListView->uNewState & LVIS_SELECTED))
     {
         // item selection has changed
-        m_buttonAdd.EnableWindow(TRUE);
+        EvaluateAddButton();
     }
     *pResult = 0;
 }
 
 BOOL CDPSPane::EvaluateMoveUp(size_t sel)
 {
-    UNREFERENCED_PARAMETER(sel);
-    return TRUE; // TBD
+    // the last row is the "Total Attack Chain Duration" line, not an attack
+    size_t attackCount = (m_attackList.GetItemCount() > 0)
+            ? static_cast<size_t>(m_attackList.GetItemCount() - 1)
+            : 0;
+    if (sel == 0 || sel >= attackCount)
+    {
+        return FALSE;
+    }
+    // disabled if doing so would violate the cooldown of either attack
+    return !SwapViolatesCooldown(sel - 1, sel);
 }
 
 BOOL CDPSPane::EvaluateMoveDown(size_t sel)
 {
-    UNREFERENCED_PARAMETER(sel);
-    return TRUE;    //TBD
+    // the last row is the "Total Attack Chain Duration" line, not an attack
+    size_t attackCount = (m_attackList.GetItemCount() > 0)
+            ? static_cast<size_t>(m_attackList.GetItemCount() - 1)
+            : 0;
+    if (sel + 1 >= attackCount)
+    {
+        return FALSE;
+    }
+    // disabled if doing so would violate the cooldown of either attack
+    return !SwapViolatesCooldown(sel, sel + 1);
+}
+
+double CDPSPane::AttackCooldown(const Attack& attack) const
+{
+    // the cooldown of an attack depends on how many stacks of it we have
+    double cooldown = 0.0;
+    if (attack.HasCooldown() && attack.Cooldown().size() > 0)
+    {
+        size_t index = (attack.Stacks() > 0) ? attack.Stacks() - 1 : 0;
+        if (index >= attack.Cooldown().size())
+        {
+            index = attack.Cooldown().size() - 1;
+        }
+        cooldown = attack.Cooldown()[index];
+    }
+    return cooldown;
+}
+
+bool CDPSPane::SwapViolatesCooldown(size_t first, size_t second)
+{
+    // determine whether swapping the attacks at these two chain positions
+    // would cause either attack to be used again before its cooldown has expired
+    if (m_pCharacter == NULL)
+    {
+        return false;
+    }
+    const Build* pBuild = m_pCharacter->ActiveBuild();
+    if (pBuild == NULL)
+    {
+        return false;
+    }
+    const AttackChain& ac = pBuild->GetActiveAttackChain();
+    std::vector<std::string> order(ac.Attacks().begin(), ac.Attacks().end());
+    if (first >= order.size() || second >= order.size())
+    {
+        return false;
+    }
+    std::swap(order[first], order[second]);
+    // only the two moved attacks need checking, all other relative timings are unchanged
+    std::vector<size_t> positionsToCheck;
+    positionsToCheck.push_back(first);
+    positionsToCheck.push_back(second);
+    return OrderViolatesCooldown(order, positionsToCheck);
+}
+
+bool CDPSPane::AddViolatesCooldown(size_t availableIndex, size_t insertLoc)
+{
+    // determine whether adding the given available attack at the given chain position
+    // would cause it to be used again before its cooldown has expired
+    if (m_pCharacter == NULL)
+    {
+        return false;
+    }
+    const Build* pBuild = m_pCharacter->ActiveBuild();
+    if (pBuild == NULL || availableIndex >= m_availableAttacksWithStacks.size())
+    {
+        return false;
+    }
+    const AttackChain& ac = pBuild->GetActiveAttackChain();
+    std::vector<std::string> order(ac.Attacks().begin(), ac.Attacks().end());
+    if (insertLoc > order.size())
+    {
+        insertLoc = order.size();
+    }
+    std::list<Attack>::const_iterator it = m_availableAttacksWithStacks.begin();
+    std::advance(it, availableIndex);
+    order.insert(order.begin() + insertLoc, (*it).Name());
+    // inserting an attack only increases the gaps between existing attacks,
+    // so only the newly added attack needs checking
+    std::vector<size_t> positionsToCheck;
+    positionsToCheck.push_back(insertLoc);
+    return OrderViolatesCooldown(order, positionsToCheck);
+}
+
+size_t CDPSPane::AddInsertLocation() const
+{
+    // number of attacks in the chain, the last row is the "Total Attack Chain Duration" line
+    int attackCount = (m_attackList.GetItemCount() > 0)
+            ? m_attackList.GetItemCount() - 1
+            : 0;
+    int sel = m_attackList.GetSelectionMark();
+    size_t insertLoc = attackCount;    // add at the end of the chain by default
+    if (sel >= 0 && sel < attackCount)
+    {
+        // insert after the selected attack
+        insertLoc = sel + 1;
+    }
+    return insertLoc;
+}
+
+void CDPSPane::EvaluateAddButton()
+{
+    // Add is enabled if an available attack is selected and adding it at the
+    // insert location would not violate its cooldown
+    BOOL enable = FALSE;
+    int selAttack = m_availableList.GetSelectionMark();
+    if (selAttack >= 0
+            && static_cast<size_t>(selAttack) < m_availableAttacksWithStacks.size()
+            && m_availableList.GetItemState(selAttack, LVIS_SELECTED) != 0)
+    {
+        enable = !AddViolatesCooldown(selAttack, AddInsertLocation());
+    }
+    m_buttonAdd.EnableWindow(enable);
+}
+
+bool CDPSPane::OrderViolatesCooldown(
+        const std::vector<std::string>& order,
+        const std::vector<size_t>& positionsToCheck)
+{
+    bool bViolates = false;
+    // work out the start time of every attack in the proposed chain order
+    double baCooldown = SetBasicAttackCooldown();
+    std::vector<Attack> attacks;
+    std::vector<double> startTimes;
+    double timePoint = 0.0;
+    for (auto&& name : order)
+    {
+        Attack attack = FindAttack(name);
+        attacks.push_back(attack);
+        startTimes.push_back(timePoint);
+        if (attack.HasExecutionTime())
+        {
+            timePoint += attack.ExecutionTime();
+        }
+        else
+        {
+            // if no execution time, it takes the same time as a "Basic Attack"
+            timePoint += baCooldown;
+        }
+    }
+
+    const double tolerance = 0.0001;
+    for (size_t m = 0; !bViolates && m < positionsToCheck.size(); ++m)
+    {
+        size_t i = positionsToCheck[m];
+        if (i >= order.size())
+        {
+            continue;
+        }
+        double cooldown = AttackCooldown(attacks[i]);
+        if (cooldown <= 0.0)
+        {
+            continue;
+        }
+        // check against the previous use of this attack in the chain
+        for (size_t j = i; j > 0; --j)
+        {
+            if (order[j - 1] == order[i])
+            {
+                if (startTimes[i] - startTimes[j - 1] < cooldown - tolerance)
+                {
+                    bViolates = true;
+                }
+                break;
+            }
+        }
+        // check against the next use of this attack in the chain
+        for (size_t k = i + 1; !bViolates && k < order.size(); ++k)
+        {
+            if (order[k] == order[i])
+            {
+                if (startTimes[k] - startTimes[i] < cooldown - tolerance)
+                {
+                    bViolates = true;
+                }
+                break;
+            }
+        }
+    }
+    return bViolates;
 }
 
 void CDPSPane::ShowTip(const Attack& attack, CRect itemRect)
@@ -777,18 +971,29 @@ void CDPSPane::OnHoverAttackList(NMHDR* pNMHDR, LRESULT* pResult)
         {
             // the item under the hover has changed
             m_hoverItem = hitInfo.iItem;
+            HideTip();
+            Build* pBuild = (m_pCharacter != NULL) ? m_pCharacter->ActiveBuild() : NULL;
+            if (pBuild == NULL)
+            {
+                *pResult = 1;
+                return;
+            }
+            const AttackChain& ac = pBuild->GetActiveAttackChain();
+            // rows are in attack chain order, so the row index is the index into the chain
+            size_t itemIndex = static_cast<size_t>(hitInfo.iItem);
+            if (itemIndex >= ac.Attacks().size())
+            {
+                // the "Total Attack Chain Duration" row has no attack tooltip
+                *pResult = 1;
+                return;
+            }
             // mouse is over a valid item, get the items rectangle and
             // show the Attack tooltip
             CRect rect;
             m_attackList.GetItemRect(hitInfo.iItem, &rect, LVIR_BOUNDS);
-            HideTip();
-            // get the item index
-            size_t itemIndex = m_attackList.GetItemData(hitInfo.iItem);
             m_attackList.ClientToScreen(&rect);
             CPoint tipTopLeft(rect.left, rect.bottom);
             CPoint tipAlternate(rect.left, rect.top);
-            Build* pBuild = m_pCharacter->ActiveBuild();
-            const AttackChain& ac = pBuild->GetActiveAttackChain();
             std::list<std::string>::const_iterator it = ac.Attacks().begin();
             std::advance(it, itemIndex);
             const Attack& attack = FindAttack((*it));
@@ -873,11 +1078,18 @@ LRESULT CDPSPane::OnMouseLeave(WPARAM wParam, LPARAM lParam)
 void CDPSPane::OnAddAttack()
 {
     int selAttack = m_availableList.GetSelectionMark();
-    int insertLoc = m_attackList.GetSelectionMark();
-    if (insertLoc == -1)
+    if (selAttack < 0
+            || static_cast<size_t>(selAttack) >= m_availableAttacksWithStacks.size())
     {
-        // insert at he end of the list if no selection
-        insertLoc = m_attackList.GetItemCount() - 1; // -1 due to total attack chain line
+        // no valid attack selected to add
+        return;
+    }
+    // number of attacks in the chain, the last row is the "Total Attack Chain Duration" line
+    size_t insertLoc = AddInsertLocation();
+    if (AddViolatesCooldown(selAttack, insertLoc))
+    {
+        // button should already be disabled, but don't allow a cooldown violation
+        return;
     }
     Build* pBuild = m_pCharacter->ActiveBuild();
     if (pBuild != NULL)
@@ -888,6 +1100,8 @@ void CDPSPane::OnAddAttack()
         std::string attackToAdd = (*it).Name();
         ac.AddAttack(attackToAdd, insertLoc);
         pBuild->UpdateAttackChain(pBuild->ActiveAttackChain(), ac);
+        // select the newly added attack so further adds follow on after it
+        m_attackList.SetSelectionMark(static_cast<int>(insertLoc));
         PopulateAttackChain();
     }
 }
@@ -901,8 +1115,49 @@ void CDPSPane::OnRemoveAttack()
         if (pBuild != NULL)
         {
             AttackChain ac = pBuild->GetActiveAttackChain();
+            if (static_cast<size_t>(delLoc) >= ac.Attacks().size())
+            {
+                // the "Total Attack Chain Duration" row (or an invalid selection) cannot be removed
+                return;
+            }
             ac.RemoveAttackAt(delLoc);
             pBuild->UpdateAttackChain(pBuild->ActiveAttackChain(), ac);
+            PopulateAttackChain();
+        }
+    }
+}
+
+void CDPSPane::OnMoveAttackUp()
+{
+    int sel = m_attackList.GetSelectionMark();
+    if (sel >= 0 && EvaluateMoveUp(sel))
+    {
+        Build* pBuild = m_pCharacter->ActiveBuild();
+        if (pBuild != NULL)
+        {
+            AttackChain ac = pBuild->GetActiveAttackChain();
+            ac.MoveAttackUp(sel);
+            pBuild->UpdateAttackChain(pBuild->ActiveAttackChain(), ac);
+            // keep the moved attack selected
+            m_attackList.SetSelectionMark(sel - 1);
+            PopulateAttackChain();
+        }
+    }
+}
+
+void CDPSPane::OnMoveAttackDown()
+{
+    int sel = m_attackList.GetSelectionMark();
+    if (sel >= 0 && EvaluateMoveDown(sel))
+    {
+        Build* pBuild = m_pCharacter->ActiveBuild();
+        if (pBuild != NULL)
+        {
+            AttackChain ac = pBuild->GetActiveAttackChain();
+            ac.MoveAttackDown(sel);
+            pBuild->UpdateAttackChain(pBuild->ActiveAttackChain(), ac);
+            // keep the moved attack selected
+            m_attackList.SetSelectionMark(sel + 1);
             PopulateAttackChain();
         }
     }

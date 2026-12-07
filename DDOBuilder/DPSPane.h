@@ -48,6 +48,8 @@ class CDPSPane :
         afx_msg LRESULT OnMouseLeave(WPARAM wParam, LPARAM lParam);
         afx_msg void OnAddAttack();
         afx_msg void OnRemoveAttack();
+        afx_msg void OnMoveAttackUp();
+        afx_msg void OnMoveAttackDown();
 
         DECLARE_DYNCREATE(CDPSPane)
         DECLARE_MESSAGE_MAP()
@@ -66,6 +68,12 @@ class CDPSPane :
         double SetBasicAttackCooldown();
         BOOL EvaluateMoveUp(size_t sel);
         BOOL EvaluateMoveDown(size_t sel);
+        bool SwapViolatesCooldown(size_t first, size_t second);
+        bool AddViolatesCooldown(size_t availableIndex, size_t insertLoc);
+        bool OrderViolatesCooldown(const std::vector<std::string>& order, const std::vector<size_t>& positionsToCheck);
+        size_t AddInsertLocation() const;
+        void EvaluateAddButton();
+        double AttackCooldown(const Attack& attack) const;
         void ShowTip(const Attack& attack, CRect itemRect);
         void HideTip();
         void SetTooltipText(const Attack& attack, CPoint tipTopLeft, CPoint tipAlternate);

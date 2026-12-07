@@ -112,15 +112,49 @@ class InfoTipItem_MultilineText :
     public InfoTipItem
 {
 public:
-    InfoTipItem_MultilineText() : InfoTipItem(NULL) {};
+    InfoTipItem_MultilineText() : InfoTipItem(NULL), m_bHighlightRank(false), m_rankIndex(0), m_bColourTags(false) {};
     virtual ~InfoTipItem_MultilineText() {};
 
     void SetText(const CString& text);
+    // for enhancement descriptions: within any "[a/b/c]" entry in the text
+    // the entry for the given number of trained ranks is drawn in bold red
+    // (0 ranks highlights the first entry)
+    void SetRankHighlight(size_t ranksTrained);
+    // for enhancement descriptions: text between {colour=#RGB} or
+    // {colour=#RRGGBB} and {/colour} is drawn in that colour (tags not shown)
+    void EnableColourTags();
 
     virtual CSize Measure(CDC* pDC) override;
     virtual void Draw(CDC *pDC, const CRect& rect) override;
 private:
+    struct TextSegment
+    {
+        CString text;
+        bool bBold;
+        bool bHasColour;
+        COLORREF colour;
+    };
+    bool UseSegments() const;
+    void SplitIntoLines(std::vector<CString>* lines) const;
+    void SplitLineIntoSegments(
+            const CString& line,
+            bool* pInColour,
+            COLORREF* pColour,
+            std::vector<TextSegment>* segments) const;
+    void AddRun(
+            const CString& text,
+            bool bHasColour,
+            COLORREF colour,
+            std::vector<TextSegment>* segments) const;
+    void AddRankSegments(
+            const CString& text,
+            bool bHasColour,
+            COLORREF colour,
+            std::vector<TextSegment>* segments) const;
     CString m_text;
+    bool m_bHighlightRank;
+    size_t m_rankIndex;
+    bool m_bColourTags;
 };
 
 class InfoTipItem_BuffDescription :

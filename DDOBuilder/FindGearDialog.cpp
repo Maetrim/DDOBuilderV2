@@ -19,6 +19,56 @@ namespace
         ILC_name = 0,
         ILC_level,
     };
+
+    // the first gear slot an item can be equipped in. Used to decide which
+    // special (Reaper) augment slots to show before the target slot is chosen
+    InventorySlotType FirstEquipSlot(const Item& item)
+    {
+        for (size_t i = Inventory_Unknown + 1; i < Inventory_Count; ++i)
+        {
+            if (item.CanEquipToSlot((InventorySlotType)i))
+            {
+                return (InventorySlotType)i;
+            }
+        }
+        return Inventory_Unknown;
+    }
+
+    // The Reaper augment slot of an item depends on the gear slot it is
+    // equipped in. Remove any Reaper slot that does not belong to the given
+    // gear slot and add any special slots that are missing for it.
+    void SetSpecialSlotsForSlot(InventorySlotType slot, Item* pItem)
+    {
+        // find which Reaper slot types the target gear slot should have
+        Item probe = *pItem;
+        probe.SetAugments(std::vector<ItemAugment>());
+        AddSpecialSlots(slot, probe);
+        std::vector<std::string> wanted;
+        for (auto&& ait : probe.Augments())
+        {
+            if (ait.Type().find("Reaper") == 0)
+            {
+                wanted.push_back(ait.Type());
+            }
+        }
+        // remove any Reaper slots for other gear slots
+        std::vector<ItemAugment> augments = pItem->Augments();
+        std::vector<ItemAugment>::iterator it = augments.begin();
+        while (it != augments.end())
+        {
+            if ((*it).Type().find("Reaper") == 0
+                    && std::find(wanted.begin(), wanted.end(), (*it).Type()) == wanted.end())
+            {
+                it = augments.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+        pItem->SetAugments(augments);
+        AddSpecialSlots(slot, *pItem);  // only adds if they are missing
+    }
 }
 
 IMPLEMENT_DYNAMIC(CFindGearDialog, CDialog)
@@ -538,13 +588,13 @@ void CFindGearDialog::OnItemSelected(NMHDR* pNMHDR, LRESULT* pResult)
                 if ((*it)->Name() != m_item.Name())
                 {
                     m_item = *(*it);
-                    AddSpecialSlots(Inventory_Boots, m_item);  // adds reaper or mythic slots to the item
+                    AddSpecialSlots(FirstEquipSlot(m_item), m_item);  // adds reaper or mythic slots to the item
                     // update the other controls
                     EnableControls();
                     // item selected, can now click equip it
                     m_buttonEquipIt.EnableWindow(TRUE);
                     CString text;
-                    text.Format("Item Selection and Configuration - %s",
+                    text.Format("Find Gear - %s",
                             m_item.Name().c_str());
                     SetWindowText(text);
                     SetupItemLevel(m_pBuild->Level(), m_item.MinLevel(), m_item.HasUserSetsLevel());
@@ -1200,9 +1250,11 @@ void CFindGearDialog::OnButtonEquipIt()
     {
         if (ait.Type().find("Cannith") != std::string::npos)
         {
-            ait.SetSelectedLevelIndex(m_item.MinLevel());
+            // level index is 0 based, same as in the item select dialog
+            ait.SetSelectedLevelIndex(m_item.MinLevel()-1);
         }
     }
+    m_item.SetAugments(augments);
     InventorySlotType slot = Inventory_Unknown;
     // determine which slot(s) this item can equip to
     std::vector<InventorySlotType> slots;
@@ -1229,10 +1281,13 @@ void CFindGearDialog::OnButtonEquipIt()
         }
         if (slot != Inventory_Unknown)
         {
+            // make sure the item has the right Reaper slot for where it is going
+            Item item = m_item;
+            SetSpecialSlotsForSlot(slot, &item);
             m_pBuild->SetGear(
                     m_pBuild->ActiveGearSet().Name(),
                     slot,
-                    m_item);
+                    item);
         }
     }
 }

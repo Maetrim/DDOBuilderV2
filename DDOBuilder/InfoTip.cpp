@@ -254,6 +254,8 @@ void CInfoTip::SetEnhancementTreeItem(
     // now add the description under the requirements
     InfoTipItem_MultilineText* pDescription = new InfoTipItem_MultilineText;
     pDescription->SetText(pItem->Description().c_str());
+    pDescription->SetRankHighlight(ranksTrained);
+    pDescription->EnableColourTags();
     m_tipItems.push_back(pDescription);
 
     // check all effects to see if they grant a feat/spell, if they do, list the feat/spell
@@ -359,6 +361,10 @@ void CInfoTip::SetEnhancementSelectionItem(
     // now add the description under the requirements
     InfoTipItem_MultilineText* pDescription = new InfoTipItem_MultilineText;
     pDescription->SetText(pSelection->Description().c_str());
+    // highlight the description entry for the number of ranks trained in this selection
+    const TrainedEnhancement* pTrained = build.IsTrained(pItem->InternalName(), pSelection->Name());
+    pDescription->SetRankHighlight(pTrained != NULL ? pTrained->Ranks() : 0);
+    pDescription->EnableColourTags();
     m_tipItems.push_back(pDescription);
 
     // check all effects to see if they grant a feat/spell, if they do, list the feat/spell

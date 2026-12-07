@@ -63,6 +63,7 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
         "aarondev42, "
         "Aaumini, "
         "AmericanCarioca, "
+        "Anthropic Claude, "
         "Anty, "
         "Arcanaverse, "
         "Alexmcdavid, "
@@ -245,7 +246,8 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
         "yugodealer, "
         "zenith90210, "
         "zilgabex, "
-        "Zoe Kestral");
+        "Zoe Kestral, "
+        "ZombiePossum");
     m_bugReporters.SetSel((DWORD)-1);    // nothing starts selected
 }
 

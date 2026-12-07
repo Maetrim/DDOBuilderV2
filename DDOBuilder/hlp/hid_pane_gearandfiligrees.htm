@@ -31,24 +31,26 @@ href="menu_view.htm"><b>View Menu</b></a><b> | </b><a
 href="menu_help.htm"><b>Help Menu</b></a><b> | </b><a
 href="hid_view_toolbar.htm"><b>Standard Toolbar</b></a></p>
 
-<p><b>Panes: </b><a href="main_pane.htm"><b>Main View</b></a><b>
+<p><b>Panes: </b><a href="hid_pane_automaticfeats.htm"><b>Automatic Feats</b></a><b>
+| </b><a href="hid_pane_bonuses.htm"><b>Bonuses</b></a><b>
 | </b><a href="hid_pane_breakdowns.htm"><b>Breakdowns</b></a><b>
-| </b><a href="hid_pane_bonuses.htm"><b>Bonuses</b></a><b> | </b><a
-href="hid_pane_builds.htm"><b>Builds</b></a><b> | </b><a
-href="hid_pane_classandlevels.htm"><b>Class and Levels</b></a><b>
+| </b><a href="hid_pane_builds.htm"><b>Builds</b></a><b>
+| </b><a href="hid_pane_classandlevels.htm"><b>Class and Levels</b></a><b>
 | </b><a href="hid_pane_content.htm"><b>Content I Own</b></a><b>
-| </b><a href="hid_pane_dps.htm"><b>DPS</b></a><b> | </b><a
-href="hid_pane_dcs.htm"><b>DCs</b></a><b> | </b><a
-href="hid_pane_enhancements.htm"><b>Enhancements</b></a><b> | </b><a
-href="hid_pane_epicdestinies.htm"><b>Epic Destinies</b></a><b> | </b><a
-href="hid_pane_grantedfeats.htm"><b>Granted Feats</b></a><b> | </b><a
-href="hid_pane_gearandfiligrees.htm"><b>Inventory</b></a><b> | </b><a
-href="hid_pane_log.htm"><b>Log</b></a><b> | </b><a
-href="hid_pane_notes.htm"><b>Notes</b></a><b> | </b><a
-href="hid_pane_pastlives.htm"><b>Past Lives</b></a><b> | </b><a
-href="hid_pane_questsandfavor.htm"><b>Quests and Favor</b></a><b>
-| </b><a href="hid_pane_reaperenhancements.htm"><b>Reaper
-Enhancements</b></a><b> | </b><a href="hid_pane_skills.htm"><b>Skills</b></a><b>
+| </b><a href="hid_pane_dcs.htm"><b>DCs</b></a><b>
+| </b><a href="hid_pane_dps.htm"><b>DPS</b></a><b>
+| </b><a href="hid_pane_enhancements.htm"><b>Enhancements</b></a><b>
+| </b><a href="hid_pane_epicdestinies.htm"><b>Epic Destinies</b></a><b>
+| </b><a href="hid_pane_grantedfeats.htm"><b>Granted Feats</b></a><b>
+| </b><a href="hid_pane_gearandfiligrees.htm"><b>Inventory</b></a><b>
+| </b><a href="hid_pane_log.htm"><b>Log</b></a><b>
+| </b><a href="main_pane.htm"><b>Main View</b></a><b>
+| </b><a href="hid_pane_notes.htm"><b>Notes</b></a><b>
+| </b><a href="hid_pane_pastlives.htm"><b>Past Lives</b></a><b>
+| </b><a href="hid_pane_questsandfavor.htm"><b>Quests and Favor</b></a><b>
+| </b><a href="hid_pane_reaperenhancements.htm"><b>Reaper Enhancements</b></a><b>
+| </b><a href="hid_pane_selfandpartybuffs.htm"><b>Self and Party Buffs</b></a><b>
+| </b><a href="hid_pane_skills.htm"><b>Skills</b></a><b>
 | </b><a href="hid_pane_spellsandslas.htm"><b>Spells and SLAs</b></a><b>
 | </b><a href="hid_pane_stances.htm"><b>Stances</b></a></p>
 
@@ -85,7 +87,7 @@ wish to view your character for. Only one Gear Set can be active
 at a time.</p>
 
 <p>To equip or edit an item, left click the item slot that you
-wish to choose an item for. The Item Select Dialog is displayed.</p>
+wish to choose an item for. The <a href="#ItemSelect">Item Select Dialog</a> is displayed.</p>
 
 <p>Item slots can be disabled by other selected options.</p>
 
@@ -107,7 +109,7 @@ border.</p>
 
 <p><img src="Images/FindGear.png" width="34" height="34">Clicking &#147;Find Gear&#148; displays the &#147;Find
 Gear&#148; dialog which allows you to search and equip items
-across all accessory slots (not weapon slots).</p>
+across all accessory slots (not weapon slots). See <a href="#FindGear">Find Gear Dialog</a> below.</p>
 
 <p>At the bottom of the window icons for any Item Sets which may
 apply to your character are shown.</p>
@@ -116,6 +118,130 @@ apply to your character are shown.</p>
 count towards that set bonus are shown. You can mouse over an
 icon to see which effects of the Set Bonus you have for the
 number of stacks displayed.</p>
+
+<h2><a name="ItemSelect"></a>Item Select Dialog</h2>
+
+<p><img src="Images/ItemSelectDialog.png" width="820" height="755"></p>
+
+<p>The &#147;Item Selection and Configuration&#148; dialog lists all the items that can be equipped in the
+item slot you clicked. The dialog title shows the name of the currently selected item, or &#147;No item
+selected&#148;, and the &#147;Available items of Type&#148; label shows the type of slot being edited.</p>
+
+<p>Items are only listed if:</p>
+<ul>
+    <li>Your build meets the requirements to use the item (class, race, alignment etc.).</li>
+    <li>The item's minimum level is not above your build's current level, and is within the number of
+        levels chosen in the &#147;Only Show Items within N Levels&#148; drop list.</li>
+    <li>The item does not come from an adventure pack you have not marked as owned in the
+        <a href="hid_pane_content.htm">Content I Own</a> pane.</li>
+    <li>It is not a raid item when &#147;Exclude Raid Items&#148; is ticked, or a Minor Artifact when
+        &#147;Exclude Minor Artifacts&#148; is ticked.</li>
+    <li>It matches the type filter and search text (see below).</li>
+</ul>
+<p>The item you currently have equipped is always listed, even if it does not match the type filter or
+search text. The filter check boxes, level range and column widths are remembered between sessions.</p>
+
+<h3>Filtering the List</h3>
+
+<p><img src="Images/ItemSelectFilter.png" width="314" height="124"></p>
+
+<p>The &#147;Filter items by type&#148; drop list is only available for the armor and weapon slots:</p>
+<ul>
+    <li><b>Armor</b> - All, Cloth/Robe, Light Armor, Medium Armor or Heavy Armor. Warforged and other
+        construct races are limited to Docents.</li>
+    <li><b>Main hand</b> - All, or any melee, ranged or thrown weapon type.</li>
+    <li><b>Off hand</b> - All, any one handed weapon type, Shields, Orbs and (if you have Artificer Rune Arm
+        Use) Rune Arms. If you are wielding a crossbow in your main hand and can use Rune Arms, only Rune Arms
+        are offered.</li>
+</ul>
+<p>If the level range is more than 10 levels, the weapon slots start with &#147;Select an item type...&#148;
+and the list stays empty until you choose a weapon type. This keeps the list to a manageable size.</p>
+
+<p>Type one or more words into the &#147;Search text&#148; box to restrict the list to items that contain
+<b>all</b> of the words. The search looks at the item name, type, description, material, drop location,
+effect descriptions and set bonus names. The list updates when you press Enter or move to another control.
+Click the <b>X</b> button to clear the search text.</p>
+
+<h3>Selecting an Item</h3>
+
+<p>Click a column header (&#147;Item Name&#148; or &#147;Level&#148;) to sort the list by that column; click
+it again to reverse the order. By default the list is sorted by level, with items of the same level sorted
+by name.</p>
+
+<p>Mouse over an item in the list to see a tooltip showing its drop location, effects, set bonuses,
+augment slots and description:</p>
+
+<p><img src="Images/ItemTooltip.png" width="440" height="251"></p>
+
+<p>Click an item to select it. The <b>OK</b> button is disabled until an item has been selected. Click
+<b>OK</b> to equip the item with its configured augments, or <b>Cancel</b> to close the dialog without
+making any changes.</p>
+
+<p>Items whose level you can choose (e.g. Cannith crafted items) enable the &#147;Item Level&#148; drop
+list, which sets the level used for the item's effects.</p>
+
+<h3>Augment Slots</h3>
+
+<p><img src="Images/ItemAugmentSlots.png" width="500" height="284"></p>
+
+<p>Each augment slot of the selected item is listed with its colour or type and a drop list of the augments
+that can be slotted into it. Tick &#147;Only list augments that match specific slot color&#148; to only list
+augments made for that exact colour of slot. Mouse over a drop list to see a tooltip for the selected
+augment.</p>
+<ul>
+    <li>Some augments need you to enter a value, or have an &#147;Augment Level&#148; drop list. These extra
+        controls are shown next to the augment when needed.</li>
+    <li>Mythic, Reaper and Deck Curse slots are added to items automatically.</li>
+    <li>Only one augment that suppresses set bonuses can be slotted in an item. If you choose more than one,
+        a warning is shown and <b>OK</b> is disabled.</li>
+</ul>
+
+<p>Some items, such as Prisoner's Manacles, have a variant that you choose. This is shown as a
+<b>Variant</b> slot in the Augment Slots list, and the variant is selected from its drop list in the same way as an augment:</p>
+
+<p><img src="Images/ItemVariantSlot.png" width="412" height="240"></p>
+
+<h3>Upgrade Slots</h3>
+
+<p><img src="Images/ItemUpgradeSlots.png" width="362" height="100"></p>
+
+<p>Some items have upgrade slots that let you choose the colour of an extra augment slot. Once you choose
+an upgrade, it is replaced by an augment slot of that colour, which you can then fill as normal.</p>
+<p><i><b>Choosing an upgrade cannot be undone. To change it, select the base item again.</b></i></p>
+
+<h2><a name="FindGear"></a>Find Gear Dialog</h2>
+
+<p><img src="Images/FindGearDialog.png" width="820" height="754"></p>
+
+<p>Clicking <img src="Images/FindGear.png" width="34" height="34"> &#147;Find Gear&#148; displays the
+&#147;Find Gear&#148; dialog. This lets you search all the items that can be equipped in any slot except
+the weapon and cosmetic slots, which is useful when you know the name of an item, or the effect you want,
+but not which slot it goes in.</p>
+<ul>
+    <li>Type into &#147;Search text&#148; to list the items that contain all of the words, in the same way
+        as the <a href="#ItemSelect">Item Select Dialog</a>.</li>
+    <li>The &#147;Exclude Raid Items&#148;, &#147;Exclude Minor Artifacts&#148; and level range options work
+        in the same way as in the Item Select Dialog.</li>
+    <li>Select an item to configure its augments and upgrades, then click <b>Equip Item</b> to equip it in
+        the active gear set. <b>Equip Item</b> is disabled until an item is selected. The dialog title changes
+        to &#147;Find Gear - <i>item name</i>&#148; to show which item is selected.</li>
+    <li>If the item can go in more than one slot (e.g. a ring), a menu is displayed so you can choose the
+        slot to equip it in:</li>
+</ul>
+
+<p><img src="Images/FindGearSlotMenu.png" width="245" height="80"></p>
+
+<p>The Reaper augment slot of an item depends on the gear slot it is equipped in (e.g. Reaper Ring,
+Reaper Bracers). Until the item is equipped, the Reaper slot shown is the one for the first slot the item can
+go in. When you click <b>Equip Item</b>, the item is given the Reaper slot for the gear slot you chose.
+<i><b>If the item can go in more than one type of slot (e.g. boots or bracers) and you selected a Reaper
+augment for a different slot type, that augment is removed, as it cannot be used in the chosen slot.</b></i>
+Items that can be worn as a ring always have a Reaper Ring slot.</p>
+
+<p>Any Cannith augments on the item are set to the item's level when it is equipped, in the same way as the
+<a href="#ItemSelect">Item Select Dialog</a>.</p>
+
+<p>You can equip several items one after the other. Click <b>Done</b> to close the dialog.</p>
 
 <h1>Sentient Weapon and Artifact Filigree Selection </h1>
 

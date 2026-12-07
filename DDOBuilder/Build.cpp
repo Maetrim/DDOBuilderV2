@@ -6606,10 +6606,13 @@ void Build::DeleteAttackChain(const std::string& acName)
     {
         if ((*acit).Name() == acName)
         {
-            m_AttackChains.erase(acit); // remove it
+            acit = m_AttackChains.erase(acit); // remove it
             bFound = true;
         }
-        ++acit;
+        else
+        {
+            ++acit;
+        }
     }
     if (bFound)
     {
@@ -6649,6 +6652,11 @@ void Build::UpdateAttackChain(const std::string& acName, const AttackChain& ac)
         {
             (*acit) = ac;
             bFound = true;
+            SetModifiedFlag(TRUE);
+        }
+        else
+        {
+            ++acit;
         }
     }
 }

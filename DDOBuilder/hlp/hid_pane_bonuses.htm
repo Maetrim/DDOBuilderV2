@@ -21,28 +21,58 @@
 | <A HREF="menu_help.htm">Help Menu</A>
 | <a href="hid_view_toolbar.htm">Standard Toolbar</a></b></p>
 
-<p><b>Panes: <A HREF="main_pane.htm">Main View</A>
-| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
+<p><b>Panes: <A HREF="hid_pane_automaticfeats.htm">Automatic Feats</A>
 | <A HREF="hid_pane_bonuses.htm">Bonuses</A>
+| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
 | <A HREF="hid_pane_builds.htm">Builds</A>
 | <A HREF="hid_pane_classandlevels.htm">Class and Levels</A>
 | <A HREF="hid_pane_content.htm">Content I Own</A>
-| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_dcs.htm">DCs</A>
+| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_enhancements.htm">Enhancements</A>
 | <A HREF="hid_pane_epicdestinies.htm">Epic Destinies</A>
 | <A HREF="hid_pane_grantedfeats.htm">Granted Feats</A>
 | <A HREF="hid_pane_gearandfiligrees.htm">Inventory</A>
 | <A HREF="hid_pane_log.htm">Log</A>
+| <A HREF="main_pane.htm">Main View</A>
 | <A HREF="hid_pane_notes.htm">Notes</A>
 | <A HREF="hid_pane_pastlives.htm">Past Lives</A>
 | <A HREF="hid_pane_questsandfavor.htm">Quests and Favor</A>
 | <A HREF="hid_pane_reaperenhancements.htm">Reaper Enhancements</A>
+| <A HREF="hid_pane_selfandpartybuffs.htm">Self and Party Buffs</A>
 | <A HREF="hid_pane_skills.htm">Skills</A>
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p>The Help for this pane has yet to be written.</p>
+<p>The Bonuses pane lets you build a table of the statistics you care about and see, at a glance, which
+<b>gear</b> bonus types are currently contributing to each one. This makes it easy to spot gaps in your gear
+setup (e.g. you have an Insightful Strength bonus but no Quality Strength bonus) or duplicated bonus types.</p>
+<h2>Bonuses List</h2>
+<p>Each row is a monitored statistic. The columns are:</p>
+<ul>
+	<li><b>Statistic</b> - The name of the monitored breakdown.</li>
+	<li><b>Enhancement, Insightful, Artifact, Quality, Profane, Equipment, Competence, Exceptional, Festive, Fortune, Legendary</b> -
+	The value of that bonus type which applies to the statistic, shown as a signed number (e.g. +5). If you have no bonus of that
+	type the cell is left blank.</li>
+</ul>
+<p>Only bonuses from equipped items in your active <A HREF="hid_pane_gearandfiligrees.htm">Gear Set</A> are counted.
+Bonuses from enhancements, feats, spells etc. are not shown here. Inactive effects (e.g. those requiring a stance you
+are not in) and non-stacking effects are excluded, so each value is the bonus that actually applies. Use the
+<A HREF="hid_pane_breakdowns.htm">Breakdowns</A> pane to see every contribution to a statistic.</p>
+<p>The table updates automatically whenever the total of a monitored statistic changes, such as when you change gear,
+level or stances, and is rebuilt when you change the active build.</p>
+<h2>Bonuses Buttons</h2>
+<p>The buttons under the list allow you to choose and order the statistics shown:</p>
+<ul>
+	<li><img src="Images/ButtonAdd.png" width="22" height="21"> <b>Add</b> - Displays a menu of all the breakdowns that are not already being monitored, grouped into
+	sub-menus such as Ability, Saves, Defensive, Offensive and Tactical. Selecting one adds it to the bottom of the list.
+	A statistic can only be added once.</li>
+	<li><img src="Images/ButtonRemove.png" width="22" height="21"> <b>Remove</b> - Removes the selected statistic from the list. Only enabled when a row is selected.</li>
+	<li><img src="Images/ButtonMoveUp.png" width="22" height="21"> <b>Move Up</b> - Moves the selected statistic up one row. Disabled if the first row is selected.</li>
+	<li><img src="Images/ButtonMoveDown.png" width="22" height="21"> <b>Move Down</b> - Moves the selected statistic down one row. Disabled if the last row is selected.</li>
+</ul>
+<p>The list of monitored statistics is saved with your character file and is shared by all builds in the same life.</p>
+<p>The same table is included in the <A HREF="menu_forumexport.htm">Forum Export</A>.</p>
 
 </BODY>
 </HTML>

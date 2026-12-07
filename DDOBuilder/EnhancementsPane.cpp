@@ -949,7 +949,7 @@ void CEnhancementsPane::OnSaveTree(UINT nID)
                 NULL,
                 (LPCTSTR)treeName,
                 OFN_EXPLORER | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT,
-                "DDOBuilder Tree Files (*.DDOTree)|*.DDOTree||",
+                "DDOBuilder Enhancement Tree Files (*.DDOETree)|*.DDOETree||",
                 this);
             if (filedlg.DoModal() == IDOK)
             {
@@ -1184,7 +1184,7 @@ void CEnhancementsPane::OnLoadTree()
             NULL,
             NULL,
             OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_HIDEREADONLY,
-            "DDOBuilder Tree Files (*.DDOTree)|*.DDOTree||",
+            "DDOBuilder Enhancement Tree Files (*.DDOETree)|*.DDOETree||",
             this);
     if (filedlg.DoModal() == IDOK)
     {

@@ -21,28 +21,71 @@
 | <A HREF="menu_help.htm">Help Menu</A>
 | <a href="hid_view_toolbar.htm">Standard Toolbar</a></b></p>
 
-<p><b>Panes: <A HREF="main_pane.htm">Main View</A>
-| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
+<p><b>Panes: <A HREF="hid_pane_automaticfeats.htm">Automatic Feats</A>
 | <A HREF="hid_pane_bonuses.htm">Bonuses</A>
+| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
 | <A HREF="hid_pane_builds.htm">Builds</A>
 | <A HREF="hid_pane_classandlevels.htm">Class and Levels</A>
 | <A HREF="hid_pane_content.htm">Content I Own</A>
-| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_dcs.htm">DCs</A>
+| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_enhancements.htm">Enhancements</A>
 | <A HREF="hid_pane_epicdestinies.htm">Epic Destinies</A>
 | <A HREF="hid_pane_grantedfeats.htm">Granted Feats</A>
 | <A HREF="hid_pane_gearandfiligrees.htm">Inventory</A>
 | <A HREF="hid_pane_log.htm">Log</A>
+| <A HREF="main_pane.htm">Main View</A>
 | <A HREF="hid_pane_notes.htm">Notes</A>
 | <A HREF="hid_pane_pastlives.htm">Past Lives</A>
 | <A HREF="hid_pane_questsandfavor.htm">Quests and Favor</A>
 | <A HREF="hid_pane_reaperenhancements.htm">Reaper Enhancements</A>
+| <A HREF="hid_pane_selfandpartybuffs.htm">Self and Party Buffs</A>
 | <A HREF="hid_pane_skills.htm">Skills</A>
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p>The Help for this pane has yet to be written.</p>
+<p>The Epic Destinies pane allows you to choose and train your Epic Destiny trees by spending Destiny Points.</p>
+<p><img src="Images/EpicDestiniesPane.png" width="808" height="353"></p>
+<p>The window title shows the number of Destiny Points available to spend and your total (permanent) Destiny Points,
+in the form <b>Epic Destinies - N points available to spend, Permanent DP M</b>. Destiny Points are only available
+once your build is level 20 or higher. Your total Destiny Points come from Fate Points and your epic and legendary
+levels; see the Destiny Points entry in the <A HREF="hid_pane_breakdowns.htm">Breakdowns</A> pane for details.</p>
+<h2>Destiny Trees</h2>
+<p>The pane displays 4 trees side by side. The first 3 are your selected Epic Destiny trees which you can spend
+points in. The 4th is marked <b>Preview Tree Only</b> and lets you view any available destiny tree without
+being able to train anything in it.</p>
+<p>The drop list under each tree selects which destiny is shown in that slot. It lists <b>No selection</b> plus all the
+destiny trees available to your build that are not already shown in another slot. Newly available trees are placed
+into empty slots automatically.</p>
+<ul>
+	<li>The tree in a slot can only be changed when no points are spent in it. Reset the tree first if you want to change it.</li>
+	<li>If a tree stops being available to your build (e.g. you un-claim its destiny), it is removed from its slot and any
+	points spent in it are refunded automatically.</li>
+</ul>
+<p>Trees are trained in exactly the same way as <A HREF="hid_pane_enhancements.htm">Enhancement</A> trees:</p>
+<ul>
+	<li>Left click a highlighted item to train a rank, right click to revoke a rank.</li>
+	<li>Mouse over an item to see its description.</li>
+	<li>Items with multiple options display a selection dialog. Left clicking a trained item with options that cannot be
+	trained further lets you switch to a different option.</li>
+	<li>Click the <img src="Images/ButtonResetTree.png" width="79" height="24"> <b>Reset Tree</b> button at the bottom right of a tree to refund all points spent in it (you will be
+	asked to confirm).</li>
+	<li>Drag a tree's icon (bottom left) onto another destiny tree to swap their positions.</li>
+	<li>Middle click a tree to copy an image of it to the clipboard.</li>
+</ul>
+<h2>Destiny Claim Buttons</h2>
+<p>The row of icon buttons below the trees represents each Epic Destiny you can claim. Left click a button to claim
+or un-claim that destiny; claimed destinies are shown with the highlight colour (your Windows selection colour,
+typically Blue) as the background, unclaimed ones with the normal button colour. Mouse over a button to see a tooltip
+describing the destiny feat.</p>
+<h2>Saving and Loading Trees</h2>
+<ul>
+	<li>The <img src="Images/ButtonSave.png" width="22" height="21"> <b>Save</b> button under each of the first 3 trees saves the trained layout of that tree to a file. It is only
+	enabled when points have been spent in the tree.</li>
+	<li>The <img src="Images/ButtonLoad.png" width="22" height="21"> <b>Load</b> button under the first tree loads a previously saved tree layout and retrains it. The tree must be
+	available to your build. If points are already spent in that tree it is reset first; otherwise the tree is placed into
+	an empty slot. If no slot is free you will need to clear one and try again.</li>
+</ul>
 
 </BODY>
 </HTML>

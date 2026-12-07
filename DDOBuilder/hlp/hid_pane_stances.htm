@@ -21,28 +21,80 @@
 | <A HREF="menu_help.htm">Help Menu</A>
 | <a href="hid_view_toolbar.htm">Standard Toolbar</a></b></p>
 
-<p><b>Panes: <A HREF="main_pane.htm">Main View</A>
-| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
+<p><b>Panes: <A HREF="hid_pane_automaticfeats.htm">Automatic Feats</A>
 | <A HREF="hid_pane_bonuses.htm">Bonuses</A>
+| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
 | <A HREF="hid_pane_builds.htm">Builds</A>
 | <A HREF="hid_pane_classandlevels.htm">Class and Levels</A>
 | <A HREF="hid_pane_content.htm">Content I Own</A>
-| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_dcs.htm">DCs</A>
+| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_enhancements.htm">Enhancements</A>
 | <A HREF="hid_pane_epicdestinies.htm">Epic Destinies</A>
 | <A HREF="hid_pane_grantedfeats.htm">Granted Feats</A>
 | <A HREF="hid_pane_gearandfiligrees.htm">Inventory</A>
 | <A HREF="hid_pane_log.htm">Log</A>
+| <A HREF="main_pane.htm">Main View</A>
 | <A HREF="hid_pane_notes.htm">Notes</A>
 | <A HREF="hid_pane_pastlives.htm">Past Lives</A>
 | <A HREF="hid_pane_questsandfavor.htm">Quests and Favor</A>
 | <A HREF="hid_pane_reaperenhancements.htm">Reaper Enhancements</A>
+| <A HREF="hid_pane_selfandpartybuffs.htm">Self and Party Buffs</A>
 | <A HREF="hid_pane_skills.htm">Skills</A>
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p>The Help for this pane has yet to be written.</p>
+<p><img src="Images/StancesPane.png"></p>
+<p>The Stances pane allows you to choose which stances, toggles and conditions are active for your build. Many effects
+from feats, enhancements and items only apply while a given stance is active (e.g. Wind Stance, Power Attack, or
+"You are wielding a Rapier"), so the stances you select here directly change the totals shown in the
+<A HREF="hid_pane_breakdowns.htm">Breakdowns</A> pane.</p>
+<p>Active stances are stored per build and are saved with your character file.</p>
+<h2>Stance Groups</h2>
+<p>Stances are shown as icon buttons arranged into named groups. Buttons flow left to right and wrap onto new rows to fit
+the width of the pane, with a scroll bar shown if needed. The groups are shown in this order:</p>
+<ul>
+	<li><b>User</b> - General stances you can turn on or off. Any number of User stances can be active at the same time.</li>
+	<li><b>Named groups</b> - Stances that are mutually exclusive, such as the Monk elemental stances. Only one stance in
+	each of these groups can be active at a time; turning one on turns the others in that group off. (The Metamagics group
+	is an exception and allows multiple selections.)</li>
+	<li><b>Auto</b> - Stances that the application controls for you based on your build, such as the weapon type you are
+	wielding, your race, and Legendary Greensteel dominance. Only the Auto stances that are currently active are shown.</li>
+</ul>
+<p>Stance buttons are added and removed automatically as you gain or lose stances from feats, enhancements and items.</p>
+<h2>Stance Actions</h2>
+<ul>
+	<li>Left click a stance button to toggle it on or off. Each change is recorded in the <A HREF="hid_pane_log.htm">Log</A>.</li>
+	<li>Turning a stance on will automatically turn off any stances it is incompatible with.</li>
+	<li>Clicking an Auto stance, or a stance whose requirements you do not meet, just sounds a beep and has no effect.</li>
+	<li>Mouse over a stance button to see a tooltip with its description and a list of any incompatible stances.</li>
+</ul>
+<p>The background colour of each button shows its current state:</p>
+<ul>
+	<li><b>Highlight colour</b> (your Windows selection colour, typically Blue) - The stance is active.</li>
+	<li><b>Normal button colour</b> - The stance is available but not active.</li>
+	<li><b>Red</b> - The stance is disabled because you do not meet its requirements. It cannot be turned on until you
+	do, and is turned off automatically if your build changes so that you no longer meet them.</li>
+</ul>
+<p>Stance states are re-evaluated whenever your class, race, alignment, gear, enhancements or certain feats change.</p>
+<h2>Sliders</h2>
+<p>Some feats, enhancements and items create a slider rather than a simple on/off stance, for example to choose how
+many stacks of an effect you currently have. Sliders are shown at the top of the pane as a label
+(<b>Name: value</b>) and a slider control. Drag the slider to change its value; the effects linked to it and the
+breakdowns update immediately.</p>
+<p><img src="Images/StancesSliders.png" width="698" height="60"></p>
+<p>A slider can also drive stances named in the form <b>N% Slider Name</b>, which are turned on automatically when the
+slider reaches the required value.</p>
+<p><i><b>Slider positions are not saved with your character file. Each slider starts at its default value whenever it is created, e.g. when a file is loaded.</b></i></p>
+<h2>Legendary Greensteel Dominance</h2>
+<p>The Auto group includes the Legendary Greensteel Dominion, Escalation, Opposition, Ethereal and Material stances.
+These are calculated from your equipped Greensteel items (weapon slots excluded):</p>
+<ul>
+	<li>At least 2 Greensteel items are needed for any dominance stance.</li>
+	<li>Dominion or Escalation is active if it has strictly more set items than each of the other two.</li>
+	<li>Opposition is active if it has the most set items and Dominion and Escalation are equal.</li>
+	<li>Ethereal or Material needs at least 4 Greensteel items and is active for whichever has more.</li>
+</ul>
 
 </BODY>
 </HTML>

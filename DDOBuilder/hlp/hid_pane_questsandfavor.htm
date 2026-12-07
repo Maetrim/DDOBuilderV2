@@ -21,28 +21,78 @@
 | <A HREF="menu_help.htm">Help Menu</A>
 | <a href="hid_view_toolbar.htm">Standard Toolbar</a></b></p>
 
-<p><b>Panes: <A HREF="main_pane.htm">Main View</A>
-| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
+<p><b>Panes: <A HREF="hid_pane_automaticfeats.htm">Automatic Feats</A>
 | <A HREF="hid_pane_bonuses.htm">Bonuses</A>
+| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
 | <A HREF="hid_pane_builds.htm">Builds</A>
 | <A HREF="hid_pane_classandlevels.htm">Class and Levels</A>
 | <A HREF="hid_pane_content.htm">Content I Own</A>
-| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_dcs.htm">DCs</A>
+| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_enhancements.htm">Enhancements</A>
 | <A HREF="hid_pane_epicdestinies.htm">Epic Destinies</A>
 | <A HREF="hid_pane_grantedfeats.htm">Granted Feats</A>
 | <A HREF="hid_pane_gearandfiligrees.htm">Inventory</A>
 | <A HREF="hid_pane_log.htm">Log</A>
+| <A HREF="main_pane.htm">Main View</A>
 | <A HREF="hid_pane_notes.htm">Notes</A>
 | <A HREF="hid_pane_pastlives.htm">Past Lives</A>
 | <A HREF="hid_pane_questsandfavor.htm">Quests and Favor</A>
 | <A HREF="hid_pane_reaperenhancements.htm">Reaper Enhancements</A>
+| <A HREF="hid_pane_selfandpartybuffs.htm">Self and Party Buffs</A>
 | <A HREF="hid_pane_skills.htm">Skills</A>
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p>The Help for this pane has yet to be written.</p>
+<p>The Quests and Favor pane allows you to record which quests and challenges you have run, and at what difficulty,
+and shows the resulting favor you have earned with each patron.</p>
+<h2>Favor Bars</h2>
+<p>The left side of the pane shows one progress bar for each patron plus your Total Favor. Each bar shows:</p>
+<ul>
+	<li>A strip along the top with tick marks and numbers for each favor reward tier.</li>
+	<li>Your earned favor filled in <b>Red</b>, with the remaining unearned favor shown in the normal background colour, and a
+	marker line at your current value.</li>
+	<li>The text <b>Patron (current / max)</b>.</li>
+</ul>
+<p>Mouse over a tier tick mark in the top strip to see a tooltip describing the reward you get from that patron at
+that favor tier.</p>
+<p>When calculating favor, only the highest difficulty you have run each quest at is counted. The favor totals
+are not affected by the list filters.</p>
+<h2>Filters</h2>
+<p>The controls across the top of the list allow you to filter the quests shown:</p>
+<ul>
+	<li><b>Filter By Level</b> - Choose a minimum and maximum quest level. If you set the minimum above the maximum (or
+	vice versa) the other value is adjusted to match.</li>
+	<li><b>Patron</b> - Only show quests for a given patron, or <b>&lt;No Filtering&gt;</b> to show all.</li>
+	<li><b>Contains</b> - Only show quests whose name or adventure pack name contains the text you type. Matching is not
+	case sensitive and updates as you type.</li>
+</ul>
+<h2>Quest List</h2>
+<p>The list shows all quests matching the filters, followed by a blank separator row and then the challenges. The
+columns are:</p>
+<ul>
+	<li><b>Quest Name</b></li>
+	<li><b>Level</b> - The quest level (a level range for challenges).</li>
+	<li><b>Favor</b> - The base favor for the quest (maximum favor for challenges).</li>
+	<li><b>Run@</b> - The highest difficulty you have recorded for this quest, e.g. Not Run, Elite, Reaper 3, 6 Star.</li>
+	<li><b>Patron</b> - The patron the favor counts towards.</li>
+	<li><b>Pack</b> - The adventure pack the quest belongs to.</li>
+</ul>
+<p>Click a column header to sort by that column; click it again to reverse the sort order. Quests and challenges are
+sorted separately, with challenges always listed below the quests.</p>
+<h2>Recording Quest Completions</h2>
+<p>Select one or more quests (use CTRL or SHIFT click to select multiple rows), then right click to display the
+<b>Set Favor Level</b> menu. Choose one of:</p>
+<ul>
+	<li><b>Not Run</b> - Clears the recorded completion.</li>
+	<li><b>Solo, Casual, Normal, Hard, Elite</b></li>
+	<li><b>Reaper</b> - A sub-menu of Reaper 1 to Reaper 10.</li>
+	<li><b>1 Star to 6 Star</b> - For challenges.</li>
+</ul>
+<p>Menu options are only enabled if at least one of the selected quests supports that difficulty. Any selected quests
+that do not support the chosen difficulty are left unchanged.</p>
+<p>Quest completions are recorded against the active build. The <b>Run@</b> column and favor totals include completions
+recorded on earlier builds in the same life, so setting a quest to Not Run only clears it for the active build.</p>
 
 </BODY>
 </HTML>

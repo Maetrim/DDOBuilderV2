@@ -21,28 +21,81 @@
 | <A HREF="menu_help.htm">Help Menu</A>
 | <a href="hid_view_toolbar.htm">Standard Toolbar</a></b></p>
 
-<p><b>Panes: <A HREF="main_pane.htm">Main View</A>
-| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
+<p><b>Panes: <A HREF="hid_pane_automaticfeats.htm">Automatic Feats</A>
 | <A HREF="hid_pane_bonuses.htm">Bonuses</A>
+| <A HREF="hid_pane_breakdowns.htm">Breakdowns</A>
 | <A HREF="hid_pane_builds.htm">Builds</A>
 | <A HREF="hid_pane_classandlevels.htm">Class and Levels</A>
 | <A HREF="hid_pane_content.htm">Content I Own</A>
-| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_dcs.htm">DCs</A>
+| <A HREF="hid_pane_dps.htm">DPS</A>
 | <A HREF="hid_pane_enhancements.htm">Enhancements</A>
 | <A HREF="hid_pane_epicdestinies.htm">Epic Destinies</A>
 | <A HREF="hid_pane_grantedfeats.htm">Granted Feats</A>
 | <A HREF="hid_pane_gearandfiligrees.htm">Inventory</A>
 | <A HREF="hid_pane_log.htm">Log</A>
+| <A HREF="main_pane.htm">Main View</A>
 | <A HREF="hid_pane_notes.htm">Notes</A>
 | <A HREF="hid_pane_pastlives.htm">Past Lives</A>
 | <A HREF="hid_pane_questsandfavor.htm">Quests and Favor</A>
 | <A HREF="hid_pane_reaperenhancements.htm">Reaper Enhancements</A>
+| <A HREF="hid_pane_selfandpartybuffs.htm">Self and Party Buffs</A>
 | <A HREF="hid_pane_skills.htm">Skills</A>
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p>The Help for this pane has yet to be written.</p>
+<p><i><b>Note: This pane is under development and is not yet fully working. DPS scores are not yet calculated
+and will show as 0.</b></i></p>
+<p>The DPS pane is intended to allow you to build one or more <b>Attack Chains</b> - an ordered sequence of the
+attacks your character would use - so that the time taken and damage of that sequence can be evaluated.</p>
+<h2>Attack Chains</h2>
+<p>The controls across the top of the pane manage your Attack Chains:</p>
+<ul>
+	<li><img src="Images/ButtonAdd.png" width="22" height="21"> <b>New</b> - Create a new Attack Chain. A dialog is displayed allowing you to name it. Attack Chain names
+	must be unique and cannot be blank. A new chain starts with a single <b>Basic Attack</b> entry and becomes the
+	active chain.</li>
+	<li><b>Drop list</b> - Shows the active Attack Chain.</li>
+	<li><img src="Images/ButtonRemove.png" width="22" height="21"> <b>Delete</b> - Deletes the active Attack Chain. There is no confirmation for this action.</li>
+</ul>
+<p>Attack Chains are stored per build and saved with your character file.</p>
+<h2>Attack Chain List</h2>
+<p>The left hand list shows the attacks in the active Attack Chain, in order, with the columns:</p>
+<ul>
+	<li><b>Attack Name</b> - The attack.</li>
+	<li><b>DPS Score</b> - The evaluated damage of the attack (not yet calculated).</li>
+	<li><b>Time Point</b> - The time in seconds from the start of the chain at which the attack starts. Attacks without
+	their own execution time use the Basic Attack time.</li>
+	<li><b>Cooldown</b> - The cooldown of the attack in seconds, if it has one.</li>
+</ul>
+<p>A final <b>Total Attack Chain Duration</b> row shows the total time taken by the chain in the Cooldown column.
+This row is not an attack, so it cannot be removed or moved and has no tooltip.</p>
+<p>Select an attack in the list and use the buttons under it to edit the chain:</p>
+<ul>
+	<li><img src="Images/ButtonRemove.png" width="22" height="21"> <b>Remove</b> - Removes the selected attack from the chain. Disabled when the Total Attack Chain Duration row
+	is selected.</li>
+	<li><img src="Images/ButtonMoveUp.png" width="22" height="21"> <b>Up</b> - Moves the selected attack up one place in the chain. Disabled for the first attack.</li>
+	<li><img src="Images/ButtonMoveDown.png" width="22" height="21"> <b>Down</b> - Moves the selected attack down one place in the chain. Disabled for the last attack.</li>
+</ul>
+<p>The Up and Down buttons are also disabled if the move would break an attack's cooldown, i.e. if either of the two
+attacks swapping places would then start before its cooldown from its previous use in the chain has expired, or would
+leave too little time before its next use. Cooldowns are measured from the Time Point at which each attack starts.</p>
+<p>The moved attack stays selected, so you can click Up or Down repeatedly to move it several places. The Time Point
+and total duration values are recalculated after every change.</p>
+<p>Each change to an Attack Chain is recorded in the <A HREF="hid_pane_log.htm">Log</A> and marks your character file
+as modified, so you will be prompted to save it.</p>
+<h2>Available Attacks List</h2>
+<p>The right hand list shows every attack your build currently has access to from feats, enhancements and their
+selections. It updates automatically as you train or revoke these.</p>
+<p>Select an attack and click <img src="Images/ButtonAdd.png" width="22" height="21"> <b>Add</b> to add it to the Attack Chain. If an attack is selected in the Attack Chain
+list, the new attack is inserted after it; otherwise (or if the Total Attack Chain Duration row is selected) it is
+added at the end of the chain. The newly added attack is then selected, so adding several attacks in a row builds
+the chain in the order you add them.</p>
+<p>The <img src="Images/ButtonAdd.png" width="22" height="21"> <b>Add</b> button is disabled if adding the selected attack at that position would break its cooldown, i.e. if it
+would start before its cooldown from its previous use in the chain has expired, or would leave too little time before
+its next use. Select a different position in the Attack Chain list to see if the attack can be added there.</p>
+<p>Mouse over an attack in either list to see a tooltip for that attack with its cooldown and any bonus damage percentage.
+Mouse over the buttons for a description of what they do.</p>
+<p>The column widths of both lists are remembered between sessions.</p>
 
 </BODY>
 </HTML>
