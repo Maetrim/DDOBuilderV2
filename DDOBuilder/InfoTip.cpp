@@ -1037,10 +1037,11 @@ void CInfoTip::SetSentientGem(
 void CInfoTip::SetSpell(
     const Build& build,
     const Spell* pSpell,
-    bool bAutogranted)
+    bool bAutogranted,
+    size_t trainedAtClassLevel)
 {
     ClearOldTipItems();
-    AppendSpellItem(build, *pSpell, bAutogranted);
+    AppendSpellItem(build, *pSpell, bAutogranted, trainedAtClassLevel);
 }
 
 void CInfoTip::SetFavorItem(
@@ -1092,7 +1093,7 @@ void CInfoTip::SetAttack(const Attack& attack)
     m_tipItems.push_back(pHeader);
 }
 
-void CInfoTip::AppendSpellItem(const Build& build, const Spell& spell, bool bAutogranted)
+void CInfoTip::AppendSpellItem(const Build& build, const Spell& spell, bool bAutogranted, size_t trainedAtClassLevel)
 {
     InfoTipItem_Header* pHeader = new InfoTipItem_Header(GetSafeHwnd());
     pHeader->LoadIcon("DataFiles\\SpellImages\\", spell.HasIcon() ? spell.Icon() : "", true);
@@ -1147,6 +1148,21 @@ void CInfoTip::AppendSpellItem(const Build& build, const Spell& spell, bool bAut
     {
         InfoTipItem_Requirements* pRequirements = new InfoTipItem_Requirements;
         pRequirements->AddRequirement("This is an auto-granted spell.", false);
+        m_tipItems.push_back(pRequirements);
+    }
+    if (trainedAtClassLevel > 0)
+    {
+        CString trainedAt;
+        if (spell.Class() != "")
+        {
+            trainedAt.Format("Trained at %s class level %d", spell.Class().c_str(), trainedAtClassLevel);
+        }
+        else
+        {
+            trainedAt.Format("Trained at class level %d", trainedAtClassLevel);
+        }
+        InfoTipItem_Requirements* pRequirements = new InfoTipItem_Requirements;
+        pRequirements->AddRequirement(trainedAt, true);
         m_tipItems.push_back(pRequirements);
     }
     if (IsInIgnoreList(spell.Name()))

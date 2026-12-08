@@ -14,6 +14,16 @@ enum HitType
     HT_LevelClass2,
     HT_LevelClass3,
     HT_Feat,
+    HT_Spell,
+};
+
+// a spell slot gained at a specific class level, shown in the spells view
+struct LevelSpellSlot
+{
+    std::string className;
+    size_t classLevel = 0;
+    size_t spellLevel = 0;  // 1 based
+    std::string spellName;  // empty if no spell trained in this slot
 };
 
 class HitCheckItem
@@ -66,6 +76,8 @@ protected:
     afx_msg LRESULT UpdateControl(WPARAM, LPARAM);
     afx_msg void OnFeatSelectOk();
     afx_msg void OnFeatSelectCancel();
+    afx_msg void OnSpellSelectOk();
+    afx_msg void OnSpellSelectCancel();
     afx_msg LRESULT OnHoverComboBox(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnToggleFeatIgnore(WPARAM wParam, LPARAM lParam);
     DECLARE_MESSAGE_MAP()
@@ -75,6 +87,10 @@ private:
     size_t DrawTopLine(CDC* pDC);
     size_t DrawLevelLine(CDC* pDC, size_t top, size_t level);
     void DrawFeat(CDC* pDC, CRect rctItem, size_t featIndex, size_t level);
+    void DrawSpellSlot(CDC* pDC, CRect rctItem, const LevelSpellSlot& slot);
+    std::vector<LevelSpellSlot> SpellSlotsForLevel(size_t level) const;
+    bool RowIsTall(size_t level) const;
+    void ShowSpellSelector(const HitCheckItem& ht);
     HitCheckItem HitCheck(const CPoint& mouse) const;
     void DoClass1();
     void DoClass2();
@@ -105,6 +121,8 @@ private:
     virtual void UpdateFeatRevoked(Build*, const std::string& featName) override;
     virtual void UpdateAbilityValueChanged(Build*, AbilityType ability) override;
     virtual void UpdateBuildAutomaticFeatsChanged(Build*, size_t level) override;
+    virtual void UpdateSpellTrained(Build*, const TrainedSpell& spell) override;
+    virtual void UpdateSpellRevoked(Build*, const TrainedSpell& spell) override;
 
     //void UpdateClassChoiceChanged(Character* charData) override;
     //void UpdateClassChanged(Character* charData, ClassType classFrom, ClassType classTo, size_t level) override;
@@ -119,6 +137,8 @@ private:
     CRect m_classRects[3];
     CRect m_featRects[3];
     CRect m_statRects[MAX_SPELL_LEVEL]; // 7 for abilities 9 for spells
+    size_t m_numSpellSlotColumns;
+    std::vector<CRect> m_spellSlotRects;
     bool m_bUpdatePending;
     size_t m_highlightedLevelLine;
     size_t m_lastNotifiedLevelLine;
@@ -133,6 +153,8 @@ private:
     HitCheckItem m_tooltipItem;
     HitCheckItem m_featSelectItem;
     CComboBoxTooltip m_featSelector;
+    CComboBoxTooltip m_spellSelector;
+    LevelSpellSlot m_spellSelectSlot;
     bool m_bAlternateFeat;
     bool m_bToggleSpell;
     CFont m_defaultFont;

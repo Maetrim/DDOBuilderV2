@@ -505,6 +505,7 @@ void CSpellsControl::SetTooltipText(
     Spell spell;
     size_t spellLevel = 1;
     bool bFixedSpell = false;
+    size_t trainedAtClassLevel = 0;
     // find the spell to show info about
     std::string spellName;
     if (item.SpellIndex() >= 0)
@@ -519,6 +520,10 @@ void CSpellsControl::SetTooltipText(
             std::advance(si, item.SpellIndex());
             spellName = (*si).SpellName();
             spellLevel = (*si).Level();
+            if ((*si).HasTrainedAtClassLevel())
+            {
+                trainedAtClassLevel = (*si).TrainedAtClassLevel();
+            }
             //maxSpellLevel = c.SpellSlotsForClass(m_pCharacter->ActiveBuild()->ClassLevels(m_class)).size();
             spell = FindClassSpellByName(m_pCharacter->ActiveBuild(), m_class, spellName);
         }
@@ -548,7 +553,8 @@ void CSpellsControl::SetTooltipText(
     m_tooltip.SetSpell(
             *m_pCharacter->ActiveBuild(),
             &spell,
-            bFixedSpell);
+            bFixedSpell,
+            trainedAtClassLevel);
     m_tooltip.Show();
 }
 
@@ -695,15 +701,21 @@ void CSpellsControl::OnSpellSelectOk()
         Build* pBuild = m_pCharacter->ActiveBuild();
         std::list<TrainedSpell> trainedSpells = pBuild->TrainedSpells(m_class, m_editSpellLevel);
     // revoke any previous spell selection this selection is replacing
+        size_t classLevel = 0;  // first free slot unless replacing a spell
         if (m_editSpellIndex < trainedSpells.size())
         {
             // need to revoke this spells as replacing current selection
             std::list<TrainedSpell>::iterator it = trainedSpells.begin();
             std::advance(it, m_editSpellIndex);
+            if ((*it).HasTrainedAtClassLevel())
+            {
+                // replacement keeps the class level of the spell it replaces
+                classLevel = (*it).TrainedAtClassLevel();
+            }
             pBuild->RevokeSpell(m_class, m_editSpellLevel, (*it).SpellName(), false);
         }
         // now train this spell selection
-        pBuild->TrainSpell(m_class, m_editSpellLevel, spellName);
+        pBuild->TrainSpell(m_class, m_editSpellLevel, spellName, classLevel);
     }
     HideTip();
     Invalidate(TRUE);       // needs to redraw

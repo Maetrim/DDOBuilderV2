@@ -30,6 +30,7 @@ class CCustomDockablePane :
         // If derived classes have a contained view they can get free auto resize
         void SetView(CView*, bool resizeWithPane = true);
         CView* GetView() {return m_view;}
+        DWORD HelpContextId() const;
 
         void SetDocumentAndCharacter(CDocument* pDoc, Character* pCharacter);
 

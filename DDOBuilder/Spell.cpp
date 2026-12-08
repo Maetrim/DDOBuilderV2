@@ -467,3 +467,8 @@ void Spell::SetCooldown(double cooldown)
     Set_Cooldown(cooldown);
 }
 
+void Spell::SetDescription(const std::string& description)
+{
+    Set_Description(description);
+}
+

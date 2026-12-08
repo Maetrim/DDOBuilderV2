@@ -13,6 +13,7 @@ class CCustomTabbedPane :
 
         //MFC
         afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
+        afx_msg LRESULT OnHelpHitTest(WPARAM, LPARAM);
         DECLARE_MESSAGE_MAP()
         DECLARE_SERIAL(CCustomTabbedPane)
 

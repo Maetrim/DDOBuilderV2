@@ -10,6 +10,7 @@
 #pragma warning(disable: 4407) // warning C4407: cast between different pointer to member representations, compiler may generate incorrect code
 BEGIN_MESSAGE_MAP(CCustomTabbedPane, CTabbedPane)
     ON_WM_CREATE()
+    ON_MESSAGE(WM_HELPHITTEST, &CCustomTabbedPane::OnHelpHitTest)
 END_MESSAGE_MAP()
 #pragma warning(pop)
 
@@ -32,6 +33,31 @@ int CCustomTabbedPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
     // is created, so replace it here with the one that draws the pane icon
     m_pMiniFrameRTC = RUNTIME_CLASS(CCustomMultiPaneFrameWnd);
     return CTabbedPane::OnCreate(lpCreateStruct);
+}
+
+LRESULT CCustomTabbedPane::OnHelpHitTest(WPARAM, LPARAM lParam)
+{
+    // Context help on the tab strip: use the help of the pane whose tab was
+    // clicked on, else the active tab's pane. lParam is the point in this
+    // window's client co-ordinates.
+    LRESULT lResult = 0;
+    if (m_pTabWnd != NULL && m_pTabWnd->GetSafeHwnd() != NULL)
+    {
+        CPoint point((short)LOWORD(lParam), (short)HIWORD(lParam));
+        ClientToScreen(&point);
+        m_pTabWnd->ScreenToClient(&point);
+        int iTab = m_pTabWnd->GetTabFromPoint(point);
+        if (iTab < 0)
+        {
+            iTab = m_pTabWnd->GetActiveTab();
+        }
+        CWnd* pTabWnd = (iTab >= 0) ? m_pTabWnd->GetTabWnd(iTab) : NULL;
+        if (pTabWnd != NULL && pTabWnd->GetSafeHwnd() != NULL)
+        {
+            lResult = pTabWnd->SendMessage(WM_HELPHITTEST, 0, 0);
+        }
+    }
+    return lResult;
 }
 
 void CCustomTabbedPane::DrawCaption(CDC* pDC, CRect rectCaption)

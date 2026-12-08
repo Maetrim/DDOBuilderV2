@@ -1,14 +1,14 @@
 Build 2.0.0.88
 
 Changes with the help of Anthropic Claude
----Duplicate Enhancement icons removed  and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
+---Duplicate Enhancement icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ---Duplicate Feat icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ---Duplicate Spell icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ---Old unreferenced Spell/Enhancement/Feat icons removed (Changes by Anthropic Claude)
 ------Total 1005 images removed
 ---Duplicate Item icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ------Total 35 images removed
----The Dark mode theme should now work much better (Changes by Anthropic Claude)
+---The Dark mode theme should now work fully (Changes by Anthropic Claude)
 ---Floating panes should now show their icons correctly (Changes by Anthropic Claude)
 ---I had Claude fill out the missing help file topics so there is at least some information present based on the code. (Changes by Anthropic Claude)
 ---Enhancement and Epic Destiny tree Save/Load now use the correct .DDOETree/.DDODTree file extensions (Changes by Anthropic Claude)
@@ -58,6 +58,36 @@ Changes with the help of Anthropic Claude
 ---Code: removed the unused MFCCheckBox.cpp/.h files (not part of the project and could not compile) (Changes by Anthropic Claude)
 ---Code: removed 25 unused source files that were not part of the project (ActiveEffect, AutomaticAcquision, BreakdownItemDice, BreakdownItemWeaponOtherDamageEffects, ClassFile, EnhancementsFile, EpicDestinySpendInTree, FavorEntry, OutlookControl, RaceFile, RequirementBase, RequirementBlock, SelectedEnhancementTrees) and the stale include of BreakdownItemWeaponOtherDamageEffects.h (Changes by Anthropic Claude)
 ---Import V1 file: the special feats that unlock the imported enhancement trees (e.g. "Harper Agent Tree") and epic destiny trees (e.g. "Exalted Angel") are now trained before the trees are applied, so the imported trees and their AP spends are no longer auto revoked (Reported by MrEkshin) (Changes by Anthropic Claude)
+---Help: F1 now shows the help topic for the pane (or main window) that has the focus, instead of always the main help topic (Changes by Anthropic Claude)
+---Help: Context Help (Shift+F1 or the toolbar help button) clicked on a pane now shows that pane's topic when clicking its caption, its tab or the tab strip, the floating window caption or a dialog embedded in the pane (e.g. Enhancement trees, Gear, Spells), and the main window shows the Main Pane topic (Changes by Anthropic Claude)
+---Help: the Content and Bonuses panes now have their help topics mapped for F1/Context Help (Changes by Anthropic Claude)
+---Help: Context Help (Shift+F1) now also works inside dialogs (e.g. Forum Export, Name Gear Set, About), showing the dialog's help topic (Changes by Anthropic Claude)
+---Help: dialogs that showed "No Help Available" for F1/Context Help (Item Select, Find Gear, Forum Export, Name Gear Set, enhancement selection, feat selection, inventory, development dialogs) now show the help topic that describes them (Changes by Anthropic Claude)
+---Help: the menu help topics now match the app menus: added Help > Context Help (with its icon), Settings > Allow DPI Scaling and Development > Update Feat Transparency, reordered View > Toolbars and Docking Windows to match the menu, corrected the Gear > Import gear set from clipboard name, removed the outdated "only working partially" note from Dark Style, and fixed the Standard Toolbar topic's pane button order, its two Gear import button names and a typo (Changes by Anthropic Claude)
+---Help: the menu item name column in each menu help topic table and the Standard Toolbar topic table is now kept on one line, so the longest item name in each table is no longer wrapped (Changes by Anthropic Claude)
+
+NEW FEATURE "Spell selection in the Class and Levels pane": (Changes by Anthropic Claude)
+When the Class and Levels pane is switched to show spells (the spell toggle button next to the Build Level drop list), new "Spell 1", "Spell 2"
+etc. columns are shown to the right of the existing spell slot count columns. Each level shows the new spell slots gained by taking that class
+level, in spell level order, along with any spell selected in each slot. This lets you see and plan which spells you pick up as you level.
+---Only as many "Spell" columns are shown as the most spell slots your build gains at any one level (up to 4, e.g. Bard 16 or Paladin 19).
+   A build with no spell casting classes shows none.
+---Levels that gain spell slots are drawn at full height in the spells view so the spell icons fit.
+---Left click a spell slot to select a spell from a drop list of the spells available at that spell level for that class, the same as in the
+   Spells pane. Spell tooltips are shown while moving through the list and spells can be added to/removed from the ignore list by right clicking.
+---Right click a selected spell to revoke it.
+---Hover over a selected spell for its tooltip. Hover over an empty slot to see which spell it is for, e.g. "Click to train a Level 3 Wizard spell".
+---Spells selected here and in the Spells pane are the same selections, a change made in one is shown straight away in the other.
+---Each trained spell now records the class level it was trained at (saved in the file):
+------The spell tooltip (in both the Class and Levels pane and the Spells pane) shows this, e.g. "Trained at Wizard class level 5".
+------Spells selected in the Spells pane are placed in the first class level that has a free slot at that spell level. Replacing a spell
+      keeps the class level of the spell it replaces.
+------If you lose class levels (class or build level changes), the spells trained at the class levels that were lost are the ones revoked,
+      previously the last spell in the list was revoked. A Log entry is added for each.
+------When a file saved by an older version is loaded (or a V1 file imported), its spells are placed in the first free slots in the order they
+      were saved. Any spells that no longer have a free slot are removed and a Log entry is added for each.
+---Help: the Class and Levels topic describes the spells view with a new screenshot and the spell toggle button icon, and its pane and class
+   selection menu screenshots are updated to the current version. The Spells and SLAs topic mentions the trained at class level and links to it.
 
 Manual fixes etc:
 ---Enhancement "Morninglord: Rejuvenation of Dawn" now correctly costs 1ap (Reported by ZombiePossum)

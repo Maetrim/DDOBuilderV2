@@ -42,6 +42,7 @@ public:
     void SetProgress(int nProg);
     void EndProgress();
     virtual void GetMessageString(UINT nID, CString& rMessage) const;
+    virtual void HtmlHelp(DWORD_PTR dwData, UINT nCmd = 0x000F) override;
 
 protected:
     CMainFrame();
@@ -50,6 +51,8 @@ protected:
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnSize(UINT nType, int cx, int cy);
     afx_msg void OnViewCustomize();
+    afx_msg void OnHelp();
+    afx_msg void OnContextHelp();
     afx_msg LRESULT OnToolbarCreateNew(WPARAM wp, LPARAM lp);
     afx_msg void OnApplicationLook(UINT id);
     afx_msg void OnUpdateApplicationLook(CCmdUI* pCmdUI);
@@ -95,6 +98,8 @@ protected:
     void CopyDefaultIniToDDOBuilderIni();
     void AddSmallClassImageMenuIcons();
     CCustomDockablePane* GetPane(UINT nID);
+    DWORD HelpContextFromWindow(HWND hWnd, CPoint ptScreen, bool bUsePoint) const;
+    DWORD HelpContextForWnd(CWnd* pWnd, CPoint ptScreen, bool bUsePoint) const;
 
     CProgressCtrl     m_ctlProgress;
     CMFCMenuBar       m_wndMenuBar;
@@ -107,6 +112,7 @@ protected:
     bool m_bLoadComplete;
     bool m_bWikiProcessing;
     bool m_bLogAutoShown;   // log pane forced visible at start up, hide after load
+    bool m_bInContextHelp;  // context help (Shift+F1) mode is running
 
     friend class WikiDownloader;
 };

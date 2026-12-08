@@ -73,6 +73,34 @@ namespace
         strText.Format(" %d ", spellLevel + 1);
         return strText;
     }
+
+    CString SpellSlotColumnText(size_t slotIndex)
+    {
+        CString strText;
+        strText.Format(" Spell %d ", slotIndex + 1);
+        return strText;
+    }
+
+    LONG SpellSlotColumnWidth(CDC* pDC, double dScaleFactor, size_t slotIndex)
+    {
+        // at least a spell slot icon wide, wider if the header text needs it
+        CSize csText = pDC->GetTextExtent(SpellSlotColumnText(slotIndex));
+        return max(FeatRowHeight(dScaleFactor), csText.cx);
+    }
+
+    CImage& SpellSlotImage()
+    {
+        // the empty trainable spell slot frame, as used in the spells control
+        static CImage s_spellSlotImage;
+        static bool s_loaded = false;
+        if (!s_loaded)
+        {
+            LoadImageFile("DataFiles\\UIImages\\", "SpellSlotTrainable", &s_spellSlotImage, CSize(34, 34));
+            s_spellSlotImage.SetTransparentColor(c_transparentColour);
+            s_loaded = true;
+        }
+        return s_spellSlotImage;
+    }
 }
 
 IMPLEMENT_DYNAMIC(CFeatsClassControl, CWnd)
@@ -82,6 +110,7 @@ CFeatsClassControl::CFeatsClassControl() :
     m_bMenuDisplayed(false),
     m_maxRequiredFeats(0),
     m_numClassColumns(0),
+    m_numSpellSlotColumns(0),
     m_bUpdatePending(false),
     m_highlightedLevelLine(c_dudLevel),         // starts invalid
     m_lastNotifiedLevelLine(c_dudLevel),        // starts invalid
@@ -142,6 +171,8 @@ BEGIN_MESSAGE_MAP(CFeatsClassControl, CWnd)
     ON_REGISTERED_MESSAGE(UWM_UPDATE, UpdateControl)
     ON_CBN_SELENDOK(IDC_COMBO_FEATSELECT, OnFeatSelectOk)
     ON_CBN_SELENDCANCEL(IDC_COMBO_FEATSELECT, OnFeatSelectCancel)
+    ON_CBN_SELENDOK(IDC_COMBO_SPELLSELECT, OnSpellSelectOk)
+    ON_CBN_SELENDCANCEL(IDC_COMBO_SPELLSELECT, OnSpellSelectCancel)
     ON_MESSAGE(WM_MOUSEHOVER, OnHoverComboBox)
     ON_REGISTERED_MESSAGE(UWM_TOGGLE_INCLUDED, OnToggleFeatIgnore)
 END_MESSAGE_MAP()
@@ -200,6 +231,11 @@ CSize CFeatsClassControl::RequiredSize()
                 CSize csText = screenDC.GetTextExtent(SpellColumnText(spellLevel));
                 width += 1 + csText.cx;
             }
+            // additional columns for the spells selected at each level [Spell 1]..[Spell n]
+            for (size_t sc = 0; sc < m_numSpellSlotColumns; ++sc)
+            {
+                width += 1 + SpellSlotColumnWidth(&screenDC, dScaleFactor, sc);
+            }
         }
         // the height must match the row layout in DrawTopLine/DrawLevelLine
         int height = m_levelRect.Height() + 1;
@@ -208,8 +244,7 @@ CSize CFeatsClassControl::RequiredSize()
                 : 0;
         for (size_t level = 0; level < maxLevel && level < m_availableFeats.size(); ++level)
         {
-            bool bFeatsAvailable = (m_availableFeats[level].size() > 0);
-            if (bFeatsAvailable)
+            if (RowIsTall(level))
             {
                 height += FeatRowHeight(dScaleFactor) + 1;
             }
@@ -244,9 +279,21 @@ void CFeatsClassControl::SetupControl()
                 IDC_COMBO_FEATSELECT);
         m_featSelector.SetFont(&m_defaultFont, TRUE);
     }
+    if (!IsWindow(m_spellSelector.GetSafeHwnd()))
+    {
+        m_spellSelector.Create(
+                WS_CHILD | WS_VSCROLL | WS_TABSTOP
+                | CBS_DROPDOWNLIST | CBS_OWNERDRAWVARIABLE | CBS_HASSTRINGS,
+                CRect(77,36,119,250),
+                this,
+                IDC_COMBO_SPELLSELECT);
+        m_spellSelector.SetFont(&m_defaultFont, TRUE);
+        m_spellSelector.SetCanRemoveItems();
+    }
     m_availableFeats.clear();
     m_maxRequiredFeats = 0;
     m_numClassColumns = 0;
+    m_numSpellSlotColumns = 0;
     if (m_pCharacter != NULL)
     {
         Build* pBuild = m_pCharacter->ActiveBuild();
@@ -272,6 +319,9 @@ void CFeatsClassControl::SetupControl()
                         pBuild->TrainableFeatTypeAtLevel(level);
                 m_availableFeats.push_back(availableFeatSlots);
                 m_maxRequiredFeats = max(m_maxRequiredFeats, availableFeatSlots.size());
+                // only show as many spell columns as the most spell slots
+                // gained at any one level of this build
+                m_numSpellSlotColumns = max(m_numSpellSlotColumns, SpellSlotsForLevel(level).size());
             }
         }
     }
@@ -497,6 +547,25 @@ size_t CFeatsClassControl::DrawTopLine(CDC* pDC)
             pos.x += rctItem.Width();
             m_statRects[spellLevel] = rctItem;      // copy for later use
         }
+        // additional columns for the spells selected at each level [Spell 1]..[Spell n]
+        m_spellSlotRects.resize(m_numSpellSlotColumns);
+        for (size_t sc = 0; sc < m_numSpellSlotColumns; ++sc)
+        {
+            CString strText = SpellSlotColumnText(sc);
+            CSize csText = pDC->GetTextExtent(strText);
+            rctItem.left = rctItem.right + 1;
+            rctItem.right = rctItem.left + SpellSlotColumnWidth(pDC, dScaleFactor, sc);
+            pDC->Draw3dRect(
+                    rctItem,
+                    bDarkMode ? ::GetSysColor(COLOR_BTNSHADOW) : ::GetSysColor(COLOR_BTNHIGHLIGHT),
+                    bDarkMode ? ::GetSysColor(COLOR_BTNHIGHLIGHT) : ::GetSysColor(COLOR_BTNSHADOW));
+            pDC->TextOut(
+                    rctItem.left + (rctItem.Width() - csText.cx) / 2,
+                    rctItem.top + (rctItem.Height() - csText.cy) / 2,
+                    strText);
+            pos.x += rctItem.Width();
+            m_spellSlotRects[sc] = rctItem;      // copy for later use
+        }
     }
     return levelCol.cy + 1;
 }
@@ -549,9 +618,10 @@ size_t CFeatsClassControl::DrawLevelLine(
         }
     }
     CRect rctItem = m_levelRect;
-    bool bFeatsAvailable = (m_availableFeats[level].size() > 0);
+    // tall rows have feat selections or spell slots (spells view only)
+    bool bTallRow = RowIsTall(level);
     rctItem.top = top;
-    if (bFeatsAvailable)
+    if (bTallRow)
     {
         // 36 pixels for height for this item
         int height2 = static_cast<LONG>(32 * dScaleFactor) + 4;
@@ -605,7 +675,7 @@ size_t CFeatsClassControl::DrawLevelLine(
             CDC cdc;
             cdc.CreateCompatibleDC(pDC);
             int cdcSave = cdc.SaveDC();
-            if (bFeatsAvailable)
+            if (bTallRow)
             {
                 int imageSize = static_cast<LONG>(32 * dScaleFactor);
                 // draw the class using the large icon
@@ -717,10 +787,136 @@ size_t CFeatsClassControl::DrawLevelLine(
                 }
             }
         }
+        // spell slots gained at this level and any spells selected in them
+        std::vector<LevelSpellSlot> slots = SpellSlotsForLevel(level);
+        for (size_t sc = 0; sc < m_spellSlotRects.size(); ++sc)
+        {
+            rctItem.left = m_spellSlotRects[sc].left;
+            rctItem.right = m_spellSlotRects[sc].right;
+            pDC->Draw3dRect(
+                    rctItem,
+                    bDarkMode ? ::GetSysColor(COLOR_BTNSHADOW) : ::GetSysColor(COLOR_BTNHIGHLIGHT),
+                    bDarkMode ? ::GetSysColor(COLOR_BTNHIGHLIGHT) : ::GetSysColor(COLOR_BTNSHADOW));
+            CRect rctFill(rctItem);
+            rctFill.DeflateRect(1, 1, 1, 1);
+            pDC->FillRect(rctFill, &fillBrush);
+            if (sc < slots.size())
+            {
+                DrawSpellSlot(pDC, rctItem, slots[sc]);
+                HitCheckItem spellLocation(HT_Spell, rctItem, level, sc);
+                m_hitChecks.push_back(spellLocation);
+            }
+        }
     }
     // set top of next item
     top = rctItem.bottom + 1;
     return top;
+}
+
+std::vector<LevelSpellSlot> CFeatsClassControl::SpellSlotsForLevel(size_t level) const
+{
+    // returns the spell slots gained by taking the class at this level, in
+    // spell level order, along with any spell trained in each slot
+    std::vector<LevelSpellSlot> slots;
+    Build* pBuild = (m_pCharacter != NULL) ? m_pCharacter->ActiveBuild() : NULL;
+    if (pBuild != NULL && level < MAX_CLASS_LEVEL && level < pBuild->Level())
+    {
+        std::string ct = pBuild->ClassAtLevel(level);
+        if (ct != Class_Unknown)
+        {
+            size_t classLevel = pBuild->ClassLevels(ct, level);
+            const ::Class& c = FindClass(ct);
+            std::vector<size_t> gained = c.SpellSlotsGainedAtLevel(classLevel);
+            std::list<TrainedSpell> trained = pBuild->TrainedSpellsAtClassLevel(ct, classLevel);
+            for (size_t sl = 0; sl < gained.size(); ++sl)
+            {
+                // spells trained at this spell level for this class level
+                std::vector<std::string> names;
+                for (auto&& ts : trained)
+                {
+                    if (ts.Level() == sl + 1)
+                    {
+                        names.push_back(ts.SpellName());
+                    }
+                }
+                for (size_t i = 0; i < gained[sl]; ++i)
+                {
+                    LevelSpellSlot slot;
+                    slot.className = ct;
+                    slot.classLevel = classLevel;
+                    slot.spellLevel = sl + 1;
+                    slot.spellName = (i < names.size()) ? names[i] : "";
+                    slots.push_back(slot);
+                }
+            }
+        }
+    }
+    return slots;
+}
+
+bool CFeatsClassControl::RowIsTall(size_t level) const
+{
+    // rows are tall enough for a large icon if they have feat selections or
+    // in the spells view if they have any spell slots
+    bool bTall = (level < m_availableFeats.size() && m_availableFeats[level].size() > 0);
+    if (!bTall && m_bToggleSpell)
+    {
+        bTall = !SpellSlotsForLevel(level).empty();
+    }
+    return bTall;
+}
+
+void CFeatsClassControl::DrawSpellSlot(
+        CDC* pDC,
+        CRect rctItem,
+        const LevelSpellSlot& slot)
+{
+    double dScaleFactor = GetDPIMultiplier(GetSafeHwnd());
+    // draw the empty slot frame centred in the item
+    int slotSize = static_cast<int>(34 * dScaleFactor);
+    CPoint pos = rctItem.TopLeft();
+    pos.x += (rctItem.Width() - slotSize) / 2;
+    pos.y += (rctItem.Height() - slotSize) / 2;
+    CImage& slotImage = SpellSlotImage();
+    if (!slotImage.IsNull())
+    {
+        slotImage.TransparentBlt(
+                pDC->GetSafeHdc(),
+                pos.x,
+                pos.y,
+                slotSize,
+                slotSize);
+    }
+    if (slot.spellName != "")
+    {
+        // draw the selected spells icon inside the slot frame
+        Spell spell = FindClassSpellByName(m_pCharacter->ActiveBuild(), slot.className, slot.spellName);
+        CImage spellImage;
+        HRESULT result = LoadImageFile(
+                "DataFiles\\SpellImages\\",
+                spell.Icon().c_str(),
+                &spellImage,
+                CSize(32, 32),
+                false);
+        if (result != S_OK)
+        {
+            result = LoadImageFile(
+                    "DataFiles\\UIImages\\",
+                    "NoImage",
+                    &spellImage,
+                    CSize(32, 32));
+        }
+        if (result == S_OK)
+        {
+            int imageSize = static_cast<int>(32 * dScaleFactor);
+            spellImage.TransparentBlt(
+                    pDC->GetSafeHdc(),
+                    rctItem.left + (rctItem.Width() - imageSize) / 2,
+                    rctItem.top + (rctItem.Height() - imageSize) / 2,
+                    imageSize,
+                    imageSize);
+        }
+    }
 }
 
 void CFeatsClassControl::DrawFeat(
@@ -1016,6 +1212,57 @@ void CFeatsClassControl::OnMouseMove(UINT nFlags, CPoint point)
                 m_showingTip = true;
                 m_tooltipItem = ht;
             }
+            else if (ht.Type() == HT_Spell)
+            {
+                // mouse is over a spell slot, display tooltip if it has a selected spell
+                if (m_showingTip
+                        && ht.Type() == m_tooltipItem.Type()
+                        && ht.Level() == m_tooltipItem.Level()
+                        && ht.Data() == m_tooltipItem.Data())
+                {
+                    // already showing the right tip, do nothing
+                }
+                else
+                {
+                    HideTip();
+                    m_tooltipItem = HitCheckItem(HT_None, CRect(0, 0, 0, 0), 0, 0);
+                    std::vector<LevelSpellSlot> slots = SpellSlotsForLevel(ht.Level());
+                    if (ht.Data() < slots.size())
+                    {
+                        const LevelSpellSlot& slot = slots[ht.Data()];
+                        Spell spell;
+                        if (slot.spellName != "")
+                        {
+                            spell = FindClassSpellByName(
+                                    m_pCharacter->ActiveBuild(),
+                                    slot.className,
+                                    slot.spellName);
+                        }
+                        else
+                        {
+                            // no spell trained in this slot
+                            spell = FindSpellByName("No spell trained"); // special spell in the Spells.xml file
+                            std::stringstream ss;
+                            ss << "Click to train a Level " << slot.spellLevel
+                                    << " " << slot.className << " spell";
+                            spell.SetDescription(ss.str());
+                        }
+                        CPoint tipTopLeft(ht.Rect().left, ht.Rect().bottom);
+                        CPoint tipAlternate(ht.Rect().left, ht.Rect().top);
+                        ClientToScreen(&tipTopLeft);
+                        ClientToScreen(&tipAlternate);
+                        m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
+                        m_tooltip.SetSpell(
+                                *m_pCharacter->ActiveBuild(),
+                                &spell,
+                                false,
+                                (slot.spellName != "") ? slot.classLevel : 0);
+                        m_tooltip.Show();
+                        m_showingTip = true;
+                        m_tooltipItem = ht;
+                    }
+                }
+            }
             else
             {
                 HideTip();
@@ -1192,6 +1439,63 @@ void CFeatsClassControl::OnLButtonUp(UINT nFlags, CPoint point)
             m_featSelector.ShowDropDown();
         }
         break;
+    case HT_Spell:
+        ShowSpellSelector(ht);
+        break;
+    }
+}
+
+void CFeatsClassControl::ShowSpellSelector(const HitCheckItem& ht)
+{
+    // show a drop list of the spells that can be selected for this spell slot
+    Build* pBuild = m_pCharacter->ActiveBuild();
+    std::vector<LevelSpellSlot> slots = SpellSlotsForLevel(ht.Level());
+    if (pBuild != NULL && ht.Data() < slots.size())
+    {
+        m_spellSelectSlot = slots[ht.Data()];
+        bool bShowUnavailable = m_pCharacter->ShowUnavailable();
+        const ::Class& c = FindClass(m_spellSelectSlot.className);
+        std::list<Spell> spells = c.Spells(pBuild, m_spellSelectSlot.spellLevel, false);
+
+        // lock the window to stop flickering while updates are done
+        m_spellSelector.LockWindowUpdate();
+        m_spellSelector.SetImageList(NULL);
+        m_spellSelector.ResetContent();
+        m_spellSelector.SetImageList(&SpellImages());
+
+        // now add the spell names to the combo control
+        int sel = CB_ERR;   // assume no selection
+        for (auto&& it : spells)
+        {
+            if (it.Name() == m_spellSelectSlot.spellName
+                    || !pBuild->IsSpellTrained(m_spellSelectSlot.className, it.Name()))
+            {
+                if (!IsInIgnoreList(it.Name()) || g_bShowIgnoredItems || bShowUnavailable)
+                {
+                    size_t pos = m_spellSelector.AddString(it.Name().c_str());
+                    m_spellSelector.SetItemData(pos, it.IconIndex());
+                    if (it.Name() == m_spellSelectSlot.spellName)
+                    {
+                        // this is the default selection in the combo
+                        sel = pos;
+                    }
+                }
+            }
+        }
+        m_spellSelector.UnlockWindowUpdate();
+        HideTip();
+        // position the drop list combo under the spell slot being trained
+        CRect comboRect(ht.Rect());
+        comboRect += CPoint(0, ht.Rect().Height());
+        comboRect.right = comboRect.left + 250;
+        comboRect.bottom = comboRect.top + 960;   // 20 items visible in drop list
+        m_spellSelector.MoveWindow(comboRect);
+        m_spellSelector.SetCurSel(sel);
+        m_spellSelector.SetDroppedWidth(350); // wider to show extra text
+        // set control visible to the user
+        m_spellSelector.ShowWindow(SW_SHOW);
+        m_spellSelector.SetFocus();
+        m_spellSelector.ShowDropDown();
     }
 }
 
@@ -1276,7 +1580,8 @@ void CFeatsClassControl::OnRButtonUp(UINT nFlags, CPoint point)
     if (ht.Level() >= 0
             && ht.Level() < MAX_CLASS_LEVEL
             && ht.Type() != HT_None
-            && ht.Type() != HT_Feat)
+            && ht.Type() != HT_Feat
+            && ht.Type() != HT_Spell)
     {
         // yes, we can display a pop up menu
         m_bMenuDisplayed = true;
@@ -1340,6 +1645,27 @@ void CFeatsClassControl::OnRButtonUp(UINT nFlags, CPoint point)
                 tfts[ht.Data()].FeatType(),
                 ht.Level());
             HideTip();
+        }
+    }
+    else if (ht.Type() == HT_Spell)
+    {
+        std::vector<LevelSpellSlot> slots = SpellSlotsForLevel(ht.Level());
+        if (ht.Data() < slots.size()
+                && slots[ht.Data()].spellName != "")
+        {
+            // revoke the spell selected in this slot
+            HideTip();
+            m_tooltipItem = HitCheckItem(HT_None, CRect(0, 0, 0, 0), 0, 0);
+            m_pCharacter->ActiveBuild()->RevokeSpell(
+                    slots[ht.Data()].className,
+                    slots[ht.Data()].spellLevel,
+                    slots[ht.Data()].spellName,
+                    false);
+        }
+        else
+        {
+            // cannot revoke an empty spell slot
+            MessageBeep(MB_ICONEXCLAMATION);
         }
     }
 }
@@ -1691,9 +2017,49 @@ void CFeatsClassControl::OnFeatSelectCancel()
     HideTip();
 }
 
+void CFeatsClassControl::OnSpellSelectOk()
+{
+    // spell selection complete
+    m_spellSelector.ShowWindow(SW_HIDE); // hide control
+    int sel = m_spellSelector.GetCurSel();
+    if (sel != CB_ERR)
+    {
+        CString sname;
+        m_spellSelector.GetLBText(sel, sname);
+        std::string spellName = (LPCTSTR)sname;
+        if (spellName != m_spellSelectSlot.spellName)
+        {
+            Build* pBuild = m_pCharacter->ActiveBuild();
+            // revoke any previous spell selection this selection is replacing
+            if (m_spellSelectSlot.spellName != "")
+            {
+                pBuild->RevokeSpell(
+                        m_spellSelectSlot.className,
+                        m_spellSelectSlot.spellLevel,
+                        m_spellSelectSlot.spellName,
+                        false);
+            }
+            // now train this spell selection in this slots class level
+            pBuild->TrainSpell(
+                    m_spellSelectSlot.className,
+                    m_spellSelectSlot.spellLevel,
+                    spellName,
+                    m_spellSelectSlot.classLevel);
+        }
+    }
+    HideTip();
+    Invalidate();
+}
+
+void CFeatsClassControl::OnSpellSelectCancel()
+{
+    // spell selection aborted, just hide the control
+    m_spellSelector.ShowWindow(SW_HIDE);
+    HideTip();
+}
+
 LRESULT CFeatsClassControl::OnHoverComboBox(WPARAM wParam, LPARAM lParam)
 {
-    UNREFERENCED_PARAMETER(lParam);
     // wParam = selected index
     // lParam = control ID
     if (m_showingTip)
@@ -1701,7 +2067,30 @@ LRESULT CFeatsClassControl::OnHoverComboBox(WPARAM wParam, LPARAM lParam)
         m_tooltip.Hide();
         m_tooltip2.Hide();
     }
-    if (wParam >= 0)
+    if (lParam == IDC_COMBO_SPELLSELECT)
+    {
+        // hovering over an item in the spell selection drop list
+        CString spellName;
+        m_spellSelector.GetLBText(wParam, spellName);
+        if (!spellName.IsEmpty())
+        {
+            CRect rctWindow;
+            m_spellSelector.GetWindowRect(&rctWindow);
+            rctWindow.right = rctWindow.left + m_spellSelector.GetDroppedWidth();
+            // tip is shown to the left or the right of the combo box
+            CPoint tipTopLeft(rctWindow.left, rctWindow.top);
+            CPoint tipAlternate(rctWindow.right, rctWindow.top);
+            Spell spell = FindClassSpellByName(
+                    m_pCharacter->ActiveBuild(),
+                    m_spellSelectSlot.className,
+                    (LPCTSTR)spellName);
+            m_tooltip.SetOrigin(tipTopLeft, tipAlternate, true);
+            m_tooltip.SetSpell(*m_pCharacter->ActiveBuild(), &spell, false);
+            m_tooltip.Show();
+            m_showingTip = true;
+        }
+    }
+    else if (wParam >= 0)
     {
         // we have a selection, get the feats name
         CString featName;
@@ -1783,6 +2172,16 @@ void CFeatsClassControl::UpdateClassChanged(
     SetupControl();
 }
 
+void CFeatsClassControl::UpdateSpellTrained(Build*, const TrainedSpell&)
+{
+    Invalidate();   // spell slot icons have changed
+}
+
+void CFeatsClassControl::UpdateSpellRevoked(Build*, const TrainedSpell&)
+{
+    Invalidate();   // spell slot icons have changed
+}
+
 LRESULT CFeatsClassControl::OnToggleFeatIgnore(WPARAM wParam, LPARAM lParam)
 {
     // wParam = index of clicked item
@@ -1792,7 +2191,15 @@ LRESULT CFeatsClassControl::OnToggleFeatIgnore(WPARAM wParam, LPARAM lParam)
     std::string featName = (LPCTSTR)(*pFeatName);
     if (!g_bShowIgnoredItems && !IsInIgnoreList(featName))
     {
-        m_featSelector.DeleteString(selection);
+        // the message can come from either the feat or spell drop list
+        if (m_spellSelector.IsWindowVisible())
+        {
+            m_spellSelector.DeleteString(selection);
+        }
+        else
+        {
+            m_featSelector.DeleteString(selection);
+        }
     }
     if (IsInIgnoreList(featName))
     {

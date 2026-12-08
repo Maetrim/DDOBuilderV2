@@ -44,8 +44,11 @@ class CSpellsPane :
                 const std::string& classFrom,
                 const std::string& classTo,
                 size_t level) override;
+        virtual void UpdateSpellTrained(Build*, const TrainedSpell& spell) override;
+        virtual void UpdateSpellRevoked(Build*, const TrainedSpell& spell) override;
     private:
         void DetermineSpellViews();
+        void RedrawClassSpells(const std::string& ct);
 
         CPropertySheet m_spellsSheet;
         std::vector<CPropertyPage*> m_pagePointers;

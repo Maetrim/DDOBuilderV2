@@ -44,6 +44,7 @@ class Spell :
 
         void SetMaxCasterLevel(int mcl);
         void SetCooldown(double cooldown);
+        void SetDescription(const std::string& description);
 
     protected:
         XmlLib::SaxContentElementInterface * StartElement(

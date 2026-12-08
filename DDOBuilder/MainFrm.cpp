@@ -6,11 +6,13 @@
 #include "DarkModeSupport.h"
 #include "DDOBuilder.h"
 #include "DDOBuilderDoc.h"
+#include "DDOBuilderView.h"
 #include "CustomDockablePane.h"
 #include "CustomMultiPaneFrameWnd.h"
 #include "GlobalSupportFunctions.h"
 #include "WikiDownloader.h"
 #include "WikiItemFileProcessor.h"
+#include <HtmlHelp.h>
 
 #include "AutomaticFeatsPane.h"
 #include "BonusesPane.h"
@@ -57,8 +59,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWndEx)
     ON_WM_SIZE()
     // Global help commands
     ON_COMMAND(ID_HELP_FINDER, &CFrameWndEx::OnHelpFinder)
-    ON_COMMAND(ID_HELP, &CFrameWndEx::OnHelp)
-    ON_COMMAND(ID_CONTEXT_HELP, &CFrameWndEx::OnContextHelp)
+    ON_COMMAND(ID_HELP, &CMainFrame::OnHelp)
+    ON_COMMAND(ID_CONTEXT_HELP, &CMainFrame::OnContextHelp)
     ON_COMMAND(ID_DEFAULT_HELP, &CFrameWndEx::OnHelpFinder)
     ON_COMMAND(ID_VIEW_CUSTOMIZE, &CMainFrame::OnViewCustomize)
     ON_REGISTERED_MESSAGE(AFX_WM_CREATETOOLBAR, &CMainFrame::OnToolbarCreateNew)
@@ -109,7 +111,8 @@ static UINT indicators[] =
 CMainFrame::CMainFrame() :
     m_bLoadComplete(false),
     m_bWikiProcessing(false),
-    m_bLogAutoShown(false)
+    m_bLogAutoShown(false),
+    m_bInContextHelp(false)
 {
     CopyDefaultIniToDDOBuilderIni();
     theApp.m_nAppLook = theApp.GetInt(
@@ -641,6 +644,147 @@ CLogPane& CMainFrame::GetLog()
     CView* pView = m_dockablePanes[0]->GetView();
     CLogPane* pLogPane = dynamic_cast<CLogPane*>(pView);
     return *pLogPane;
+}
+
+//---------------------------------------------------------------------------
+// Context sensitive help
+//
+// MFC on its own shows the main window topic for F1 wherever the focus is,
+// and for a context help click it uses the first window in the clicked
+// window's parent chain that answers WM_HELPHITTEST. That gives the wrong
+// topic for a pane's caption or tab (non-client hit codes), for the dialogs
+// embedded in some panes (their own unmapped dialog ids) and for the main
+// view (the main window topic). These map a window to the help topic of the
+// pane (or main view) it is part of instead.
+
+DWORD CMainFrame::HelpContextForWnd(
+        CWnd* pWnd,
+        CPoint ptScreen,
+        bool bUsePoint) const
+{
+    DWORD dwContext = 0;
+    CCustomDockablePane* pPane = dynamic_cast<CCustomDockablePane*>(pWnd);
+    CBaseTabbedPane* pTabbedPane = dynamic_cast<CBaseTabbedPane*>(pWnd);
+    CPaneFrameWnd* pFloatingFrame = dynamic_cast<CPaneFrameWnd*>(pWnd);
+    if (pPane != NULL)
+    {
+        dwContext = pPane->HelpContextId();
+    }
+    else if (pTabbedPane != NULL)
+    {
+        // a group of tabbed panes, use the tab clicked on, else the active tab
+        CMFCBaseTabCtrl* pTabWnd = pTabbedPane->GetUnderlyingWindow();
+        if (pTabWnd != NULL && pTabWnd->GetSafeHwnd() != NULL)
+        {
+            int iTab = -1;
+            if (bUsePoint)
+            {
+                CPoint ptTab(ptScreen);
+                pTabWnd->ScreenToClient(&ptTab);
+                iTab = pTabWnd->GetTabFromPoint(ptTab);
+            }
+            if (iTab < 0)
+            {
+                iTab = pTabWnd->GetActiveTab();
+            }
+            if (iTab >= 0)
+            {
+                dwContext = HelpContextForWnd(pTabWnd->GetTabWnd(iTab), ptScreen, false);
+            }
+        }
+    }
+    else if (pFloatingFrame != NULL)
+    {
+        // a floating frame (its caption), use the pane it holds
+        dwContext = HelpContextForWnd(pFloatingFrame->GetFirstVisiblePane(), ptScreen, false);
+    }
+    else if (dynamic_cast<CDDOBuilderView*>(pWnd) != NULL)
+    {
+        dwContext = HID_BASE_COMMAND + CDDOBuilderView::IDD;   // HIDD2_DDOBUILDER_FORM
+    }
+    return dwContext;
+}
+
+DWORD CMainFrame::HelpContextFromWindow(
+        HWND hWnd,
+        CPoint ptScreen,
+        bool bUsePoint) const
+{
+    DWORD dwContext = 0;
+    while (dwContext == 0 && hWnd != NULL && hWnd != m_hWnd)
+    {
+        dwContext = HelpContextForWnd(CWnd::FromHandlePermanent(hWnd), ptScreen, bUsePoint);
+        if ((::GetWindowLong(hWnd, GWL_STYLE) & WS_CHILD) == 0)
+        {
+            // stop at a top level window (a floating frame or a dialog), don't
+            // follow it to its owner so dialogs keep their own help
+            break;
+        }
+        hWnd = ::GetParent(hWnd);
+    }
+    return dwContext;
+}
+
+void CMainFrame::OnHelp()
+{
+    // F1: show the topic for the pane (or main view) that has the focus
+    HWND hWndFocus = ::GetFocus();
+    if (hWndFocus != NULL && ::GetAncestor(hWndFocus, GA_ROOTOWNER) != m_hWnd)
+    {
+        // The focus is in a window that is not ours, normally the HTML help
+        // viewer. One F1 press can deliver ID_HELP a second time after the
+        // help viewer has opened and taken the focus; showing help then would
+        // replace the pane's topic with the main window topic.
+        return;
+    }
+    DWORD dwContext = 0;
+    if (m_dwPromptContext == 0 && !IsTracking())
+    {
+        dwContext = HelpContextFromWindow(hWndFocus, CPoint(0, 0), false);
+    }
+    if (dwContext != 0)
+    {
+        AfxGetApp()->WinHelpInternal(dwContext);
+    }
+    else
+    {
+        CFrameWndEx::OnHelp();
+    }
+}
+
+void CMainFrame::OnContextHelp()
+{
+    // the context help mode loop runs inside this call (MFC posts
+    // ID_CONTEXT_HELP to itself on the first call and runs it on the second)
+    m_bInContextHelp = true;
+    CFrameWndEx::OnContextHelp();
+    m_bInContextHelp = false;
+}
+
+void CMainFrame::HtmlHelp(DWORD_PTR dwData, UINT nCmd)
+{
+    // A context help click shows the topic of the pane (or main view) under
+    // the click. Command ids (menu items, toolbar buttons and the panes' own
+    // answers) are already correct and are left alone.
+    CPoint ptScreen;
+    ::GetCursorPos(&ptScreen);
+    HWND hWndHit = ::WindowFromPoint(ptScreen);
+    // MFC answers a click on a tab group's tab strip with an id from its tool
+    // hit test, which is in the command range but is not a help topic
+    CWnd* pHit = CWnd::FromHandlePermanent(hWndHit);
+    const bool bOnTabStrip = dynamic_cast<CMFCBaseTabCtrl*>(pHit) != NULL
+            && dynamic_cast<CBaseTabbedPane*>(pHit->GetParent()) != NULL;
+    if (m_bInContextHelp
+            && (dwData < HID_BASE_COMMAND || dwData >= HID_BASE_RESOURCE || bOnTabStrip))
+    {
+        DWORD dwContext = HelpContextFromWindow(hWndHit, ptScreen, true);
+        if (dwContext != 0)
+        {
+            dwData = dwContext;
+            nCmd = HH_HELP_CONTEXT;
+        }
+    }
+    CFrameWndEx::HtmlHelp(dwData, nCmd);
 }
 
 BOOL CMainFrame::OnCmdMsg(

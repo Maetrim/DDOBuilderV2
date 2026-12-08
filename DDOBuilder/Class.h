@@ -32,7 +32,7 @@ class Class :
         AbilityType ClassCastingStat() const;
         size_t SpellPointsAtLevel(const size_t level) const;
         std::vector<size_t> SpellSlotsAtLevel(const size_t level) const;
-        size_t Index() const;
+        std::vector<size_t> SpellSlotsGainedAtLevel(const size_t level) const;        size_t Index() const;
         void AddSmallClassImage(CImageList * pImageList) const;
         void AddLargeClassImage(CImageList * pImageList) const;
         void AddFeatSlots(const Build& build, size_t classLevel, std::vector<FeatSlot> * tfts, size_t totalLevel) const;

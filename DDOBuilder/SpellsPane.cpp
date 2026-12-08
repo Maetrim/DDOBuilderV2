@@ -174,6 +174,30 @@ CSpellsPage* CSpellsPane::GetClassSpells(const std::string& classType)
     return pPage;
 }
 
+void CSpellsPane::UpdateSpellTrained(Build*, const TrainedSpell& spell)
+{
+    RedrawClassSpells(spell.Class());
+}
+
+void CSpellsPane::UpdateSpellRevoked(Build*, const TrainedSpell& spell)
+{
+    RedrawClassSpells(spell.Class());
+}
+
+void CSpellsPane::RedrawClassSpells(const std::string& ct)
+{
+    // spells can be trained/revoked from other views, keep ours up to date
+    CSpellsPage* pPage = GetClassSpells(ct);
+    if (pPage != NULL)
+    {
+        CSpellsControl* pControl = pPage->SpellsControl();
+        if (pControl != NULL && IsWindow(pControl->GetSafeHwnd()))
+        {
+            pControl->Invalidate(TRUE);
+        }
+    }
+}
+
 BOOL CSpellsPane::OnEraseBkgnd(CDC* pDC)
 {
     static int controlsNotToBeErased[] =

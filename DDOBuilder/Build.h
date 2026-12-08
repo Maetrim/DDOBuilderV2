@@ -85,6 +85,8 @@ class BuildObserver :
         virtual void UpdateRevokeSetBonusStack(Build*, const SetBonus&) {};
         virtual void UpdateNewAttack(Build*, const Attack&) {};
         virtual void UpdateRevokeAttack(Build*, const Attack&) {};
+        virtual void UpdateSpellTrained(Build*, const TrainedSpell&) {};
+        virtual void UpdateSpellRevoked(Build*, const TrainedSpell&) {};
 };
 
 class Build :
@@ -255,7 +257,10 @@ class Build :
         void UpdateSpells();
         std::list<TrainedSpell> TrainedSpells(const std::string& ct, size_t level) const;
         std::list<TrainedSpell> FixedSpells(const std::string& ct, size_t level) const;
-        void TrainSpell(const std::string& ct, size_t level, const std::string& spellName);
+        std::list<TrainedSpell> TrainedSpellsAtClassLevel(const std::string& ct, size_t classLevel) const;
+        void AssignTrainedSpellClassLevels();
+        // classLevel of 0 selects the first class level with a free slot at that spell level
+        void TrainSpell(const std::string& ct, size_t level, const std::string& spellName, size_t classLevel = 0);
         void RevokeSpell(const std::string& ct, size_t level, const std::string& spellName, bool bSuppressLog);
         bool IsSpellTrained(const std::string& ct, const std::string& spellName) const;
         void ApplySpellEffects();
@@ -414,6 +419,10 @@ class Build :
                 size_t level);
         void NotifyFeatTrained(const std::string& featName);
         void NotifyFeatRevoked(const std::string& featName);
+        void NotifySpellTrained(const TrainedSpell& spell);
+        void NotifySpellRevoked(const TrainedSpell& spell);
+        std::vector<TrainedSpell> FindUnslottedSpells();
+        size_t FirstFreeSpellClassLevel(const std::string& ct, size_t spellLevel) const;
         void NotifyFeatEffectApplied(const Effect& effect);
         void NotifyFeatEffectRevoked(const Effect& effect);
         void NotifyStanceActivated(const std::string& name);

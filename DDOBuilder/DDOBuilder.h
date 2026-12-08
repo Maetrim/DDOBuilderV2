@@ -86,6 +86,7 @@ public:
 
     virtual BOOL InitInstance();
     virtual int ExitInstance();
+    virtual BOOL PreTranslateMessage(MSG* pMsg) override;
     virtual void PreLoadState();
     virtual void LoadCustomState();
     virtual void SaveCustomState();

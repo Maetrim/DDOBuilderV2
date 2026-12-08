@@ -226,9 +226,15 @@ void CCustomDockablePane::OnWindowPosChanging(WINDOWPOS* pos)
     PostMessage(WM_SIZE, SIZE_RESTORED, MAKELONG(pos->cx, pos->cy));
 }
 
+DWORD CCustomDockablePane::HelpContextId() const
+{
+    // maps to HID_DOCK_* in the help project
+    return HID_BASE_COMMAND + m_viewId;
+}
+
 LRESULT CCustomDockablePane::OnHelpHitTest(WPARAM, LPARAM)
 {
-    return 0x10000 + m_viewId;
+    return HelpContextId();
 }
 
 void CCustomDockablePane::OnShowWindow(BOOL bShow, UINT nStatus)

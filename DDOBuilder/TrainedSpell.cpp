@@ -32,6 +32,20 @@ TrainedSpell::TrainedSpell(
     Set_SpellName(spellName);
 }
 
+TrainedSpell::TrainedSpell(
+        const std::string& ct,
+        size_t level,
+        const std::string& spellName,
+        size_t classLevel) :
+    XmlLib::SaxContentElement(f_saxElementName, f_verCurrent)
+{
+    DL_INIT(TrainedSpell_PROPERTIES)
+    Set_Class(ct);
+    Set_Level(level);
+    Set_SpellName(spellName);
+    Set_TrainedAtClassLevel(classLevel);
+}
+
 
 DL_DEFINE_ACCESS(TrainedSpell_PROPERTIES)
 

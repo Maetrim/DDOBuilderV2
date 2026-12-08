@@ -44,14 +44,14 @@
 | <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A>
 | <A HREF="hid_pane_stances.htm">Stances</A></b></p>
 
-<p><img src="Images/ClassAndLevelsPane.png" width="910" height="398"></p>
+<p><img src="Images/ClassAndLevelsPane.png" width="1140" height="520"></p>
 
 <p>This pane allows you to set your total level, Class levels and
 Feats at the same time. Use the class drop lists available at the
 top left of the pane to select the classes your build requires, or
 click on an Unknown class icon at any level.</p>
 
-<p><img src="Images/ClassAndLevelsPaneMenu.png" width="355" height="593"></p>
+<p><img src="Images/ClassAndLevelsPaneMenu.png" width="385" height="600"></p>
 
 <p>Class Selection Menu displayed during Class selection. Note
 that Class selection options can be restricted due to various
@@ -89,7 +89,8 @@ levels to the Artificer Class and the yellow to the Wizard Class.</p>
 
 <p>As Class selections are made, available feat slots are
 updated. To save on screen real-estate, Class levels with no
-available feat selections are shown half size.</p>
+available feat selections are shown half size (in the spells view,
+levels that gain spell slots are also shown full size).</p>
 
 <p>Feat selections will be preserved where possible during Class
 changes. This means that they will be moved to an earlier / later
@@ -113,6 +114,45 @@ start selected by default.</p>
 <p>The control also shows the base BAB and Ability values your
 build has at the given level, as these values can explicitly
 affect which Feat selections are available.</p>
+
+<h2>Spells View</h2>
+
+<p>Click the <img src="Images/ButtonSpellToggle.png"> button next to the build level drop list to switch
+between showing the BAB and Ability values and showing your spells. Click it again to switch back.</p>
+
+<p><img src="Images/ClassAndLevelsPaneSpells.png" width="510" height="760"></p>
+
+<p>In the spells view the BAB and Ability columns are replaced by:</p>
+
+<ul>
+    <li>Columns <b>1</b> to <b>9</b>, which show the total number of spell slots you have at each spell
+        level for the class taken at that level.</li>
+    <li>Columns <b>Spell 1</b>, <b>Spell 2</b> etc., which show the new spell slots gained by taking
+        that class level, in spell level order, and the spell selected in each of them. Only as many of
+        these columns are shown as the most spell slots your build gains at any one level, so a build
+        with no spell casting classes has none.</li>
+</ul>
+
+<p>Levels that gain spell slots are shown at full height in the spells view so the spell icons fit.</p>
+
+<p>To select or change a spell, left click its spell slot and a drop list of the spells available
+at that spell level for that class will be displayed. When changing a spell the currently selected spell
+will start selected by default. A tooltip for each spell is displayed while you move through the list.</p>
+
+<p>You can right click a selected spell to remove it from your build.</p>
+
+<p>Mouse over a selected spell to see its tooltip, which includes the class level the spell was trained
+at. Mouse over an empty spell slot to see which spell level and class it is for.</p>
+
+<p>Spells selected here and in the <A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A> pane are
+the same selections; a change in one is shown in the other.</p>
+
+<p>Each selected spell is tied to the class level it was trained at. Spells selected in the
+<A HREF="hid_pane_spellsandslas.htm">Spells and SLAs</A> pane are placed in the first class level
+with a free slot at that spell level. If you lose class levels, the spells trained at the lost class
+levels are revoked and a <A HREF="hid_pane_log.htm">Log</A> entry is added. When a build saved by an
+older version is loaded, its spells are placed in the first free slots in the same way, and any spells
+that no longer have a free slot are removed with a <A HREF="hid_pane_log.htm">Log</A> entry.</p>
 
 <p>You can mouse over a selected Feat or Class section to get
 access to a tooltip.</p>

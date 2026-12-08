@@ -180,6 +180,9 @@ void Build::EndElement()
     // notes text is not saved as \r\n's replace all text
     m_Notes = ReplaceAll(m_Notes, "\n", "\r\n");
     UpdateCachedClassLevels();
+    // older files do not have the class level each spell was trained at,
+    // assign them and remove any spells that no longer have a slot
+    AssignTrainedSpellClassLevels();
 }
 
 void Build::Write(XmlLib::SaxWriter * writer) const
@@ -556,6 +559,16 @@ void Build::NotifyClassChanged(
 void Build::NotifyFeatTrained(const std::string& featName)
 {
     NotifyAll(&BuildObserver::UpdateFeatTrained, this, featName);
+}
+
+void Build::NotifySpellTrained(const TrainedSpell& spell)
+{
+    NotifyAll(&BuildObserver::UpdateSpellTrained, this, spell);
+}
+
+void Build::NotifySpellRevoked(const TrainedSpell& spell)
+{
+    NotifyAll(&BuildObserver::UpdateSpellRevoked, this, spell);
 }
 
 void Build::NotifyFeatRevoked(const std::string& featName)
@@ -2337,32 +2350,164 @@ void Build::VerifyTrainedFeats()
 
 void Build::UpdateSpells()
 {
-    // check that we do not have more spells trained at a given spell
-    // level than the current class assignments allow. If we do,
-    // revoke the spells over the maximum size
-    std::vector<size_t> classLevels = ClassLevels(Level()-1);
+    // check that every trained spell still has a spell slot available for
+    // it at the class level it was trained at. Any that do not (e.g. class
+    // levels have been removed) are revoked
+    std::vector<TrainedSpell> unslotted = FindUnslottedSpells();
+    for (auto&& ts : unslotted)
+    {
+        RevokeSpell(ts.Class(), ts.Level(), ts.SpellName(), true);
+        std::stringstream ss;
+        ss << "Revoked the " << ts.Class() << " spell \"" << ts.SpellName()
+            << "\" at spell level " << ts.Level()
+            << " as no spell slot is available for it.";
+        GetLog().AddLogEntry(ss.str().c_str());
+    }
+}
+
+std::vector<TrainedSpell> Build::FindUnslottedSpells()
+{
+    // Allocate every trained spell to a spell slot gained at a specific class
+    // level. Spells that already know their class level claim that slot first,
+    // spells without one (older files) are then given the first free slot
+    // at their spell level. Returns the spells that have no slot available.
+    std::vector<bool> slotted(m_TrainedSpells.size(), false);
+    size_t buildLevel = (Level() > 0) ? Level() - 1 : 0;
     const std::list<::Class>& classes = Classes();
     for (auto&& ci : classes)
     {
-        // get the number of spells available for this class at this level
-        std::vector<size_t> spellSlots = ci.SpellSlotsAtLevel(classLevels[ClassIndex(ci.Name())]);
-        for (int spellLevel = 0; spellLevel < (int)spellSlots.size(); ++spellLevel)
+        size_t maxClassLevel = min(ClassLevels(ci.Name(), buildLevel), (size_t)MAX_CLASS_LEVEL);
+        for (size_t spellLevel = 1; spellLevel <= MAX_SPELL_LEVEL; ++spellLevel)
         {
-            // get the current trained spells at this level
-            std::list<TrainedSpell> trainedSpells = TrainedSpells(ci.Name(), spellLevel + 1); // 1 based
-            while (trainedSpells.size() > spellSlots[spellLevel])
+            // number of slots gained at this spell level for each class level
+            std::vector<size_t> freeSlots(maxClassLevel + 1, 0);
+            for (size_t cl = 1; cl <= maxClassLevel; ++cl)
             {
-                TrainedSpell ts = trainedSpells.back();
-                trainedSpells.pop_back(); // remove oldest
-                // need to revoke this spell
-                RevokeSpell(ci.Name(), ts.Level(), ts.SpellName(), true);
-                std::stringstream ss;
-                ss << "Revoked the spell \"" << ts.SpellName()
-                    << "\" at spell level  " << spellLevel + 1;
-                GetLog().AddLogEntry(ss.str().c_str());
+                std::vector<size_t> gained = ci.SpellSlotsGainedAtLevel(cl);
+                if (spellLevel - 1 < gained.size())
+                {
+                    freeSlots[cl] = gained[spellLevel - 1];
+                }
+            }
+            // spells that know their class level claim their slots first
+            for (size_t i = 0; i < m_TrainedSpells.size(); ++i)
+            {
+                const TrainedSpell& ts = m_TrainedSpells[i];
+                if (ts.Class() == ci.Name()
+                        && ts.Level() == spellLevel
+                        && ts.HasTrainedAtClassLevel())
+                {
+                    size_t cl = ts.TrainedAtClassLevel();
+                    if (cl >= 1 && cl <= maxClassLevel && freeSlots[cl] > 0)
+                    {
+                        --freeSlots[cl];
+                        slotted[i] = true;
+                    }
+                }
+            }
+            // now assign spells that do not know their class level
+            for (size_t i = 0; i < m_TrainedSpells.size(); ++i)
+            {
+                TrainedSpell& ts = m_TrainedSpells[i];
+                if (ts.Class() == ci.Name()
+                        && ts.Level() == spellLevel
+                        && !ts.HasTrainedAtClassLevel())
+                {
+                    for (size_t cl = 1; cl <= maxClassLevel; ++cl)
+                    {
+                        if (freeSlots[cl] > 0)
+                        {
+                            ts.Set_TrainedAtClassLevel(cl);
+                            --freeSlots[cl];
+                            slotted[i] = true;
+                            break;
+                        }
+                    }
+                }
             }
         }
     }
+    std::vector<TrainedSpell> unslotted;
+    for (size_t i = 0; i < m_TrainedSpells.size(); ++i)
+    {
+        if (!slotted[i])
+        {
+            unslotted.push_back(m_TrainedSpells[i]);
+        }
+    }
+    return unslotted;
+}
+
+void Build::AssignTrainedSpellClassLevels()
+{
+    // used on load/import, spells without a slot are just removed as their
+    // effects have not been applied yet
+    std::vector<TrainedSpell> unslotted = FindUnslottedSpells();
+    for (auto&& ts : unslotted)
+    {
+        auto it = std::find(m_TrainedSpells.begin(), m_TrainedSpells.end(), ts);
+        if (it != m_TrainedSpells.end())
+        {
+            m_TrainedSpells.erase(it);
+        }
+        std::stringstream ss;
+        ss << "Removed the " << ts.Class() << " spell \"" << ts.SpellName()
+            << "\" at spell level " << ts.Level()
+            << " on load as no spell slot is available for it.";
+        GetLog().AddLogEntry(ss.str().c_str());
+    }
+}
+
+size_t Build::FirstFreeSpellClassLevel(
+        const std::string& ct,
+        size_t spellLevel) const
+{
+    // find the first class level that has a free slot at the given spell level
+    size_t freeClassLevel = 0;
+    size_t buildLevel = (Level() > 0) ? Level() - 1 : 0;
+    size_t maxClassLevel = min(ClassLevels(ct, buildLevel), (size_t)MAX_CLASS_LEVEL);
+    const ::Class& c = FindClass(ct);
+    for (size_t cl = 1; freeClassLevel == 0 && cl <= maxClassLevel; ++cl)
+    {
+        std::vector<size_t> gained = c.SpellSlotsGainedAtLevel(cl);
+        size_t slots = (spellLevel >= 1 && spellLevel - 1 < gained.size())
+                ? gained[spellLevel - 1]
+                : 0;
+        size_t used = 0;
+        for (auto&& ts : m_TrainedSpells)
+        {
+            if (ts.Class() == ct
+                    && ts.Level() == spellLevel
+                    && ts.HasTrainedAtClassLevel()
+                    && ts.TrainedAtClassLevel() == cl)
+            {
+                ++used;
+            }
+        }
+        if (used < slots)
+        {
+            freeClassLevel = cl;
+        }
+    }
+    return freeClassLevel;
+}
+
+std::list<TrainedSpell> Build::TrainedSpellsAtClassLevel(
+        const std::string& ct,
+        size_t classLevel) const
+{
+    // return the spells trained for this class at the given class level
+    std::list<TrainedSpell> spells;
+    for (auto&& ts : m_TrainedSpells)
+    {
+        if (ts.Class() == ct
+                && ts.HasTrainedAtClassLevel()
+                && ts.TrainedAtClassLevel() == classLevel)
+        {
+            spells.push_back(ts);
+        }
+    }
+    return spells;
 }
 
 std::list<TrainedSpell> Build::TrainedSpells(
@@ -2411,19 +2556,26 @@ std::list<TrainedSpell> Build::FixedSpells(
 void Build::TrainSpell(
         const std::string& ct,
         size_t level,
-        const std::string& spellName)
+        const std::string& spellName,
+        size_t classLevel)
 {
+    if (classLevel == 0)
+    {
+        // no specific class level, use the first available slot
+        classLevel = FirstFreeSpellClassLevel(ct, level);
+    }
     // add the spell to the list of those trained
-    TrainedSpell spell(ct, level, spellName);
+    TrainedSpell spell(ct, level, spellName, classLevel);
     m_TrainedSpells.push_back(spell);
     std::sort(m_TrainedSpells.begin(), m_TrainedSpells.end());
-    //??NotifySpellTrained(spell);
     SetModifiedFlag(TRUE);
 
     std::stringstream ss;
-    ss << "Trained class \"" << ct << "\" spell \"" << spellName << "\" at spell level " << level;
+    ss << "Trained class \"" << ct << "\" spell \"" << spellName << "\" at spell level " << level
+            << " (class level " << classLevel << ")";
     GetLog().AddLogEntry(ss.str().c_str());
     ApplySpellEffects(spell);
+    NotifySpellTrained(spell);
 }
 
 void Build::RevokeSpell(
@@ -2441,6 +2593,7 @@ void Build::RevokeSpell(
     {
         if ((*it) == spell)
         {
+            spell = (*it);  // keep the class level it was trained at
             m_TrainedSpells.erase(it);
             found = true;
         }
@@ -2450,7 +2603,6 @@ void Build::RevokeSpell(
         }
     }
     ASSERT(found);
-    //??NotifySpellRevoked(spell);
     SetModifiedFlag(TRUE);
 
     if (!bSuppressLog)
@@ -2460,6 +2612,7 @@ void Build::RevokeSpell(
         GetLog().AddLogEntry(ss.str().c_str());
     }
     RevokeSpellEffects(spell);
+    NotifySpellRevoked(spell);
 }
 
 bool Build::IsSpellTrained(

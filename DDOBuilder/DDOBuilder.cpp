@@ -397,6 +397,31 @@ CDocument* CDDOBuilderApp::OpenDocumentFile(LPCTSTR lpszFileName)
     return CWinAppEx::OpenDocumentFile(lpszFileName);
 }
 
+BOOL CDDOBuilderApp::PreTranslateMessage(MSG* pMsg)
+{
+    // Shift+F1 while a modal dialog is displayed: the dialog's keyboard
+    // handling uses the key before the main window's accelerator sees it, so
+    // start the main window's context help mode here (it works for the
+    // dialog's windows too, giving the dialog's help topic)
+    if (pMsg->message == WM_KEYDOWN
+            && pMsg->wParam == VK_F1
+            && (HIWORD(pMsg->lParam) & KF_REPEAT) == 0
+            && GetKeyState(VK_SHIFT) < 0
+            && GetKeyState(VK_CONTROL) >= 0
+            && GetKeyState(VK_MENU) >= 0)
+    {
+        CWnd* pMainWnd = AfxGetMainWnd();
+        if (pMainWnd != NULL
+                && pMainWnd->GetSafeHwnd() != NULL
+                && !pMainWnd->IsWindowEnabled())   // disabled while a modal dialog is up
+        {
+            pMainWnd->SendMessage(WM_COMMAND, ID_CONTEXT_HELP);
+            return TRUE;
+        }
+    }
+    return CWinAppEx::PreTranslateMessage(pMsg);
+}
+
 int CDDOBuilderApp::ExitInstance()
 {
     m_bKillItemLoadThread = true;
@@ -2028,6 +2053,7 @@ void CDDOBuilderApp::ConvertToNewDataStructure(LegacyCharacter& importedCharacte
         pBuild->Set_DestinyTreeSpend(importedCharacter.DestinyTreeSpend());
         pBuild->Set_ReaperTreeSpend(importedCharacter.ReaperTreeSpend());
         pBuild->Set_TrainedSpells(importedCharacter.TrainedSpells());
+        pBuild->AssignTrainedSpellClassLevels();
         std::string notes = importedCharacter.Notes();
         // notes text is not saved as \r\n's replace all text
         notes = ReplaceAll(notes, "\n", "\r\n");

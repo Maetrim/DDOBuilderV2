@@ -167,6 +167,26 @@ std::vector<size_t> Class::SpellSlotsAtLevel(const size_t level) const
     return slots;
 }
 
+std::vector<size_t> Class::SpellSlotsGainedAtLevel(const size_t level) const
+{
+    // return the number of new spell slots gained at each spell level when
+    // this class goes from (level - 1) to level class levels
+    std::vector<size_t> current = SpellSlotsAtLevel(level);
+    std::vector<size_t> previous = (level > 0)
+            ? SpellSlotsAtLevel(level - 1)
+            : std::vector<size_t>();
+    std::vector<size_t> gained(current.size(), 0);
+    for (size_t sl = 0; sl < current.size(); ++sl)
+    {
+        size_t before = (sl < previous.size()) ? previous[sl] : 0;
+        if (current[sl] > before)
+        {
+            gained[sl] = current[sl] - before;
+        }
+    }
+    return gained;
+}
+
 size_t Class::SkillPoints(
         const std::string& race,
         const size_t intelligence,
