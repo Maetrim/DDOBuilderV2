@@ -797,7 +797,7 @@ CEdit* CTreeListCtrl::EditLabel(HTREEITEM hItem)
     return m_Tree.EditLabel(hItem);
 }
 
-HTREEITEM CTreeListCtrl::HitTest(CPoint pt, UINT* pFlags) const
+HTREEITEM CTreeListCtrl::HitTest(const CPoint& pt, UINT* pFlags) const
 {
     return m_Tree.HitTest(pt, pFlags);
 }
@@ -859,7 +859,7 @@ LRESULT CTreeListCtrl::OnAutoResizeCol(WPARAM wParam, LPARAM lParam)
     return m_Tree.SendMessage(UWM_AUTO_RESIZE_COL, wParam, lParam);
 }
 
-BOOL CTreeListCtrl::IsPtInBitmap(CPoint pt)
+BOOL CTreeListCtrl::IsPtInBitmap(const CPoint& pt)
 {
     return (m_Tree.IsPointInBitmap(pt));
 }
@@ -1071,7 +1071,7 @@ CString CTLItem::GetSubstring(int m_nSub)
         return m_tmpStr;
 }
 
-void CTLItem::SetSubstring(int m_nSub, CString m_sText)
+void CTLItem::SetSubstring(int m_nSub, const CString& m_sText)
 {
     CString m_tmpStr("");
     int i=0, nHits=0, first=0;
@@ -2291,7 +2291,7 @@ CSize CTlcTree::GetImageDimensions(HTREEITEM hItem)
     return imageSize;
 }
 
-BOOL CTlcTree::IsPointInBitmap(CPoint pt)
+BOOL CTlcTree::IsPointInBitmap(const CPoint& pt)
 {
     HTREEITEM hItemAtPt = HitTest(pt);
     if (hItemAtPt) // If there is no item, then there can be no bitmap!

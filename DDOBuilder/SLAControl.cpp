@@ -313,8 +313,8 @@ void CSLAControl::HideTip()
 
 void CSLAControl::SetTooltipText(
         const SLAHitBox& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     // find the SLA to show info about
     std::string slaName;

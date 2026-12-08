@@ -23,7 +23,7 @@ TrainedFeat::TrainedFeat() :
 }
 
 TrainedFeat::TrainedFeat(
-        const std::string featName,
+        const std::string& featName,
         const std::string& type,
         size_t level,
         bool bFeatSwapWarning) :

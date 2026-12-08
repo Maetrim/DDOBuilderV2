@@ -114,7 +114,7 @@ class CBreakdownsPane :
         void AddSpellSchool(BreakdownType bt, SpellSchoolType type, const std::string& name, HTREEITEM hParent, bool bSpecificDCOnly);
         void AddEnergyResistance(BreakdownType bt, EnergyType type, const std::string& name, HTREEITEM hParent);
         void AddEnergyAbsorption(BreakdownType bt, EnergyType type, const std::string& name, HTREEITEM hParent);
-        void CalculatePercent(CPoint point);
+        void CalculatePercent(const CPoint& point);
         void GetBreakdownsAsText(CString& breakdownText);
         void AddBreakdownItems(CString& breakdownText, HTREEITEM hItem);
 

@@ -50,7 +50,7 @@ class CDCPane :
 
         void ShowTip(const CDCButton & item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const CDCButton & item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const CDCButton & item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
 
         CDocument * m_pDocument;
         Character * m_pCharacter;

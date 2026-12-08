@@ -247,7 +247,7 @@ LRESULT CSelectionSelectDialog::OnMouseLeave(WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-void CSelectionSelectDialog::ShowTip(size_t index, CRect itemRect)
+void CSelectionSelectDialog::ShowTip(size_t index, const CRect& itemRect)
 {
     const Selector& selector = m_item.Selections();
     const std::list<EnhancementSelection>& selections = selector.Selections();
@@ -285,8 +285,8 @@ void CSelectionSelectDialog::HideTip()
 
 void CSelectionSelectDialog::SetTooltipText(
         const EnhancementSelection& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
     m_tooltip.SetEnhancementSelectionItem(

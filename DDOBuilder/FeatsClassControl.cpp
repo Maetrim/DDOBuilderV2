@@ -24,6 +24,55 @@ namespace
     COLORREF f_white = RGB(255, 255, 255);                      // white
     COLORREF f_black = RGB(0, 0, 0);                            // black
     const int c_NumComboItems = 28;                             // seems to show 27 items at this setting
+
+    // Sizes shared by RequiredSize() and the draw code so that the measured
+    // size always matches what is drawn. Each column/row after the first is
+    // separated from the previous one by a 1 pixel gap.
+    LONG ClassColumnWidth(double dScaleFactor)
+    {
+        return static_cast<LONG>(32 * dScaleFactor) + 3;
+    }
+
+    LONG FeatColumnWidth(double dScaleFactor)
+    {
+        return static_cast<LONG>(c_FeatColumnWidth * dScaleFactor);
+    }
+
+    LONG FeatRowHeight(double dScaleFactor)
+    {
+        // large class icon + border
+        return max(36, static_cast<LONG>(32 * dScaleFactor) + 4);
+    }
+
+    CSize LevelColumnSize(CDC* pDC, double dScaleFactor)
+    {
+        CSize levelCol = pDC->GetTextExtent(" 30 ");
+        levelCol.cy = max(static_cast<LONG>(16 * dScaleFactor) + 4, levelCol.cy); // min height required for icon + border
+        return levelCol;
+    }
+
+    CString StatColumnText(size_t stats)
+    {
+        CString strText;
+        if (stats != Ability_Unknown)
+        {
+            strText.Format(" %3.3s ",
+                    (LPCTSTR)EnumEntryText((AbilityType)stats, abilityTypeMap));
+        }
+        else
+        {
+            strText = " BAB ";
+        }
+        strText = " " + strText + " ";
+        return strText;
+    }
+
+    CString SpellColumnText(size_t spellLevel)
+    {
+        CString strText;
+        strText.Format(" %d ", spellLevel + 1);
+        return strText;
+    }
 }
 
 IMPLEMENT_DYNAMIC(CFeatsClassControl, CWnd)
@@ -119,57 +168,56 @@ CSize CFeatsClassControl::RequiredSize()
         screenDC.SaveDC();
         screenDC.SelectObject(m_defaultFont);
 
-        // calculate the width of the control required
-        CSize levelCol = screenDC.GetTextExtent(" 30 ");
-        levelCol.cy = max(static_cast<LONG>(16 * dScaleFactor) + 4, levelCol.cy); // min height required for icon + border
+        // calculate the width of the control required, this must match the
+        // column layout in DrawTopLine
+        CSize levelCol = LevelColumnSize(&screenDC, dScaleFactor);
         // blank item in top left
         CRect rctItem(0, 0, levelCol.cx, levelCol.cy);
         m_levelRect = rctItem;
         int width = m_levelRect.Width();
         for (size_t i = 0; i < m_numClassColumns; ++i)
         {
-            width += static_cast<LONG>(32 * dScaleFactor) + 4;  // 36 pixels per class rect
+            width += 1 + ClassColumnWidth(dScaleFactor);
         }
         for (size_t i = 0; i < m_maxRequiredFeats; ++i)
         {
-            width += static_cast<int>(c_FeatColumnWidth * dScaleFactor);
+            width += 1 + FeatColumnWidth(dScaleFactor);
         }
-        // additional columns for stats [bab][str][dex][con][int][wis][cha]
-        for (size_t stats = Ability_Unknown; stats < Ability_Count; ++stats)
+        if (!m_bToggleSpell)
         {
-            CString strText;
-            if (stats != Ability_Unknown)
+            // additional columns for stats [bab][str][dex][con][int][wis][cha]
+            for (size_t stats = Ability_Unknown; stats < Ability_Count; ++stats)
             {
-                strText.Format(" %3.3s ",
-                        (LPCTSTR)EnumEntryText((AbilityType)stats, abilityTypeMap));
+                CSize csText = screenDC.GetTextExtent(StatColumnText(stats));
+                width += 1 + csText.cx;
             }
-            else
-            {
-                strText = " BAB ";
-            }
-            strText = " " + strText + " ";
-            CSize csText = screenDC.GetTextExtent(strText);
-            width += (csText.cx + 1);
         }
-        int height = m_levelRect.Height();
+        else
+        {
+            // additional columns for number of spells [1][2][3][4][5][6][7][8][9]
+            for (size_t spellLevel = 0; spellLevel < MAX_SPELL_LEVEL; ++spellLevel)
+            {
+                CSize csText = screenDC.GetTextExtent(SpellColumnText(spellLevel));
+                width += 1 + csText.cx;
+            }
+        }
+        // the height must match the row layout in DrawTopLine/DrawLevelLine
+        int height = m_levelRect.Height() + 1;
         size_t maxLevel = (m_pCharacter->ActiveBuild() != NULL)
                 ? m_pCharacter->ActiveBuild()->Level()
                 : 0;
-        for (size_t level = 0; level < maxLevel; ++level)
+        for (size_t level = 0; level < maxLevel && level < m_availableFeats.size(); ++level)
         {
             bool bFeatsAvailable = (m_availableFeats[level].size() > 0);
             if (bFeatsAvailable)
             {
-                // 36 pixels for height for this item
-                height += static_cast<LONG>(32 * dScaleFactor) + 5;
+                height += FeatRowHeight(dScaleFactor) + 1;
             }
             else
             {
-                // 20 pixels for height for this item
-                height += m_levelRect.Height() + 2;
+                height += m_levelRect.Height() + 1;
             }
         }
-        height += 4;    // border
         requiredSize.cx = width;
         requiredSize.cy = height;
         screenDC.RestoreDC(-1);
@@ -347,14 +395,34 @@ size_t CFeatsClassControl::DrawTopLine(CDC* pDC)
         ExtractImage(Class::SmallClassImageList(), ClassIndex(ct), pDC, bitmap);
         CDC cdc;
         cdc.CreateCompatibleDC(pDC);
-        cdc.SelectObject(bitmap);
         int cdcSave = cdc.SaveDC();
+        cdc.SelectObject(bitmap);
         pDC->StretchBlt(pos.x, pos.y, static_cast<LONG>(16 * dScaleFactor), static_cast<LONG>(15 * dScaleFactor), &cdc, 0, 0, 16, 15, SRCCOPY);
         cdc.RestoreDC(cdcSave);
         cdc.DeleteDC();
         CRect rctDropArrow(pos.x - 1, pos.y - 2, pos.x + static_cast<LONG>(16 * dScaleFactor) - 2, pos.y + static_cast<LONG>(16 * dScaleFactor) - 2);
         rctDropArrow += CPoint(static_cast<LONG>(16 * dScaleFactor) + 2, 2);
-        pDC->DrawFrameControl(rctDropArrow, DFC_SCROLL, DFCS_SCROLLDOWN);
+        if (bDarkMode)
+        {
+            // DrawFrameControl always draws in the light system colours,
+            // so draw a dark themed drop button instead
+            COLORREF oldBkColour = pDC->GetBkColor(); // FillSolidRect changes it
+            pDC->FillSolidRect(rctDropArrow, f_backgroundColourDark);
+            pDC->Draw3dRect(
+                    rctDropArrow,
+                    ::GetSysColor(COLOR_BTNSHADOW),
+                    ::GetSysColor(COLOR_BTNHIGHLIGHT));
+            CMenuImages::Draw(
+                    pDC,
+                    CMenuImages::IdArrowDown,
+                    rctDropArrow,
+                    CMenuImages::ImageWhite);
+            pDC->SetBkColor(oldBkColour);
+        }
+        else
+        {
+            pDC->DrawFrameControl(rctDropArrow, DFC_SCROLL, DFCS_SCROLLDOWN);
+        }
         HitCheckItem classDropArrow((HitType)(HT_Class1 + cc), rctItem, 0, 0);
         m_hitChecks.push_back(classDropArrow);
         pos.x += rctItem.Width();
@@ -1236,12 +1304,23 @@ void CFeatsClassControl::OnRButtonUp(UINT nFlags, CPoint point)
             if (sel >= ID_MOVECLASS_UP1 && sel <= ID_MOVECLASS_UP19)
             {
                 int targetLevel = ht.Level() - (sel - ID_MOVECLASS_UP1 + 1);
-                pBuild->SwapClasses(targetLevel, ht.Level());
+                // ht.Level() < MAX_CLASS_LEVEL already checked above, levels
+                // above MAX_CLASS_LEVEL are always fixed class types
+                if (targetLevel >= 0
+                        && pBuild->ClassAtLevel(targetLevel) != c1)
+                {
+                    pBuild->MoveClass(ht.Level(), targetLevel);
+                }
             }
             else if (sel >= ID_MOVECLASS_DOWN1 && sel <= ID_MOVECLASS_DOWN19)
             {
                 size_t targetLevel = ht.Level() + (sel - ID_MOVECLASS_DOWN1 + 1);
-                pBuild->SwapClasses(targetLevel, ht.Level());
+                // can never move beyond the last class level
+                if (targetLevel < MAX_CLASS_LEVEL
+                        && pBuild->ClassAtLevel(targetLevel) != c1)
+                {
+                    pBuild->MoveClass(ht.Level(), targetLevel);
+                }
             }
             m_alternateHighlightedLevelLine = c_dudLevel;
             SetupControl();
@@ -1265,7 +1344,7 @@ void CFeatsClassControl::OnRButtonUp(UINT nFlags, CPoint point)
     }
 }
 
-HitCheckItem CFeatsClassControl::HitCheck(CPoint mouse) const
+HitCheckItem CFeatsClassControl::HitCheck(const CPoint& mouse) const
 {
     static HitCheckItem noHit(HT_None, CRect(0, 0, 0, 0), 0, 0);
     for (size_t i = 0; i < m_hitChecks.size(); ++i)
@@ -1729,7 +1808,8 @@ LRESULT CFeatsClassControl::OnToggleFeatIgnore(WPARAM wParam, LPARAM lParam)
 void CFeatsClassControl::ToggleSpell()
 {
     m_bToggleSpell = !m_bToggleSpell;
-    Invalidate(); // displayed columns have changed
+    // displayed columns have changed, which changes the required width
+    SetupControl();     // causes a resize and redraw
 }
 
 bool CFeatsClassControl::HasToggleSpell()
@@ -1763,7 +1843,9 @@ void CFeatsClassControl::OnMoveClassDown(CCmdUI* pCmdUI)
     size_t i = pCmdUI->m_nID;
     bool enable = false;
     size_t targetLevel = m_highlightedLevelLine + (i - ID_MOVECLASS_DOWN1 + 1);
-    if (targetLevel < MAX_CLASS_LEVEL)
+    // can never move beyond the last class level
+    if (m_highlightedLevelLine < MAX_CLASS_LEVEL
+            && targetLevel < MAX_CLASS_LEVEL)
     {
         std::string c1 = pBuild->LevelData(m_highlightedLevelLine).HasClass()
                 ? pBuild->LevelData(m_highlightedLevelLine).Class()
@@ -1782,7 +1864,10 @@ void CFeatsClassControl::OnMoveClassUp(CCmdUI* pCmdUI)
     size_t i = pCmdUI->m_nID;
     bool enable = false;
     int targetLevel = m_highlightedLevelLine - (i - ID_MOVECLASS_UP1 + 1);
-    if (targetLevel >= 0
+    // only the first MAX_CLASS_LEVEL levels can be moved, levels above
+    // that are always fixed class types
+    if (m_highlightedLevelLine < MAX_CLASS_LEVEL
+            && targetLevel >= 0
             && m_highlightedLevelLine > (size_t)targetLevel)
     {
         // this is a possible move

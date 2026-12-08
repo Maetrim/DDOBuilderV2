@@ -108,7 +108,8 @@ static UINT indicators[] =
 
 CMainFrame::CMainFrame() :
     m_bLoadComplete(false),
-    m_bWikiProcessing(false)
+    m_bWikiProcessing(false),
+    m_bLogAutoShown(false)
 {
     CopyDefaultIniToDDOBuilderIni();
     theApp.m_nAppLook = theApp.GetInt(
@@ -567,9 +568,14 @@ BOOL CMainFrame::LoadFrame(UINT nIDResource, DWORD dwDefaultStyle, CWnd* pParent
         }
     }
 
-    // ensure log window is visible
+    // ensure log window is visible during the data load. If the loaded state
+    // had it hidden, remember that so it can be hidden again once the load
+    // has completed (see OnLoadComplete)
     int logIndex = ID_DOCK_LOG - ID_DOCKING_WINDOWS_START;
-    m_dockablePanes[logIndex]->ShowPane(TRUE, FALSE, TRUE);
+    CCustomDockablePane* pLogPane = m_dockablePanes[logIndex];
+    m_bLogAutoShown = (pLogPane->GetRecentVisibleState() == FALSE)
+            && (pLogPane->IsVisible() == FALSE);
+    pLogPane->ShowPane(TRUE, FALSE, TRUE);
 
     return TRUE;
 }
@@ -686,17 +692,118 @@ void CMainFrame::OnDockPane(UINT nID)
     pPane->ShowPane(!pPane->IsVisible(), FALSE, TRUE);
 }
 
+// Returns a new 32bpp premultiplied alpha DIB section copy of hSource. If the
+// source already has an alpha channel that is used, else every pixel of colour
+// clrTransparent becomes fully transparent and all others fully opaque.
+// The menu image collection is drawn with AlphaBlend once it is 32bpp, which
+// makes MFC ignore its transparent colour (which CMFCToolBar resets to
+// clrBtnFace on every draw, so it cannot be used for our RGB(192,192,192) key).
+static HBITMAP CreateMenuImage32(HBITMAP hSource, COLORREF clrTransparent)
+{
+    BITMAP bm;
+    if (hSource == NULL || ::GetObject(hSource, sizeof(bm), &bm) == 0)
+    {
+        return NULL;
+    }
+    const int width = bm.bmWidth;
+    const int height = abs(bm.bmHeight);
+
+    BITMAPINFO bmi;
+    ZeroMemory(&bmi, sizeof(bmi));
+    bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth = width;
+    bmi.bmiHeader.biHeight = height;    // bottom up, as MFC uses
+    bmi.bmiHeader.biPlanes = 1;
+    bmi.bmiHeader.biBitCount = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+
+    void* pBits = NULL;
+    HBITMAP hResult = ::CreateDIBSection(NULL, &bmi, DIB_RGB_COLORS, &pBits, NULL, 0);
+    if (hResult == NULL || pBits == NULL)
+    {
+        return NULL;
+    }
+    HDC hdc = ::GetDC(NULL);
+    int lines = ::GetDIBits(hdc, hSource, 0, height, pBits, &bmi, DIB_RGB_COLORS);
+    ::ReleaseDC(NULL, hdc);
+    if (lines != height)
+    {
+        ::DeleteObject(hResult);
+        return NULL;
+    }
+
+    BYTE* pPixel = static_cast<BYTE*>(pBits);   // BGRA
+    const size_t pixelCount = static_cast<size_t>(width) * height;
+    bool bHasAlpha = false;
+    if (bm.bmBitsPixel == 32)
+    {
+        for (size_t i = 0; i < pixelCount && !bHasAlpha; ++i)
+        {
+            bHasAlpha = (pPixel[i * 4 + 3] != 0);
+        }
+    }
+    for (size_t i = 0; i < pixelCount; ++i, pPixel += 4)
+    {
+        if (bHasAlpha)
+        {
+            // premultiply, as required by AlphaBlend
+            const BYTE alpha = pPixel[3];
+            pPixel[0] = static_cast<BYTE>(pPixel[0] * alpha / 255);
+            pPixel[1] = static_cast<BYTE>(pPixel[1] * alpha / 255);
+            pPixel[2] = static_cast<BYTE>(pPixel[2] * alpha / 255);
+        }
+        else if (clrTransparent != (COLORREF)-1
+                && pPixel[0] == GetBValue(clrTransparent)
+                && pPixel[1] == GetGValue(clrTransparent)
+                && pPixel[2] == GetRValue(clrTransparent))
+        {
+            pPixel[0] = pPixel[1] = pPixel[2] = pPixel[3] = 0;
+        }
+        else
+        {
+            pPixel[3] = 255;
+        }
+    }
+    return hResult;
+}
+
+// Adds a 32bpp copy of hSource to the menu images, returns its index or -1
+static int AddMenuImage32(
+        CMFCToolBarImages* pImages,
+        HBITMAP hSource,
+        COLORREF clrTransparent)
+{
+    int index = -1;
+    HBITMAP hImage = CreateMenuImage32(hSource, clrTransparent);
+    if (hImage != NULL)
+    {
+        // when the images are scaled and the bitmap is not already the scaled
+        // height, AddImage resizes it and deletes the bitmap it is given
+        BITMAP bm;
+        ::GetObject(hImage, sizeof(bm), &bm);
+        const bool bDeletedByAddImage = (pImages->IsScaled() != FALSE)
+                && (bm.bmHeight != pImages->GetImageSize().cy);
+        index = pImages->AddImage(hImage, TRUE);
+        if (!bDeletedByAddImage)
+        {
+            ::DeleteObject(hImage);
+        }
+    }
+    return index;
+}
+
 void CMainFrame::AddSmallClassImageMenuIcons()
 {
     // make sure the images in the tool bar match the lookups for the menus
     // as we add the class images dynamically later, we end up replacing the tool bar
     // menu commands images as they use the same index otherwise
-    // TBD: Sort out the transparent background colour for these images
+    // All images are added as 32bpp alpha images so that the RGB(192,192,192)
+    // background of Toolbar256.bmp is drawn transparent in the menus.
     CMFCToolBarImages* toolbarImages = CMFCToolBar::GetMenuImages();
     {
         CBitmap bitmap;
         bitmap.LoadBitmap(IDR_MAINFRAME_256);
-        toolbarImages->AddImage((HBITMAP)bitmap, FALSE);
+        AddMenuImage32(toolbarImages, (HBITMAP)bitmap, RGB(192, 192, 192));
     }
 
     // add all the class images to the available tool bar toolbarImages
@@ -721,10 +828,15 @@ void CMainFrame::AddSmallClassImageMenuIcons()
                 menuimgsize);
         if (result == S_OK)
         {
-            CBitmap bitmap;
-            bitmap.Attach(classImage.Detach());
-            classImageIndex = toolbarImages->AddImage((HBITMAP)bitmap, FALSE);
-            commandManager->SetCmdImage(classCommandId, classImageIndex, FALSE);
+            // class icons have no transparent areas, so no colour key
+            classImageIndex = AddMenuImage32(
+                    toolbarImages,
+                    (HBITMAP)classImage,
+                    (COLORREF)-1);
+            if (classImageIndex >= 0)
+            {
+                commandManager->SetCmdImage(classCommandId, classImageIndex, FALSE);
+            }
         }
         ++classCommandId;
         ++it;
@@ -1001,7 +1113,7 @@ void CMainFrame::OnUpdateEditIgnorelistActive(CCmdUI* pCmdUI)
 /////////////////////////////////////////////////////////////////////////////
 // ProgressBar operations
 
-void CMainFrame::BeginProgress(CString fixedText)
+void CMainFrame::BeginProgress(const CString& fixedText)
 {
     // find the rectangle of the pane where we want the status bar
     CRect rc;
@@ -1076,6 +1188,16 @@ LRESULT CMainFrame::OnLoadComplete(WPARAM, LPARAM)
     pView->SendMessage(UWM_LOAD_COMPLETE, 0, 0L);
     // a file opened while the items were loading waits until now
     theApp.OpenFileAfterItemLoad();
+    // the log was only shown for the data load, restore its hidden state
+    if (m_bLogAutoShown)
+    {
+        m_bLogAutoShown = false;
+        CCustomDockablePane* pLogPane = GetPane(ID_DOCK_LOG);
+        if (pLogPane->IsVisible())
+        {
+            pLogPane->ShowPane(FALSE, FALSE, FALSE);
+        }
+    }
     return 0;
 }
 

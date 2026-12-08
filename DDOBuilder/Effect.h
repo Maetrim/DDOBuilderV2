@@ -568,7 +568,7 @@ class Effect :
         bool HasSpellSchool(SpellSchoolType type, bool bSpecificDCOnly) const;
         bool HasPrimer(PrimerType type) const;
         bool HasTacticalType(TacticalType type) const;
-        void SetDisplayName(const std::string displayName);
+        void SetDisplayName(const std::string& displayName);
         bool VerifyObject(std::stringstream * ss) const;
 
         bool IsActive(const Character& c, InventorySlotType slot, WeaponType wtMain, WeaponType wtOffhand) const;

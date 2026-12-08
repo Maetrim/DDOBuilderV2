@@ -89,7 +89,7 @@ class CInfoTip :
                 const Build& build,
                 const DC* pDC);
 
-        void SetOrigin(CPoint origin, CPoint alternate, bool rightAlign);
+        void SetOrigin(const CPoint& origin, const CPoint& alternate, bool rightAlign);
         void Show();
         void Hide();
         BOOL GetWindowSize(CDC* pDC, CSize* size);

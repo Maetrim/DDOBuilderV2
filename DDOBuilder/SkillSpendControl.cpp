@@ -764,7 +764,7 @@ void CSkillSpendControl::DrawSelection(CDC* pDC)
 {
     bool bDarkMode = DarkModeEnabled();
     CPen pen(PS_SOLID, 1, bDarkMode ? f_white : f_black);
-    pDC->SelectObject(&pen);
+    CPen* pOldPen = pDC->SelectObject(&pen);
 // show skill selection (This goes all the way across)
     if (m_selectedRow != c_noSelection)
     {
@@ -798,6 +798,7 @@ void CSkillSpendControl::DrawSelection(CDC* pDC)
             pDC->LineTo(m_rctTomes.right, m_rctTomes.bottom);
         }
     }
+    pDC->SelectObject(pOldPen);
 }
 
 LRESULT CSkillSpendControl::OnMouseLeave(WPARAM, LPARAM)

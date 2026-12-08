@@ -147,7 +147,7 @@ void CInfoTip::Show()
             SWP_NOACTIVATE | SWP_SHOWWINDOW);
 }
 
-void CInfoTip::SetOrigin(CPoint origin, CPoint alternate, bool rightAlign)
+void CInfoTip::SetOrigin(const CPoint& origin, const CPoint& alternate, bool rightAlign)
 {
     m_origin = origin;
     m_alternate = alternate;

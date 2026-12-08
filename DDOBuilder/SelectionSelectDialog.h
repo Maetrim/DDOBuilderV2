@@ -39,9 +39,9 @@ class CSelectionSelectDialog :
 
         DECLARE_MESSAGE_MAP()
     private:
-        void ShowTip(size_t index, CRect itemRect);
+        void ShowTip(size_t index, const CRect& itemRect);
         void HideTip();
-        void SetTooltipText(const EnhancementSelection& item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const EnhancementSelection& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
         enum {c_maxSelections = 16};
         Build& m_build;
         const EnhancementTreeItem& m_item;

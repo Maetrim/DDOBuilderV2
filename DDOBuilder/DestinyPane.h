@@ -75,7 +75,7 @@ class CDestinyPane :
         void AddCustomButtons();
         void ShowTip(const CIconButton & item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const CIconButton & item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const CIconButton & item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
         void EnableDisableTreeSaveLoad();
         enum MaxSupportTrees
         {

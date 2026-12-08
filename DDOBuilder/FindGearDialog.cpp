@@ -1052,8 +1052,8 @@ void CFindGearDialog::HideTip()
 
 void CFindGearDialog::SetTooltipText(
         const Item& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
     m_tooltip.SetItem(&item, m_pBuild);
@@ -1063,8 +1063,8 @@ void CFindGearDialog::SetTooltipText(
 
 void CFindGearDialog::SetTooltipText(
         const Augment& augment,
-        CPoint tipTopLeft,
-        CPoint tipAlternate,
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate,
         bool rightAlign)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, rightAlign);

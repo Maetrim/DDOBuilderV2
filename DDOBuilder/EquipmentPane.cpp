@@ -1105,8 +1105,8 @@ void CEquipmentPane::HideTip()
 
 void CEquipmentPane::SetTooltipText(
         const CSetBonusButton& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
     m_tooltip.SetSetBonusItem(item.GetSetBonus().Type(), item.NumStacks(), false, m_pCharacter->ActiveBuild());

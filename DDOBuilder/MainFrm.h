@@ -38,7 +38,7 @@ public:
     CFormView* GetPaneView(const CRuntimeClass* c);
     void ResizeWindows();
 
-    void BeginProgress(CString fixedText);
+    void BeginProgress(const CString& fixedText);
     void SetProgress(int nProg);
     void EndProgress();
     virtual void GetMessageString(UINT nID, CString& rMessage) const;
@@ -106,6 +106,7 @@ protected:
     MouseHook m_mouseHook;
     bool m_bLoadComplete;
     bool m_bWikiProcessing;
+    bool m_bLogAutoShown;   // log pane forced visible at start up, hide after load
 
     friend class WikiDownloader;
 };

@@ -499,8 +499,8 @@ void CSpellsControl::HideTip()
 
 void CSpellsControl::SetTooltipText(
         const SpellHitBox& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     Spell spell;
     size_t spellLevel = 1;

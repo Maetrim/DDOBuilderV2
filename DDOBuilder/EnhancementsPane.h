@@ -78,7 +78,7 @@ private:
     void AddCustomButtons();
     void ShowTip(const CIconButton & item, CRect itemRect);
     void HideTip();
-    void SetTooltipText(const CIconButton & item, CPoint tipTopLeft, CPoint tipAlternate);
+    void SetTooltipText(const CIconButton & item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
     enum MaxSupportTrees
     {
         MST_Number = MAX_ENHANCEMENT_TREES,

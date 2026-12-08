@@ -9,7 +9,7 @@ class TrainedFeat :
 {
     public:
         TrainedFeat();
-        TrainedFeat(const std::string featName, const std::string& type, size_t level, bool bFeatSwapWarning = false);
+        TrainedFeat(const std::string& featName, const std::string& type, size_t level, bool bFeatSwapWarning = false);
 
         void Write(XmlLib::SaxWriter * writer) const;
         bool operator<(const TrainedFeat & other) const;

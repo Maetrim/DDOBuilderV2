@@ -58,7 +58,7 @@ class Character :
         Life* ActiveLife(); // can be NULL
         const Life* ActiveLife() const; // can be NULL
         const Life& GetLife(size_t lifeIndex) const;
-        void SetLifeName(size_t lifeIndex, CString name);
+        void SetLifeName(size_t lifeIndex, const CString& name);
         size_t AddLife();
         size_t AddImportLife();
         void DeleteLife(size_t lifeIndex);

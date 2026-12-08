@@ -945,8 +945,8 @@ void CDPSPane::HideTip()
 
 void CDPSPane::SetTooltipText(
         const Attack& attack,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
     m_tooltip.SetAttack(attack);

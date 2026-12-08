@@ -24,7 +24,7 @@ WikiDownloader::~WikiDownloader()
 {
 }
 
-void WikiDownloader::Start(CString link)
+void WikiDownloader::Start(const CString& link)
 {
     m_knownUrls[(LPCTSTR)link] = m_pageIndex++;
     m_pagesToProcess.push_back((LPCTSTR)link);

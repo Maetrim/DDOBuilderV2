@@ -692,8 +692,8 @@ void CStancesPane::HideTip()
 
 void CStancesPane::SetTooltipText(
         const CStanceButton& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
     m_tooltip.SetStanceItem(item.GetStance());

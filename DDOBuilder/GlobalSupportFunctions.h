@@ -215,7 +215,7 @@ void FormatExportData(CString* exportData);
 void MakeIconTransparent(const CString& iconFilename, bool bPlusTopLeft);
 std::string ReplaceAll(std::string str, const std::string& from, const std::string& to);
 std::string ReplaceFirst(std::string str, const std::string& from, const std::string& to);
-std::string ExtractBlock(std::string str, const std::string& from, const std::string& to);
+std::string ExtractBlock(const std::string& str, const std::string& from, const std::string& to);
 bool DarkModeEnabled();
 COLORREF ControlFaceColour();   // background of our custom drawn controls, follows the theme
 COLORREF ControlTextColour();   // text drawn on ControlFaceColour()

@@ -954,7 +954,7 @@ bool Effect::HasTacticalType(TacticalType type) const
     return is;
 }
 
-void Effect::SetDisplayName(const std::string displayName)
+void Effect::SetDisplayName(const std::string& displayName)
 {
     Set_DisplayName(displayName);
 }

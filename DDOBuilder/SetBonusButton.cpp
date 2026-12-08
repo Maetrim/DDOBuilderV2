@@ -65,7 +65,6 @@ void CSetBonusButton::OnPaint()
             3,
             static_cast<LONG>(32 * dScaleFactor),
             static_cast<LONG>(32 * dScaleFactor));
-    pdc.RestoreDC(-1);
 
     // shown in a small font
     LOGFONT lf;

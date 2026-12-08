@@ -81,7 +81,7 @@ class CEquipmentPane :
         std::string SelectedGearSet() const;
         void ShowTip(const CSetBonusButton& item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const CSetBonusButton& item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const CSetBonusButton& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
         void DestroyAllSets();
         void AddSetBonusStack(const SetBonus& setBonus);
         void RevokeSetBonusStack(const SetBonus& setBonus);

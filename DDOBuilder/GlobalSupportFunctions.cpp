@@ -2245,7 +2245,7 @@ std::string ReplaceFirst(
     return str;
 }
 
-std::string ExtractBlock(std::string str, const std::string& from, const std::string& to)
+std::string ExtractBlock(const std::string& str, const std::string& from, const std::string& to)
 {
     std::string strRet;
     size_t start_pos = 0;

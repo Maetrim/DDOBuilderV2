@@ -269,7 +269,7 @@ LRESULT CSelfAndPartyBuffsPane::OnMouseLeave(WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-void CSelfAndPartyBuffsPane::ShowTip(const std::string& name, CRect itemRect)
+void CSelfAndPartyBuffsPane::ShowTip(const std::string& name, const CRect& itemRect)
 {
     if (m_showingTip)
     {

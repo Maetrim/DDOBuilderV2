@@ -19,6 +19,42 @@
 #include "StancesPane.h"
 #include <numeric>
 
+// BB code colour tags used in the export, named after the nearest standard colour
+#define COLOR_FIREBRICK         "[COLOR=rgb(184, 49, 47)]"
+#define COLOR_MEDIUM_SEA_GREEN  "[COLOR=rgb(65, 168, 95)]"
+#define COLOR_GOLD              "[COLOR=rgb(250, 197, 28)]"
+#define COLOR_MEDIUM_PURPLE     "[COLOR=rgb(147, 101, 184)]"
+#define END_COLOR               "[/COLOR]"
+
+// BB code size tags used in the export, named after the matching CSS font size keyword
+#define SIZE_MEDIUM             "[SIZE=3]"
+#define SIZE_LARGE              "[SIZE=4]"
+#define SIZE_X_LARGE            "[SIZE=5]"
+#define SIZE_XX_LARGE           "[SIZE=6]"
+#define END_SIZE                "[/SIZE]"
+
+// BB code table tags used in the export
+#define TABLE                   "[TABLE]"
+#define END_TABLE               "[/TABLE]"
+#define TR                      "[TR]"
+#define END_TR                  "[/TR]"
+#define TD                      "[TD]"
+#define END_TD                  "[/TD]"
+
+// BB code horizontal line used in the export
+#define HORIZONTAL_RULE         "[HR][/HR]"
+
+// other BB code tags used in the export
+#define FONT_COURIER            "[font=courier]"
+#define END_FONT                "[/font]"
+#define CODE                    "[code]"
+#define END_CODE                "[/code]"
+#define STRIKE_THROUGH          "[S]"
+#define END_STRIKE_THROUGH      "[/S]"
+
+// line ending used in the export
+#define NEW_LINE                "\r\n"
+
 namespace
 {
     enum Columns    // must match order items added to control later
@@ -34,6 +70,7 @@ namespace
         CI_Exceptional,
         CI_Festive,
         CI_Fortune,
+        CI_Legendary,
         CI_Columns
     };
 };
@@ -191,7 +228,7 @@ void CForumExportDlg::OnItemchangedListConfigureExport(NMHDR* pNMHDR, LRESULT* p
 void CForumExportDlg::PopulateExport()
 {
     std::stringstream forumExport;
-    forumExport << "[font=courier]\r\n";
+    forumExport << FONT_COURIER NEW_LINE;
     for (size_t i = 0 ; i < FES_Count; ++i)
     {
         if (m_bShowSection[i])
@@ -274,7 +311,7 @@ void CForumExportDlg::PopulateExport()
             }
         }
     }
-    forumExport << "[/font]\r\n";
+    forumExport << END_FONT NEW_LINE;
     // to format correctly to the forums multiple space " " characters cannot
     // be present else they get reduced to a single space losing all layout the formatting
     // to avoid this we do a a replace of all "  " to " ." in the generated
@@ -325,10 +362,10 @@ void CForumExportDlg::AddCharacterHeader(std::stringstream& forumExport)
     // immunities:  List of immunities
 
      // first line is the character name
-    forumExport << "Character name: " << m_pBuild->Name() << "\r\n";
+    forumExport << "Character name: " << m_pBuild->Name() << NEW_LINE;
 
     // Classes line
-    forumExport << "Classes: " << m_pBuild->ComplexUIDescription() << "\r\n";
+    forumExport << "Classes: " << m_pBuild->ComplexUIDescription() << NEW_LINE;
 
     // Race/Alignment line
     forumExport << "Race: ";
@@ -337,28 +374,28 @@ void CForumExportDlg::AddCharacterHeader(std::stringstream& forumExport)
     forumExport << std::left << m_pBuild->Race();
     std::string alignment = EnumEntryText(m_pBuild->Alignment(), alignmentTypeMap);
     forumExport << "Alignment: ";
-    forumExport << std::left << alignment << "\r\n";
+    forumExport << std::left << alignment << NEW_LINE;
     // blank line
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     forumExport << "     Start Tome Final";
     AddBreakdown(forumExport, "      HP: ", 10, Breakdown_Hitpoints);
     AddBreakdown(forumExport, "      Displacement: ", 4, Breakdown_Displacement);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
 
     AddAbilityValues(forumExport, Ability_Strength);
     AddBreakdown(forumExport, "      Unc Rng: ", 5, Breakdown_UnconsciousRange);
     AddBreakdown(forumExport, "      Incorp: ", 10, Breakdown_Incorporeality);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
 
     AddAbilityValues(forumExport, Ability_Dexterity);
     AddBreakdown(forumExport, "      PRR: ", 9, Breakdown_PRR);
     AddBreakdown(forumExport, "      AC: ", 15, Breakdown_AC);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 
     AddAbilityValues(forumExport, Ability_Constitution);
     AddBreakdown(forumExport, "      MRR: ", 9, Breakdown_MRR);
     AddBreakdown(forumExport, "      +Healing Amp: ", 5, Breakdown_HealingAmplification);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 
     AddAbilityValues(forumExport, Ability_Intelligence);
     AddBreakdown(forumExport, "      Dodge: ", 4, Breakdown_Dodge);
@@ -371,23 +408,23 @@ void CForumExportDlg::AddCharacterHeader(std::stringstream& forumExport)
         AddBreakdown(forumExport, "/", 1, Breakdown_DodgeCap);
     }
     AddBreakdown(forumExport, "      -Healing Amp: ", 5, Breakdown_NegativeHealingAmplification);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 
     AddAbilityValues(forumExport, Ability_Wisdom);
     AddBreakdown(forumExport, "      Fort: ", 7, Breakdown_Fortification);
     AddBreakdown(forumExport, "%      Repair Amp:   ", 5, Breakdown_RepairAmplification);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 
     AddAbilityValues(forumExport, Ability_Charisma);
     AddBreakdown(forumExport, "      SR: ", 10, Breakdown_SpellResistance);
     AddBreakdown(forumExport, "      BAB: ", 14, Breakdown_BAB);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     BreakdownItem* pDR = FindBreakdown(Breakdown_DR);
     forumExport << "DR: " << pDR->Value();
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     BreakdownItem* pImmunities = FindBreakdown(Breakdown_Immunities);
     forumExport << "Immunities: " << pImmunities->Value();
-    forumExport << "\r\n\r\n";
+    forumExport << NEW_LINE NEW_LINE;
 }
 
 void CForumExportDlg::AddPastLives(std::stringstream& forumExport)
@@ -428,7 +465,7 @@ void CForumExportDlg::AddPastLives(std::stringstream& forumExport)
         AddFeats(forumExport, "Racial Past Lives", "RacialPastLife", feats);
         AddFeats(forumExport, "Iconic Past Lives", "IconicPastLife", feats);
         AddFeats(forumExport, "Epic Past Lives", "EpicPastLife", feats);
-        forumExport << "\r\n";
+        forumExport << NEW_LINE;
     }
 }
 
@@ -468,7 +505,7 @@ void CForumExportDlg::AddSpecialFeats(std::stringstream& forumExport)
         feats.sort();
         AddFeats(forumExport, "Special Feats", "Special", feats);
         AddFeats(forumExport, "Favor Feats", "Favor", feats);
-        forumExport << "\r\n";
+        forumExport << NEW_LINE;
     }
 }
 
@@ -486,8 +523,8 @@ void CForumExportDlg::AddFeats(
         {
             if (first)
             {
-                forumExport << heading << "\r\n";
-                forumExport << "[HR][/HR]\r\n";
+                forumExport << heading << NEW_LINE;
+                forumExport << HORIZONTAL_RULE NEW_LINE;
                 first = false;
             }
             // add this one to the export
@@ -496,20 +533,20 @@ void CForumExportDlg::AddFeats(
             {
                 forumExport << "(" << (*it).Count() << ")";
             }
-            forumExport << "\r\n";
+            forumExport << NEW_LINE;
         }
         ++it;
     }
     if (!first)
     {
-        forumExport << "\r\n";
+        forumExport << NEW_LINE;
     }
 }
 
 void CForumExportDlg::AddSaves(std::stringstream& forumExport)
 {
-    forumExport << "Saves:\r\n";
-    forumExport << "[TABLE]";
+    forumExport << "Saves:" NEW_LINE;
+    forumExport << TABLE;
     AddTableEntryBreakdown(forumExport, "Fortitude", "", Breakdown_SaveFortitude);
     AddTableEntryBreakdown(forumExport, "", "vs Poison", Breakdown_SavePoison);
     AddTableEntryBreakdown(forumExport, "", "vs Disease     ", Breakdown_SaveDisease);
@@ -522,9 +559,9 @@ void CForumExportDlg::AddSaves(std::stringstream& forumExport)
     AddTableEntryBreakdown(forumExport, "", "vs Traps", Breakdown_SaveTraps);
     AddTableEntryBreakdown(forumExport, "", "vs Spell", Breakdown_SaveSpell);
     AddTableEntryBreakdown(forumExport, "", "vs Magic", Breakdown_SaveMagic);
-    forumExport << "[/TABLE]\r\n";
-    forumExport << "Marked with a* is no fail on a 1 if required DC met\r\n";
-    forumExport << "\r\n";
+    forumExport << END_TABLE NEW_LINE;
+    forumExport << "Marked with a* is no fail on a 1 if required DC met" NEW_LINE;
+    forumExport << NEW_LINE;
 }
 
 void CForumExportDlg::AddAbilityValues(std::stringstream& forumExport, AbilityType ability)
@@ -555,10 +592,10 @@ void CForumExportDlg::AddTableEntryBreakdown(
 {
     BreakdownItem* pBI = FindBreakdown(bt);
     size_t value = (size_t)pBI->CappedTotal();      // whole numbers only
-    forumExport << "[TR]";
-    forumExport << "[TD]" << header << "[/TD]";
-    forumExport << "[TD]" << sub << "[/TD]";
-    forumExport << "[TD]";
+    forumExport << TR;
+    forumExport << TD << header << END_TD;
+    forumExport << TD << sub << END_TD;
+    forumExport << TD;
     forumExport.width(3);
     forumExport.fill(' ');
     forumExport << value;
@@ -570,7 +607,7 @@ void CForumExportDlg::AddTableEntryBreakdown(
             forumExport << "*";
         }
     }
-    forumExport << "[/TD][/TR]\r\n";
+    forumExport << END_TD END_TR NEW_LINE;
 }
 
 void CForumExportDlg::AddBreakdown(
@@ -620,12 +657,12 @@ void CForumExportDlg::AddBreakdown(
 
 void CForumExportDlg::AddFeatSelections(std::stringstream& forumExport, bool bIncludeSkills)
 {
-    forumExport << "Class and Feat Selection\r\n";
-    forumExport << "[TABLE]";
-    forumExport << "[TR][TD]Level[/TD][TD]Class[/TD][TD]Feats[/TD][/TR]\r\n";
+    forumExport << "Class and Feat Selection" NEW_LINE;
+    forumExport << TABLE;
+    forumExport << TR TD "Level" END_TD TD "Class" END_TD TD "Feats" END_TD END_TR NEW_LINE;
     for (size_t level = 0; level < m_pBuild->Level(); ++level)
     {
-        forumExport << "[TR][TD]";
+        forumExport << TR TD;
         const LevelTraining& levelData = m_pBuild->LevelData(level);
         std::vector<size_t> classLevels = m_pBuild->ClassLevels(level);
         std::string cn = levelData.HasClass() ? levelData.Class() : Class_Unknown;
@@ -634,7 +671,7 @@ void CForumExportDlg::AddFeatSelections(std::stringstream& forumExport, bool bIn
         className.Format("%s(%d)",
                 cn.c_str(),
                 levelData.HasClass() ? classLevels[c.Index()] : 0);
-        forumExport << (level + 1) << "[/TD][TD]" << className << "[/TD]";
+        forumExport << (level + 1) << END_TD TD << className << END_TD;
         std::list<std::string> lines = GetLevelEntries(level, bIncludeSkills);
         if (lines.size() > 0)
         {
@@ -643,19 +680,19 @@ void CForumExportDlg::AddFeatSelections(std::stringstream& forumExport, bool bIn
             {
                 if (!bFirst)
                 {
-                    forumExport << "[TR][TD][/TD][TD][/TD]";
+                    forumExport << TR TD END_TD TD END_TD;
                 }
                 bFirst = false;
-                forumExport << "[TD]" << lit << "[/TD]";
-                forumExport << "[/TR]\r\n";
+                forumExport << TD << lit << END_TD;
+                forumExport << END_TR NEW_LINE;
             }
         }
         else
         {
-            forumExport << "[TD][/TD][/TR]\r\n";
+            forumExport << TD END_TD END_TR NEW_LINE;
         }
     }
-    forumExport << "[/TABLE]\r\n";
+    forumExport << END_TABLE NEW_LINE;
 }
 
 void CForumExportDlg::AddGrantedFeats(std::stringstream& forumExport)
@@ -668,8 +705,8 @@ void CForumExportDlg::AddGrantedFeats(std::stringstream& forumExport)
         const std::list<Effect>& grantedFeats = pGrantedFeatsPane->GrantedFeats();
         if (grantedFeats.size() > 0)
         {
-            forumExport << "Granted Feats\r\n";
-            forumExport << "[HR][/HR]\r\n";
+            forumExport << "Granted Feats" NEW_LINE;
+            forumExport << HORIZONTAL_RULE NEW_LINE;
             std::list<Effect>::const_iterator it = grantedFeats.begin();
             while (it != grantedFeats.end())
             {
@@ -677,26 +714,26 @@ void CForumExportDlg::AddGrantedFeats(std::stringstream& forumExport)
                         || (*it).RequirementsToBeActive().Met(*m_pBuild, m_pBuild->Level() - 1, true, Inventory_Unknown, Weapon_Unknown, Weapon_Unknown))
                 {
                     forumExport << (*it).Item().front();
-                    forumExport << "\r\n";
+                    forumExport << NEW_LINE;
                 }
                 ++it;
             }
-            forumExport << "[HR][/HR]\r\n";
+            forumExport << HORIZONTAL_RULE NEW_LINE;
         }
         // blank line after
-        forumExport << "\r\n";
+        forumExport << NEW_LINE;
     }
 }
 
 void CForumExportDlg::AddAutomaticFeats(std::stringstream& forumExport)
 {
     // list all the automatic feats gained at each level
-    forumExport << "Automatic Feats\r\n";
-    forumExport << "[TABLE]";
-    forumExport << "[TR][TD]Level[/TD][TD]Class[/TD][TD]Feats[/TD][/TR]\r\n";
+    forumExport << "Automatic Feats" NEW_LINE;
+    forumExport << TABLE;
+    forumExport << TR TD "Level" END_TD TD "Class" END_TD TD "Feats" END_TD END_TR NEW_LINE;
     for (size_t level = 0; level < m_pBuild->Level(); ++level)
     {
-        forumExport << "[TR][TD]";
+        forumExport << TR TD;
         const LevelTraining& levelData = m_pBuild->LevelData(level);
         std::vector<size_t> classLevels = m_pBuild->ClassLevels(level);
         std::string cn = levelData.HasClass() ? levelData.Class() : Class_Unknown;
@@ -705,7 +742,7 @@ void CForumExportDlg::AddAutomaticFeats(std::stringstream& forumExport)
         className.Format("%s(%d)",
                 cn.c_str(),
                 levelData.HasClass() ? classLevels[c.Index()] : 0);
-        forumExport << (level + 1) << "[/TD][TD]" << className << "[/TD]";
+        forumExport << (level + 1) << END_TD TD << className << END_TD;
         // now add the automatic feats
         const std::list<TrainedFeat>& feats = levelData.AutomaticFeats();
         if (feats.size() > 0)
@@ -716,30 +753,30 @@ void CForumExportDlg::AddAutomaticFeats(std::stringstream& forumExport)
             {
                 if (!bFirst)
                 {
-                    forumExport << "[TR][TD][/TD][TD][/TD]";
+                    forumExport << TR TD END_TD TD END_TD;
                 }
-                forumExport << "[TD]" << (*it).FeatName() << "[/TD]";
-                forumExport << "[/TR]\r\n";
+                forumExport << TD << (*it).FeatName() << END_TD;
+                forumExport << END_TR NEW_LINE;
                 ++it;
                 bFirst = false;
             }
         }
         else
         {
-            forumExport << "[TD][/TD][/TR]\r\n";
+            forumExport << TD END_TD END_TR NEW_LINE;
         }
     }
-    forumExport << "[/TABLE]\r\n";
+    forumExport << END_TABLE NEW_LINE;
 }
 
 void CForumExportDlg::AddConsolidatedFeats(std::stringstream& forumExport)
 {
-    forumExport << "Class and Feat Selection (Consolidated)\r\n";
-    forumExport << "[TABLE]";
-    forumExport << "[TR][TD]Level[/TD][TD]Class[/TD][TD]Feats[/TD][/TR]\r\n";
+    forumExport << "Class and Feat Selection (Consolidated)" NEW_LINE;
+    forumExport << TABLE;
+    forumExport << TR TD "Level" END_TD TD "Class" END_TD TD "Feats" END_TD END_TR NEW_LINE;
     for (size_t level = 0; level < m_pBuild->Level(); ++level)
     {
-        forumExport << "[TR][TD]";
+        forumExport << TR TD;
         bool bFirst = true;
         const LevelTraining& levelData = m_pBuild->LevelData(level);
         std::vector<size_t> classLevels = m_pBuild->ClassLevels(level);
@@ -749,7 +786,7 @@ void CForumExportDlg::AddConsolidatedFeats(std::stringstream& forumExport)
         className.Format("%s(%d)",
                 cn.c_str(),
                 levelData.HasClass() ? classLevels[c.Index()] : 0);
-        forumExport << (level + 1) << "[/TD][TD]" << className << "[/TD]";
+        forumExport << (level + 1) << END_TD TD << className << END_TD;
         if (level == 0)
         {
             std::string expectedClass = levelData.HasClass() ? levelData.Class() : Class_Unknown;
@@ -759,11 +796,11 @@ void CForumExportDlg::AddConsolidatedFeats(std::stringstream& forumExport)
             {
                 if (c.HasBaseClass() && c.BaseClass() == race.IconicClass())
                 {
-                    forumExport << "[TD][COLOR=rgb(184, 49, 47)]Requires a Lesser Reincarnation to switch from Iconic class to Archetype class[/COLOR][/TD]\r\n";
+                    forumExport << TD COLOR_FIREBRICK "Requires a Lesser Reincarnation to switch from Iconic class to Archetype class" END_COLOR END_TD END_TR NEW_LINE;
                 }
                 else
                 {
-                    forumExport << "[TD][COLOR=rgb(184, 49, 47)]Requires a +1 Heart of Wood to switch out of Iconic Class[/COLOR][/TD]\r\n";
+                    forumExport << TD COLOR_FIREBRICK "Requires a +1 Heart of Wood to switch out of Iconic Class" END_COLOR END_TD END_TR NEW_LINE;
                 }
                 bFirst = false;
             }
@@ -776,15 +813,15 @@ void CForumExportDlg::AddConsolidatedFeats(std::stringstream& forumExport)
             {
                 if (!bFirst)
                 {
-                    forumExport << "[TR][TD][/TD][TD][/TD]";
+                    forumExport << TR TD END_TD TD END_TD;
                 }
-                CString label = "[TD][COLOR=rgb(65, 168, 95)]";
+                CString label = TD COLOR_MEDIUM_SEA_GREEN;
                 label += trainable[tft].FeatType().c_str();
-                label += ": [/COLOR]";
+                label += ": " END_COLOR;
                 TrainedFeat tf = m_pBuild->GetTrainedFeat(
                     level,
                     trainable[tft].FeatType());
-                label += "[COLOR=rgb(184, 49, 47)]";
+                label += COLOR_FIREBRICK;
                 if (tf.FeatName().empty())
                 {
                     label += "Empty Feat Slot";
@@ -794,18 +831,18 @@ void CForumExportDlg::AddConsolidatedFeats(std::stringstream& forumExport)
                     label += tf.FeatName().c_str();
                     if (tf.HasFeatSwapWarning())
                     {
-                        label += "[/COLOR][COLOR=rgb(147, 101, 184)] (Requires Feat Swap with Fred)[/COLOR][COLOR=rgb(184, 49, 47)]";
+                        label += END_COLOR COLOR_MEDIUM_PURPLE " (Requires Feat Swap with Fred)" END_COLOR COLOR_FIREBRICK;
                     }
                     if (tf.HasAlternateFeatName())
                     {
-                        label += "[/COLOR][COLOR=rgb(250, 197, 28)] Alternate: [/COLOR][COLOR=rgb(184, 49, 47)]";
+                        label += END_COLOR COLOR_GOLD " Alternate: " END_COLOR COLOR_FIREBRICK;
                         label += tf.AlternateFeatName().c_str();
                     }
                 }
-                label += "[/COLOR][/TD][/TR]";
+                label += END_COLOR END_TD END_TR NEW_LINE;
                 forumExport << (LPCTSTR)label;
+                bFirst = false;
             }
-            bFirst = false;
         }
         // also need to show ability adjustment on every 4th level
         AbilityType ability = m_pBuild->AbilityLevelUp(level + 1);
@@ -813,12 +850,11 @@ void CForumExportDlg::AddConsolidatedFeats(std::stringstream& forumExport)
         {
             if (!bFirst)
             {
-                forumExport << "[TR][TD][/TD][TD][/TD]";
+                forumExport << TR TD END_TD TD END_TD;
             }
+            forumExport << TD COLOR_GOLD;
             forumExport << EnumEntryText(ability, abilityTypeMap);
-            forumExport << "[TD][COLOR=rgb(250, 197, 28)]";
-            forumExport << EnumEntryText(ability, abilityTypeMap);
-            forumExport << ": +1 Level up[/COLOR][/TD][/TR]\r\n";
+            forumExport << ": +1 Level up" END_COLOR END_TD END_TR NEW_LINE;
             bFirst = false;
         }
         // now add the automatic feats
@@ -828,19 +864,19 @@ void CForumExportDlg::AddConsolidatedFeats(std::stringstream& forumExport)
         {
             if (!bFirst)
             {
-                forumExport << "[TR][TD][/TD][TD][/TD]";
+                forumExport << TR TD END_TD TD END_TD;
             }
-            forumExport << "[TD]Automatic: " << (*it).FeatName() << "[/TD]";
-            forumExport << "[/TR]\r\n";
+            forumExport << TD "Automatic: " << (*it).FeatName() << END_TD;
+            forumExport << END_TR NEW_LINE;
             ++it;
             bFirst = false;
         }
         if (bFirst)
         {
-            forumExport << "[TD][/TD][/TR]\r\n";
+            forumExport << TD END_TD END_TR NEW_LINE;
         }
     }
-    forumExport << "[/TABLE]\r\n";
+    forumExport << END_TABLE NEW_LINE;
 }
 
 void CForumExportDlg::AddActiveStances(std::stringstream& forumExport)
@@ -850,8 +886,8 @@ void CForumExportDlg::AddActiveStances(std::stringstream& forumExport)
     CStancesPane* pStancePane = dynamic_cast<CStancesPane*>(pMainWnd->GetPaneView(RUNTIME_CLASS(CStancesPane)));
     if (pStancePane != NULL)
     {
-        forumExport << "Active Stances\r\n";
-        forumExport << "[HR][/HR]\r\n";
+        forumExport << "Active Stances" NEW_LINE;
+        forumExport << HORIZONTAL_RULE NEW_LINE;
         const std::list<StanceGroup*>& groups = pStancePane->Groups();
         for (auto&& git: groups)
         {
@@ -862,28 +898,28 @@ void CForumExportDlg::AddActiveStances(std::stringstream& forumExport)
                 if (pSB->IsSelected())
                 {
                     forumExport << git->GroupName() << ": ";
-                    forumExport << pSB->Name() << "\r\n";
+                    forumExport << pSB->Name() << NEW_LINE;
                 }
             }
         }
-        forumExport << "[HR][/HR]\r\n";
-        forumExport << "\r\n";
+        forumExport << HORIZONTAL_RULE NEW_LINE;
+        forumExport << NEW_LINE;
     }
 }
 
 void CForumExportDlg::AddSelfAndPartyBuffs(std::stringstream& forumExport)
 {
     UNREFERENCED_PARAMETER(forumExport);
-    forumExport << "Self and Party Buffs\r\n";
-    forumExport << "[HR][/HR]\r\n";
+    forumExport << "Self and Party Buffs" NEW_LINE;
+    forumExport << HORIZONTAL_RULE NEW_LINE;
     const std::list<std::string>& buffs = m_pBuild->GetLife()->SelfAndPartyBuffs();
     std::list<std::string>::const_iterator it = buffs.begin();
     while (it != buffs.end())
     {
-        forumExport << (*it) << "\r\n";
+        forumExport << (*it) << NEW_LINE;
         ++it;
     }
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 }
 
 void CForumExportDlg::AddSkills(std::stringstream& forumExport)
@@ -899,20 +935,20 @@ void CForumExportDlg::AddSkills(std::stringstream& forumExport)
     // -----------------------------------------------------------------------------------------
     // Available Points 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
     size_t maxHeroicLevel = min(m_pBuild->Level(), MAX_CLASS_LEVEL);
-    forumExport << "[code]\r\n";
+    forumExport << CODE NEW_LINE;
     forumExport << "-----------------------------------";
     for (size_t li = 0; li < maxHeroicLevel; ++li)
     {
         forumExport << "---";
     }
-    forumExport << "\r\nSkill Points    ";
+    forumExport << NEW_LINE "Skill Points    ";
     for (size_t level = 0; level < maxHeroicLevel; ++level)
     {
         const LevelTraining& levelData = m_pBuild->LevelData(level);
         forumExport.width(3);
         forumExport << std::right << levelData.SkillPointsAvailable();
     }
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     forumExport << "Skill Name       ";
     for (size_t li = 0; li < maxHeroicLevel; ++li)
     {
@@ -922,13 +958,13 @@ void CForumExportDlg::AddSkills(std::stringstream& forumExport)
         forumExport << (li + 1);
         forumExport << " ";
     }
-    forumExport << " Ranks Tome Buffed\r\n";
+    forumExport << " Ranks Tome Buffed" NEW_LINE;
     forumExport << "-----------------------------------";
     for (size_t li = 0; li < maxHeroicLevel; ++li)
     {
         forumExport << "---";
     }
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     for (size_t skill = Skill_Unknown + 1; skill < Skill_Count; ++skill)
     {
         CString skillName;
@@ -995,14 +1031,14 @@ void CForumExportDlg::AddSkills(std::stringstream& forumExport)
         BreakdownItem* pBI = FindBreakdown(bt);
         forumExport.width(7);              // xxx.y
         forumExport << std::fixed << std::right << pBI->Total();
-        forumExport << "\r\n";     // end of this skill line
+        forumExport << NEW_LINE;     // end of this skill line
     }
     forumExport << "-----------------------------------";
     for (size_t li = 0; li < maxHeroicLevel; ++li)
     {
         forumExport << "---";
     }
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     // show how many available skill points there are to spend
     forumExport << "Available Points";
     for (size_t level = 0; level < maxHeroicLevel; ++level)
@@ -1014,16 +1050,16 @@ void CForumExportDlg::AddSkills(std::stringstream& forumExport)
         int spent = levelData.SkillPointsSpent();
         forumExport << std::right << (available - spent);
     }
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     forumExport << "-----------------------------------";
     for (size_t li = 0; li < maxHeroicLevel; ++li)
     {
         forumExport << "---";
     }
-    forumExport << "\r\n";
-    forumExport << "[/code]\r\n";
+    forumExport << NEW_LINE;
+    forumExport << END_CODE NEW_LINE;
     // blank line after
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 }
 
 void CForumExportDlg::AddSkillsAtLevel(size_t level, std::stringstream& forumExport)
@@ -1062,7 +1098,7 @@ void CForumExportDlg::AddSkillsAtLevel(size_t level, std::stringstream& forumExp
     }
     if (numAdded > 0)
     {
-        forumExport << "\r\n";
+        forumExport << NEW_LINE;
     }
     // add the cross class skills
     numAdded = 0;
@@ -1086,7 +1122,7 @@ void CForumExportDlg::AddSkillsAtLevel(size_t level, std::stringstream& forumExp
     }
     if (numAdded > 0)
     {
-        forumExport << "\r\n";
+        forumExport << NEW_LINE;
     }
 }
 
@@ -1098,8 +1134,8 @@ void CForumExportDlg::AddBonuses(std::stringstream& forumExport)
     // | Bonus    |  Value     |...|
     // +----------+------------+---+
     // etc
-    forumExport << "[TABLE]";
-    forumExport << "[TR][TD]Statistic[/TD][TD]Enhancement[/TD][TD]Insightful[/TD][TD]Artifact[/TD][TD]Quality[/TD][TD]Profane[/TD][TD]Equipment[/TD][TD]Competence[/TD][TD]Exceptional[/TD][TD]Festive[/TD][TD]Fortune[/TD][/TR]\r\n";
+    forumExport << TABLE;
+    forumExport << TR TD "Statistic" END_TD TD "Enhancement" END_TD TD "Insightful" END_TD TD "Artifact" END_TD TD "Quality" END_TD TD "Profane" END_TD TD "Equipment" END_TD TD "Competence" END_TD TD "Exceptional" END_TD TD "Festive" END_TD TD "Fortune" END_TD TD "Legendary" END_TD END_TR NEW_LINE;
     Life* pLife = m_pBuild->GetLife();
     const std::list<std::string>& bonuses = pLife->MonitoredBonuses();
     for (auto&& it: bonuses)
@@ -1107,9 +1143,9 @@ void CForumExportDlg::AddBonuses(std::stringstream& forumExport)
         BreakdownType bt = TextToEnumEntry(it, breakdownNameMap);
         if (bt != Breakdown_Unknown)
         {
-            forumExport << "[TR]";
+            forumExport << TR;
             BreakdownItem* pBItem = FindBreakdown(bt);
-            forumExport << "[TD]" << it.c_str() << "[/TD]";
+            forumExport << TD << it.c_str() << END_TD;
             double value = 0;
             for (size_t i = CI_Name + 1; i < CI_Columns; ++i)
             {
@@ -1145,23 +1181,26 @@ void CForumExportDlg::AddBonuses(std::stringstream& forumExport)
                     case CI_Fortune:
                         value = pBItem->GetEffectValue("Fortune", true);
                         break;
+                    case CI_Legendary:
+                        value = pBItem->GetEffectValue("Legendary", true);
+                        break;
                 }
                 // no value shown if total is 0
                 if (value != 0)
                 {
                     CString valueAsText;
                     valueAsText.Format("%+1d", (int)value);
-                    forumExport << "[TD]" << (LPCTSTR)valueAsText << "[/TD]";
+                    forumExport << TD << (LPCTSTR)valueAsText << END_TD;
                 }
                 else
                 {
-                    forumExport << "[TD][/TD]";
+                    forumExport << TD END_TD;
                 }
             }
-            forumExport << "[/TR]\r\n";
+            forumExport << END_TR NEW_LINE;
         }
     }
-    forumExport << "[/TABLE]\r\n";
+    forumExport << END_TABLE NEW_LINE;
 }
 
 void CForumExportDlg::AddEnergyResistances(std::stringstream& forumExport)
@@ -1178,8 +1217,8 @@ void CForumExportDlg::AddEnergyResistances(std::stringstream& forumExport)
     // Negative:         [...]         [...]%
     // Poison:           [...]         [...]%
     // etc
-    forumExport << "[TABLE]";
-    forumExport << "[TR][TD]Energy[/TD][TD]Resistance[/TD][TD]Absorbance[/TD][/TR]\r\n";
+    forumExport << TABLE;
+    forumExport << TR TD "Energy" END_TD TD "Resistance" END_TD TD "Absorbance" END_TD END_TR NEW_LINE;
     AddEnergyResistances(forumExport, "Acid:", Breakdown_EnergyResistanceAcid, Breakdown_EnergyAbsorptionAcid);
     AddEnergyResistances(forumExport, "Chaos:", Breakdown_EnergyResistanceChaos, Breakdown_EnergyAbsorptionChaos);
     AddEnergyResistances(forumExport, "Cold:", Breakdown_EnergyResistanceCold, Breakdown_EnergyAbsorptionCold);
@@ -1196,7 +1235,7 @@ void CForumExportDlg::AddEnergyResistances(std::stringstream& forumExport)
     //AddEnergyResistances(forumExport, "Repair:", Breakdown_EnergyResistanceRepair, Breakdown_EnergyAbsorptionRepair);
     //AddEnergyResistances(forumExport, "Rust:", Breakdown_EnergyResistanceRust, Breakdown_EnergyAbsorptionRust);
     AddEnergyResistances(forumExport, "Sonic:", Breakdown_EnergyResistanceSonic, Breakdown_EnergyAbsorptionSonic);
-    forumExport << "[/TABLE]\r\n";
+    forumExport << END_TABLE NEW_LINE;
 }
 
 void CForumExportDlg::AddEnergyResistances(
@@ -1205,17 +1244,17 @@ void CForumExportDlg::AddEnergyResistances(
         BreakdownType bt1,
         BreakdownType bt2)
 {
-    forumExport << "[TR][TD]";
-    forumExport << name << "[/TD][TD]";
+    forumExport << TR TD;
+    forumExport << name << END_TD TD;
     BreakdownItem* pB1 = FindBreakdown(bt1);
-    forumExport << (int)pB1->Total() << "[/TD][TD]";
+    forumExport << (int)pB1->Total() << END_TD TD;
     BreakdownItem* pB2 = FindBreakdown(bt2);
-    forumExport << (int)pB2->Total() << "%[/TD][/TR]\r\n";
+    forumExport << (int)pB2->Total() << "%" END_TD END_TR NEW_LINE;
 }
 
 void CForumExportDlg::AddEnhancements(std::stringstream& forumExport)
 {
-    forumExport << "[COLOR=rgb(184, 49, 47)][SIZE=6]Enhancements: 80 APs";
+    forumExport << COLOR_FIREBRICK SIZE_XX_LARGE "Enhancements: 80 APs";
     if (m_pBuild->BonusRacialActionPoints() > 0)
     {
         forumExport << ", Racial ";
@@ -1228,8 +1267,8 @@ void CForumExportDlg::AddEnhancements(std::stringstream& forumExport)
         forumExport.width(1);
         forumExport << m_pBuild->BonusUniversalActionPoints();
     }
-    forumExport << "[/SIZE][/COLOR]\r\n";
-    forumExport << "[HR][/HR]\r\n";
+    forumExport << END_SIZE END_COLOR NEW_LINE;
+    forumExport << HORIZONTAL_RULE NEW_LINE;
     const Enhancement_SelectedTrees& trees = m_pBuild->EnhancementSelectedTrees();
     for (size_t ti = 0; ti < MAX_ENHANCEMENT_TREES; ++ti)
     {
@@ -1257,10 +1296,10 @@ void CForumExportDlg::AddEpicDestinyTree(
     {
         permanentDestinyPoints = static_cast<int>(pBD->Total());
     }
-    forumExport << "[COLOR=rgb(184, 49, 47)][SIZE=6]";
+    forumExport << COLOR_FIREBRICK SIZE_XX_LARGE;
     forumExport << "Epic Destinies: " << permanentDestinyPoints << " Destiny Points";
-    forumExport << "[/SIZE][/COLOR]\r\n";
-    forumExport << "[HR][/HR]\r\n";
+    forumExport << END_SIZE END_COLOR NEW_LINE;
+    forumExport << HORIZONTAL_RULE NEW_LINE;
     const Destiny_SelectedTrees& trees = m_pBuild->DestinySelectedTrees();
     for (size_t ti = 0; ti < MAX_DESTINY_TREES; ++ti)
     {
@@ -1281,9 +1320,9 @@ void CForumExportDlg::AddEpicDestinyTree(
 
 void CForumExportDlg::AddReaperTrees(std::stringstream& forumExport)
 {
-    forumExport << "[COLOR=rgb(184, 49, 47)][SIZE=6]";
+    forumExport << COLOR_FIREBRICK SIZE_XX_LARGE;
     forumExport << "Reaper trees:";
-    forumExport << "[/SIZE][/COLOR]\r\n";
+    forumExport << END_SIZE END_COLOR NEW_LINE;
     // add each of the 3 Reaper Trees
     SpendInTree* treeSpend = m_pBuild->FindSpendInTree("Dread Adversary");
     if (treeSpend != NULL)
@@ -1311,8 +1350,8 @@ void CForumExportDlg::AddEnhancementTree(
 {
     // TreeName: <name> - Points spent : xxx
     // <List of enhancements by display name>
-    forumExport << "[COLOR=rgb(65, 168, 95)][SIZE=5]";
-    forumExport << treeSpend.TreeName() << " - Points spent: " << treeSpend.Spent() << "[/SIZE][/COLOR]\r\n";
+    forumExport << COLOR_MEDIUM_SEA_GREEN SIZE_X_LARGE;
+    forumExport << treeSpend.TreeName() << " - Points spent: " << treeSpend.Spent() << END_SIZE END_COLOR NEW_LINE;
     const std::list<TrainedEnhancement>& enhancements = treeSpend.Enhancements();
 
     // output each enhancement by buy index
@@ -1344,15 +1383,15 @@ void CForumExportDlg::AddEnhancementTree(
             {
                 forumExport << " - " << (*it).Ranks() << " Ranks";
             }
-            forumExport << "\r\n";
+            forumExport << NEW_LINE;
         }
         else
         {
-            forumExport << "Error - Unknown enhancement\r\n";
+            forumExport << "Error - Unknown enhancement" NEW_LINE;
         }
         ++it;
     }
-    forumExport << "[HR][/HR]\r\n";
+    forumExport << HORIZONTAL_RULE NEW_LINE;
 }
 
 void CForumExportDlg::AddEpicDestinyTree(
@@ -1361,8 +1400,8 @@ void CForumExportDlg::AddEpicDestinyTree(
 {
     // TreeName: <name> - Points spent : xxx
     // <List of enhancements by display name>
-    forumExport << "[COLOR=rgb(65, 168, 95)][SIZE=5]";
-    forumExport << treeSpend.TreeName() << " - Points spent: " << treeSpend.Spent() << "[/SIZE][/COLOR]\r\n";
+    forumExport << COLOR_MEDIUM_SEA_GREEN SIZE_X_LARGE;
+    forumExport << treeSpend.TreeName() << " - Points spent: " << treeSpend.Spent() << END_SIZE END_COLOR NEW_LINE;
     const std::list<TrainedEnhancement>& enhancements = treeSpend.Enhancements();
 
     std::list<TrainedEnhancement>::const_iterator it = enhancements.begin();
@@ -1393,15 +1432,15 @@ void CForumExportDlg::AddEpicDestinyTree(
             {
                 forumExport << " - " << (*it).Ranks() << " Ranks";
             }
-            forumExport << "\r\n";
+            forumExport << NEW_LINE;
         }
         else
         {
-            forumExport << "Error - Unknown enhancement\r\n";
+            forumExport << "Error - Unknown enhancement" NEW_LINE;
         }
         ++it;
     }
-    forumExport << "[HR][/HR]\r\n";
+    forumExport << HORIZONTAL_RULE NEW_LINE;
 }
 
 void CForumExportDlg::AddReaperTree(
@@ -1410,8 +1449,8 @@ void CForumExportDlg::AddReaperTree(
 {
     // TreeName: <name> - Points spent : xxx
     // <List of enhancements by display name>
-    forumExport << "[COLOR=rgb(65, 168, 95)][SIZE=5]";
-    forumExport << treeSpend.TreeName() << " - Points spent: " << treeSpend.Spent() << "[/SIZE][/COLOR]\r\n";
+    forumExport << COLOR_MEDIUM_SEA_GREEN SIZE_X_LARGE;
+    forumExport << treeSpend.TreeName() << " - Points spent: " << treeSpend.Spent() << END_SIZE END_COLOR NEW_LINE;
     const std::list<TrainedEnhancement>& enhancements = treeSpend.Enhancements();
 
     std::list<TrainedEnhancement>::const_iterator it = enhancements.begin();
@@ -1438,22 +1477,22 @@ void CForumExportDlg::AddReaperTree(
             {
                 forumExport << " - " << item->Ranks(name) << " Ranks";
             }
-            forumExport << "\r\n";
+            forumExport << NEW_LINE;
         }
         else
         {
-            forumExport << "Error - Unknown enhancement\r\n";
+            forumExport << "Error - Unknown enhancement" NEW_LINE;
         }
         ++it;
     }
-    forumExport << "[HR][/HR]\r\n";
-    forumExport << "\r\n";
+    forumExport << HORIZONTAL_RULE NEW_LINE;
+    forumExport << NEW_LINE;
 }
 
 void CForumExportDlg::AddSpellPowers(std::stringstream& forumExport)
 {
-    forumExport << "[SIZE=3][TABLE]\r\n";
-    forumExport << "[TR][TD][COLOR=rgb(65, 168, 95)]Spell Power[/COLOR][/TD][TD][COLOR=rgb(65, 168, 95)]Base[/COLOR][/TD][TD][COLOR=rgb(65, 168, 95)]Critical Chance[/COLOR][/TD][TD][COLOR=rgb(65, 168, 95)]Critical Multiplier[/COLOR][/TD][/COLOR][/TR]\r\n";
+    forumExport << SIZE_MEDIUM TABLE NEW_LINE;
+    forumExport << TR TD COLOR_MEDIUM_SEA_GREEN "Spell Power" END_COLOR END_TD TD COLOR_MEDIUM_SEA_GREEN "Base" END_COLOR END_TD TD COLOR_MEDIUM_SEA_GREEN "Critical Chance" END_COLOR END_TD TD COLOR_MEDIUM_SEA_GREEN "Critical Multiplier" END_COLOR END_TD END_TR NEW_LINE;
     AddSpellPowerToTable(forumExport, "Acid           ", Breakdown_SpellPowerAcid, Breakdown_SpellCriticalChanceAcid, Breakdown_SpellCriticalMultiplierAcid);
     AddSpellPowerToTable(forumExport, "Light/Alignment", Breakdown_SpellPowerLightAlignment, Breakdown_SpellCriticalChanceLightAlignment, Breakdown_SpellCriticalMultiplierLightAlignment);
     AddSpellPowerToTable(forumExport, "Chaos          ", Breakdown_SpellPowerChaos, Breakdown_SpellCriticalChanceChaos, Breakdown_SpellCriticalMultiplierChaos);
@@ -1470,7 +1509,7 @@ void CForumExportDlg::AddSpellPowers(std::stringstream& forumExport)
     AddSpellPowerToTable(forumExport, "Rust           ", Breakdown_SpellPowerRust, Breakdown_SpellCriticalChanceRust, Breakdown_SpellCriticalMultiplierRust);
     AddSpellPowerToTable(forumExport, "Sonic          ", Breakdown_SpellPowerSonic, Breakdown_SpellCriticalChanceSonic, Breakdown_SpellCriticalMultiplierSonic);
     AddSpellPowerToTable(forumExport, "Untyped        ", Breakdown_SpellPowerUntyped, Breakdown_SpellCriticalChanceUntyped, Breakdown_SpellCriticalMultiplierUntyped);
-    forumExport << "[/TABLE][/SIZE]\r\n";
+    forumExport << END_TABLE END_SIZE NEW_LINE;
 }
 
 void CForumExportDlg::AddSpellPower(
@@ -1497,7 +1536,7 @@ void CForumExportDlg::AddSpellPower(
     BreakdownItem* pBMult = FindBreakdown(btMult);
     forumExport.width(3);
     forumExport << std::right << (int)pBMult->Total();
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 }
 
 void CForumExportDlg::AddSpellPowerToTable(
@@ -1507,16 +1546,16 @@ void CForumExportDlg::AddSpellPowerToTable(
     BreakdownType btCrit,
     BreakdownType btMult)
 {
-    forumExport << "[TR][TD]" << label << "[/TD]";
+    forumExport << TR TD << label << END_TD;
     // spell power
     BreakdownItem* pBPower = FindBreakdown(btPower);
-    forumExport << "[TD]" << pBPower->Total() << "[/TD]";
+    forumExport << TD << pBPower->Total() << END_TD;
     // spell critical chance
     BreakdownItem* pBCrit = FindBreakdown(btCrit);
-    forumExport << "[TD]" << (int)pBCrit->Total() << "%[/TD]";
+    forumExport << TD << (int)pBCrit->Total() << "%" END_TD;
     // multiplier
     BreakdownItem* pBMult = FindBreakdown(btMult);
-    forumExport << "[TD]" << (int)pBMult->Total() << "[/TD][/TR]\r\n";
+    forumExport << TD << (int)pBMult->Total() << END_TD END_TR NEW_LINE;
 }
 
 void CForumExportDlg::AddSpells(std::stringstream& forumExport)
@@ -1534,17 +1573,17 @@ void CForumExportDlg::AddSpells(std::stringstream& forumExport)
             size_t slotCount = std::accumulate(spellSlots.begin(), spellSlots.end(), 0);
             if (slotCount > 0)
             {
-                forumExport << c.Name().c_str() << " Spells\r\n";
-                forumExport << "[SIZE=3][TABLE]\r\n";
-                forumExport << "[TR]"
-                    "[TD][COLOR=rgb(65, 168, 95)]Level[/COLOR][/TD]"
-                    "[TD][COLOR=rgb(65, 168, 95)]Spell Name[/COLOR][/TD]"
-                    "[TD][COLOR=rgb(65, 168, 95)]School[/COLOR][/TD]"
-                    "[TD][COLOR=rgb(65, 168, 95)]CL/MCL[/COLOR][/TD]"
-                    "[TD][COLOR=rgb(65, 168, 95)]DC[/COLOR][/TD]"
-                    "[TD][COLOR=rgb(65, 168, 95)]Average Damage[/COLOR][/TD]"
-                    "[TD][COLOR=rgb(65, 168, 95)]Critical Damage[/COLOR][/TD]"
-                    "[/TR]\r\n";
+                forumExport << c.Name().c_str() << " Spells" NEW_LINE;
+                forumExport << SIZE_MEDIUM TABLE NEW_LINE;
+                forumExport << TR
+                    TD COLOR_MEDIUM_SEA_GREEN "Level" END_COLOR END_TD
+                    TD COLOR_MEDIUM_SEA_GREEN "Spell Name" END_COLOR END_TD
+                    TD COLOR_MEDIUM_SEA_GREEN "School" END_COLOR END_TD
+                    TD COLOR_MEDIUM_SEA_GREEN "CL/MCL" END_COLOR END_TD
+                    TD COLOR_MEDIUM_SEA_GREEN "DC" END_COLOR END_TD
+                    TD COLOR_MEDIUM_SEA_GREEN "Average Damage" END_COLOR END_TD
+                    TD COLOR_MEDIUM_SEA_GREEN "Critical Damage" END_COLOR END_TD
+                    END_TR NEW_LINE;
                 for (size_t spellLevel = 0; spellLevel < spellSlots.size(); ++spellLevel)
                 {
                     // now output each fixed spell
@@ -1562,7 +1601,7 @@ void CForumExportDlg::AddSpells(std::stringstream& forumExport)
                             trainedSpells,
                             spellLevel);
                 }
-                forumExport << "[/TABLE][/SIZE]\r\n";
+                forumExport << END_TABLE END_SIZE NEW_LINE;
             }
         }
     }
@@ -1577,13 +1616,13 @@ void CForumExportDlg::AddSpellList(
     while (it != spellList.end())
     {
         // spell level
-        forumExport << "[TR][TD]" << (spellLevel + 1) << "[/TD]";
+        forumExport << TR TD << (spellLevel + 1) << END_TD;
         // spell name
-        forumExport << "[TD]" << (*it).SpellName() << "[/TD]";
+        forumExport << TD << (*it).SpellName() << END_TD;
         // spell school
         Spell spell = FindSpellByName((*it).SpellName());
         spell.SetClass((*it).Class());
-        forumExport << "[TD]";
+        forumExport << TD;
         bool bFirst = true;
         for (auto&& sit: spell.School())
         {
@@ -1596,7 +1635,7 @@ void CForumExportDlg::AddSpellList(
             bFirst = false;
             forumExport << school;
         }
-        forumExport << "[/TD]";
+        forumExport << END_TD;
         size_t cl = 0;
         size_t mcl = 0;
         if (spell.SpellDamageEffects().size() > 0)
@@ -1606,40 +1645,40 @@ void CForumExportDlg::AddSpellList(
             // CL and MCL
             if (mcl > 0)
             {
-                forumExport << "[TD]" << cl << "/" << mcl << "[/TD]";
+                forumExport << TD << cl << "/" << mcl << END_TD;
             }
             else
             {
-                forumExport << "[TD]" << cl << "[/TD]";
+                forumExport << TD << cl << END_TD;
             }
         }
         else
         {
-            forumExport << "[TD]-[/TD]";
+            forumExport << TD "-" END_TD;
         }
         // spell DC
         size_t spellDC = spell.DC(*m_pBuild);
         if (spellDC != 0)
         {
-            forumExport << "[TD]" << spellDC << "[/TD]";
+            forumExport << TD << spellDC << END_TD;
         }
         else
         {
-            forumExport << "[TD]-[/TD]";
+            forumExport << TD "-" END_TD;
         }
         if (spell.SpellDamageEffects().size() > 0)
         {
             // average damage
-            forumExport << "[TD]" << spell.SpellDamageEffects().front().AverageDamageText(cl) << "[/TD]";
+            forumExport << TD << spell.SpellDamageEffects().front().AverageDamageText(cl) << END_TD;
             // critical damage
-            forumExport << "[TD]" << spell.SpellDamageEffects().front().CriticalDamageText(cl) << "[/TD]";
+            forumExport << TD << spell.SpellDamageEffects().front().CriticalDamageText(cl) << END_TD;
         }
         else
         {
-            forumExport << "[TD]-[/TD]";
-            forumExport << "[TD]-[/TD]";
+            forumExport << TD "-" END_TD;
+            forumExport << TD "-" END_TD;
         }
-        forumExport << "[/TR]\r\n";
+        forumExport << END_TR NEW_LINE;
         ++it;
     }
 }
@@ -1660,60 +1699,60 @@ void CForumExportDlg::AddSLAs(std::stringstream& forumExport)
         {
             if (first)
             {
-                forumExport << "Spell Like / Special Abilities\r\n";
-                forumExport << "[HR][/HR]\r\n";
+                forumExport << "Spell Like / Special Abilities" NEW_LINE;
+                forumExport << HORIZONTAL_RULE NEW_LINE;
                 first = false;
             }
             forumExport.width(44);
             forumExport << std::left << (*it).Name();
-            forumExport << "\r\n";
+            forumExport << NEW_LINE;
             ++it;
         }
     }
     if (!first)
     {
-        forumExport << "[HR][/HR]\r\n";
-        forumExport << "\r\n";
+        forumExport << HORIZONTAL_RULE NEW_LINE;
+        forumExport << NEW_LINE;
     }
 }
 
 void CForumExportDlg::AddWeaponDamage(std::stringstream& forumExport)
 {
-    forumExport << "Weapon Damage\r\n";
-    forumExport << "[HR][/HR]\r\n";
+    forumExport << "Weapon Damage" NEW_LINE;
+    forumExport << HORIZONTAL_RULE NEW_LINE;
     BreakdownItem* pBI = FindBreakdown(Breakdown_MeleePower);
-    forumExport << "Melee Power:  " << pBI->Total() << "\r\n";
+    forumExport << "Melee Power:  " << pBI->Total() << NEW_LINE;
     AddBreakdown(forumExport, "Doublestrike: ", 1, Breakdown_DoubleStrike);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
     AddBreakdown(forumExport, "Strikethrough: ", 1, Breakdown_Strikethrough);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
     AddBreakdown(forumExport, "Mainhand damage ability multiplier: ", 1, Breakdown_DamageAbilityMultiplier);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     AddBreakdown(forumExport, "Offhand damage ability multiplier: ", 1, Breakdown_DamageAbilityMultiplierOffhand);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     AddBreakdown(forumExport, "Off-Hand attack Chance: ", 1, Breakdown_OffHandAttackBonus);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
     AddBreakdown(forumExport, "Fortification Bypass: ", 1, Breakdown_FortificationBypass);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
     AddBreakdown(forumExport, "Dodge Bypass: ", 1, Breakdown_DodgeBypass);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
     AddBreakdown(forumExport, "Helpless Damage bonus: ", 1, Breakdown_HelplessDamage);
-    forumExport << "%\r\n";
+    forumExport << "%" NEW_LINE;
 
     pBI = FindBreakdown(Breakdown_RangedPower);
     forumExport << "Ranged Power: " << pBI->Total();
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     AddBreakdown(forumExport, "Doubleshot Chance: ", 1, Breakdown_DoubleShot);
-    forumExport << "%\r\n";
-    forumExport << "\r\n";
+    forumExport << "%" NEW_LINE;
+    forumExport << NEW_LINE;
 
     AddBreakdown(forumExport, "Sneak Attack Attack bonus: ", 1, Breakdown_SneakAttackAttack);
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
     AddBreakdown(forumExport, "Sneak Attack Damage: ", 1, Breakdown_SneakAttackDice);
     forumExport << "d6+";
     AddBreakdown(forumExport, "", 1, Breakdown_SneakAttackDamage);
-    forumExport << "\r\n";
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
+    forumExport << NEW_LINE;
 
     EquippedGear gear = m_pBuild->ActiveGearSet();
     if (gear.HasItemInSlot(Inventory_Weapon1))
@@ -1728,7 +1767,7 @@ void CForumExportDlg::AddWeaponDamage(std::stringstream& forumExport)
             }
         }
     }
-    forumExport << "\r\n";
+    forumExport << NEW_LINE;
 }
 
 void CForumExportDlg::AddTacticalDCs(std::stringstream& forumExport)
@@ -1739,19 +1778,19 @@ void CForumExportDlg::AddTacticalDCs(std::stringstream& forumExport)
     if (pDCPane != NULL)
     {
         const std::vector<CDCButton*>& dcs = pDCPane->DCs();
-        forumExport << "[SIZE=3][TABLE]";
-        forumExport << "[TR][TD]Tactical DC[/TD][TD]Value[/TD][TD]Evaluation[/TD][/TR]\r\n";
+        forumExport << SIZE_MEDIUM TABLE;
+        forumExport << TR TD "Tactical DC" END_TD TD "Value" END_TD TD "Evaluation" END_TD END_TR NEW_LINE;
         for (size_t i = 0; i < dcs.size(); ++i)
         {
             // this is an active stance
             const DC& dc = dcs[i]->GetDCItem();
-            forumExport << "[TR][TD]" << dc.Name() << "[/TD][TD]";
+            forumExport << TR TD << dc.Name() << END_TD TD;
             std::string dcText = dc.DCBreakdown(m_pBuild);
-            dcText = ReplaceAll(dcText, " : ", "[/TD][TD]");
+            dcText = ReplaceAll(dcText, " : ", END_TD TD);
             forumExport << dcText;
-            forumExport << "[/TD][/TR]\r\n";
+            forumExport << END_TD END_TR NEW_LINE;
         }
-        forumExport << "[/TABLE][/SIZE]\r\n";
+        forumExport << END_TABLE END_SIZE NEW_LINE;
     }
 }
 
@@ -1772,30 +1811,30 @@ void CForumExportDlg::ExportGear(
         std::stringstream& forumExport,
         bool bSimple)
 {
-    forumExport << "[COLOR=rgb(184, 49, 47)][SIZE=6]";
-    forumExport << "Equipped Gear Set: " << gear.Name() << "[/SIZE][/COLOR]\r\n";
-    forumExport << "[SIZE=3][TABLE]";
+    forumExport << COLOR_FIREBRICK SIZE_XX_LARGE;
+    forumExport << "Equipped Gear Set: " << gear.Name() << END_SIZE END_COLOR NEW_LINE;
+    forumExport << SIZE_MEDIUM TABLE;
     for (size_t gi = Inventory_Arrows; gi < Inventory_Count; ++gi)
     {
         if (gear.IsSlotRestricted((InventorySlotType)gi, m_pBuild))
         {
-            forumExport << "[TR][TD]";
+            forumExport << TR TD;
             forumExport << EnumEntryText((InventorySlotType)gi, InventorySlotTypeMap);
-            forumExport << "[/TD][TD][COLOR=rgb(184, 49, 47)]Restricted by another item in this gear set[/COLOR][/TD][TD][/TD]\r\n";
+            forumExport << END_TD TD COLOR_FIREBRICK "Restricted by another item in this gear set" END_COLOR END_TD TD END_TD END_TR NEW_LINE;
         }
         else if (gear.HasItemInSlot((InventorySlotType)gi))
         {
             Item item = gear.ItemInSlot((InventorySlotType)gi);
-            forumExport << "[TR][TD][COLOR=rgb(65,168,95)]";
+            forumExport << TR TD COLOR_MEDIUM_SEA_GREEN;
             forumExport << EnumEntryText((InventorySlotType)gi, InventorySlotTypeMap);
-            forumExport << "[/COLOR][/TD][TD][COLOR=rgb(250, 197, 28)]";
-            forumExport << item.Name() << "[/COLOR][/TD][TD]";
+            forumExport << END_COLOR END_TD TD COLOR_GOLD;
+            forumExport << item.Name() << END_COLOR END_TD TD;
             if (item.HasDropLocation())
             {
                 forumExport << "Drops in: " << item.DropLocation();
             }
-            forumExport << "[/TD]";
-            forumExport << "[/TR]\r\n";
+            forumExport << END_TD;
+            forumExport << END_TR NEW_LINE;
             if (!bSimple)
             {
                 // show effect descriptions up to the first encountered ":" character
@@ -1805,9 +1844,9 @@ void CForumExportDlg::ExportGear(
                 {
                     std::string processedDescription = (*it);
                     processedDescription = processedDescription.substr(0, processedDescription.find(':'));
-                    forumExport << "[TR][TD][/TD][TD]";
+                    forumExport << TR TD END_TD TD;
                     forumExport << processedDescription;
-                    forumExport << "[/TD][TD][/TD][/TR]\r\n";
+                    forumExport << END_TD TD END_TD END_TR NEW_LINE;
                     ++it;
                 }
             }
@@ -1818,7 +1857,7 @@ void CForumExportDlg::ExportGear(
             {
                 if (augments[i].HasSelectedAugment())
                 {
-                    forumExport << "[TR][TD][/TD][TD]";
+                    forumExport << TR TD END_TD TD;
                     forumExport << augments[i].Type();
                     forumExport << ": ";
                     // may be a configurable augment
@@ -1836,7 +1875,7 @@ void CForumExportDlg::ExportGear(
                         forumExport << " +" << value;
                     }
                     bSetBonusSuppressed |= augment.HasSuppressSetBonus();
-                    forumExport << "[/TD][TD][/TD][/TR]\r\n";
+                    forumExport << END_TD TD END_TD END_TR NEW_LINE;
                 }
                 else
                 {
@@ -1846,11 +1885,11 @@ void CForumExportDlg::ExportGear(
                     if (mpos != std::string::npos
                           && rpos != std::string::npos)
                     {
-                        forumExport << "[TR][TD][/TD][TD]";
+                        forumExport << TR TD END_TD TD;
                         forumExport << augments[i].Type();
                         forumExport << ": ";
-                        forumExport << "[COLOR=rgb(250, 197, 28)]Empty augment slot[/COLOR]";
-                        forumExport << "[/TD][TD][/TD][/TR]\r\n";
+                        forumExport << COLOR_GOLD "Empty augment slot" END_COLOR;
+                        forumExport << END_TD TD END_TD END_TR NEW_LINE;
                     }
                 }
             }
@@ -1861,17 +1900,17 @@ void CForumExportDlg::ExportGear(
             {
                 const SetBonus& set = FindSetBonus((*sit));
                 std::string processedDescription = set.Type();
-                forumExport << "[TR][TD][/TD][TD][COLOR=rgb(65,168,95)]";
+                forumExport << TR TD END_TD TD COLOR_MEDIUM_SEA_GREEN;
                 if (bSetBonusSuppressed)
                 {
-                    forumExport << "[S]";
+                    forumExport << STRIKE_THROUGH;
                 }
                 forumExport << processedDescription;
                 if (bSetBonusSuppressed)
                 {
-                    forumExport << "[/S] (Suppressed)";
+                    forumExport << END_STRIKE_THROUGH " (Suppressed)";
                 }
-                forumExport << "[/COLOR][/TD][TD][/TD][/TR]\r\n";
+                forumExport << END_COLOR END_TD TD END_TD END_TR NEW_LINE;
                 ++sit;
             }
             // show artifact filigrees if this is the artifact
@@ -1882,14 +1921,14 @@ void CForumExportDlg::ExportGear(
                     std::string filigree = gear.GetArtifactFiligree(fi);
                     if (filigree != "")
                     {
-                        forumExport << "[TR][TD][/TD][TD]";
+                        forumExport << TR TD END_TD TD;
                         forumExport << "Filigree " << (fi + 1) << ": ";
                         forumExport << filigree;
                         if (gear.IsRareArtifactFiligree(fi))
                         {
                             forumExport << "(Rare)";
                         }
-                        forumExport << "[/TD][TD][/TD][/TR]\r\n";
+                        forumExport << END_TD TD END_TD END_TR NEW_LINE;
                     }
                 }
             }
@@ -1905,26 +1944,26 @@ void CForumExportDlg::ExportGear(
                         // add any sentient weapon Filigree to the list also
                         if (!bHadGem&& gear.HasPersonality())
                         {
-                            forumExport << "[TR][TD][/TD][TD]";
+                            forumExport << TR TD END_TD TD;
                             forumExport << "Sentient Weapon Personality: ";
                             forumExport << gear.Personality();
-                            forumExport << "[/TD][TD][/TD][/TR]\r\n";
+                            forumExport << END_TD TD END_TD END_TR NEW_LINE;
                             bHadGem = true;
                         }
-                        forumExport << "[TR][TD][/TD][TD]";
+                        forumExport << TR TD END_TD TD;
                         forumExport << "Filigree " << (fi + 1) << ": ";
                         forumExport << filigree;
                         if (gear.IsRareFiligree(fi))
                         {
                             forumExport << "(Rare)";
                         }
-                        forumExport << "[/TD][TD][/TD][/TR]\r\n";
+                        forumExport << END_TD TD END_TD END_TR NEW_LINE;
                     }
                 }
             }
         }
     }
-    forumExport << "[/TABLE][/SIZE]\r\n";
+    forumExport << END_TABLE END_SIZE NEW_LINE;
 }
 
 void CForumExportDlg::AddAlternateGear(std::stringstream& forumExport)
@@ -2004,11 +2043,11 @@ std::list<std::string> CForumExportDlg::GetLevelEntries(
         {
             if (c.HasBaseClass() && c.BaseClass() == race.IconicClass())
             {
-                lines.push_back("[COLOR=rgb(184, 49, 47)]Requires a Lesser Reincarnation to switch from Iconic class to Archetype class[/COLOR]");
+                lines.push_back(COLOR_FIREBRICK "Requires a Lesser Reincarnation to switch from Iconic class to Archetype class" END_COLOR);
             }
             else
             {
-                lines.push_back("[COLOR=rgb(184, 49, 47)]Requires a +1 Heart of Wood to switch out of Iconic Class[/COLOR]");
+                lines.push_back(COLOR_FIREBRICK "Requires a +1 Heart of Wood to switch out of Iconic Class" END_COLOR);
             }
         }
     }
@@ -2018,13 +2057,13 @@ std::list<std::string> CForumExportDlg::GetLevelEntries(
     {
         for (size_t tft = 0; tft < trainable.size(); ++tft)
         {
-            CString label = "[COLOR=rgb(65, 168, 95)]";
+            CString label = COLOR_MEDIUM_SEA_GREEN;
             label += trainable[tft].FeatType().c_str();
-            label += ": [/COLOR]";
+            label += ": " END_COLOR;
             TrainedFeat tf = m_pBuild->GetTrainedFeat(
                 level,
                 trainable[tft].FeatType());
-            label += "[COLOR=rgb(184, 49, 47)]";
+            label += COLOR_FIREBRICK;
             if (tf.FeatName().empty())
             {
                 label += "Empty Feat Slot";
@@ -2034,15 +2073,15 @@ std::list<std::string> CForumExportDlg::GetLevelEntries(
                 label += tf.FeatName().c_str();
                 if (tf.HasFeatSwapWarning())
                 {
-                    label += "[/COLOR][COLOR=rgb(147, 101, 184)] (Requires Feat Swap with Fred)[/COLOR][COLOR=rgb(184, 49, 47)]";
+                    label += END_COLOR COLOR_MEDIUM_PURPLE " (Requires Feat Swap with Fred)" END_COLOR COLOR_FIREBRICK;
                 }
                 if (tf.HasAlternateFeatName())
                 {
-                    label += "[/COLOR][COLOR=rgb(250, 197, 28)] Alternate: [/COLOR][COLOR=rgb(184, 49, 47)]";
+                    label += END_COLOR COLOR_GOLD " Alternate: " END_COLOR COLOR_FIREBRICK;
                     label += tf.AlternateFeatName().c_str();
                 }
             }
-            label += "[/COLOR]";
+            label += END_COLOR;
             lines.push_back((LPCTSTR)label);
         }
     }
@@ -2051,9 +2090,9 @@ std::list<std::string> CForumExportDlg::GetLevelEntries(
     if (ability != Ability_Unknown)
     {
         std::stringstream ss;
-        ss << "[COLOR=rgb(250, 197, 28)]";
+        ss << COLOR_GOLD;
         ss << EnumEntryText(ability, abilityTypeMap);
-        ss << ": +1 Level up[/COLOR]";
+        ss << ": +1 Level up" END_COLOR;
         lines.push_back(ss.str());
     }
     if (bIncludeSkills)
@@ -2153,40 +2192,41 @@ void CForumExportDlg::ApplyFormatSelection(std::string* pContent)
 void CForumExportDlg::ConvertToPlainText(std::string& content)
 {
     // first lose all the standard formatting we do not need
-    content = ReplaceAll(content, "[font=courier]\r\n", "");
-    content = ReplaceAll(content, "[/font]\r\n", "");
-    content = ReplaceAll(content, "[code]\r\n", "");
-    content = ReplaceAll(content, "[/code]\r\n", "");
-    content = ReplaceAll(content, "[COLOR=rgb(184, 49, 47)]", "");
-    content = ReplaceAll(content, "[COLOR=rgb(65, 168, 95)]", "");
-    content = ReplaceAll(content, "[COLOR=rgb(250, 197, 28)]", "");
-    content = ReplaceAll(content, "[COLOR=rgb(65,168,95)]", "");
-    content = ReplaceAll(content, "[/COLOR]", "");
-    content = ReplaceAll(content, "[SIZE=6]", "");
-    content = ReplaceAll(content, "[SIZE=5]", "");
-    content = ReplaceAll(content, "[SIZE=4]", "");
-    content = ReplaceAll(content, "[SIZE=3]", "");
-    content = ReplaceAll(content, "[/SIZE]", "");
-    content = ReplaceAll(content, "[HR]", "");
-    content = ReplaceAll(content, "[/HR]", "");
+    content = ReplaceAll(content, FONT_COURIER NEW_LINE, "");
+    content = ReplaceAll(content, END_FONT NEW_LINE, "");
+    content = ReplaceAll(content, CODE NEW_LINE, "");
+    content = ReplaceAll(content, END_CODE NEW_LINE, "");
+    content = ReplaceAll(content, COLOR_FIREBRICK, "");
+    content = ReplaceAll(content, COLOR_MEDIUM_SEA_GREEN, "");
+    content = ReplaceAll(content, COLOR_GOLD, "");
+    content = ReplaceAll(content, COLOR_MEDIUM_PURPLE, "");
+    content = ReplaceAll(content, STRIKE_THROUGH, "");
+    content = ReplaceAll(content, END_STRIKE_THROUGH, "");
+    content = ReplaceAll(content, END_COLOR, "");
+    content = ReplaceAll(content, SIZE_XX_LARGE, "");
+    content = ReplaceAll(content, SIZE_X_LARGE, "");
+    content = ReplaceAll(content, SIZE_LARGE, "");
+    content = ReplaceAll(content, SIZE_MEDIUM, "");
+    content = ReplaceAll(content, END_SIZE, "");
+    content = ReplaceAll(content, HORIZONTAL_RULE, "");
     // now we need to convert any tables present
-    std::string tableText = ExtractBlock(content, "[TABLE]", "[/TABLE]");
+    std::string tableText = ExtractBlock(content, TABLE, END_TABLE);
     while (tableText != "")
     {
         std::string newText = ConvertTable(tableText);
         content = ReplaceAll(content, tableText, newText);
         // intialise for next loop
-        tableText = ExtractBlock(content, "[TABLE]", "[/TABLE]");
+        tableText = ExtractBlock(content, TABLE, END_TABLE);
     }
 }
 
 std::string CForumExportDlg::ConvertTable(std::string tableText)
 {
     // clear the table format codes
-    tableText = ReplaceAll(tableText, "[TABLE]\r\n", "");
-    tableText = ReplaceAll(tableText, "[TABLE]", "");
-    tableText = ReplaceAll(tableText, "[/TABLE]", "");
-    std::string rowText = ExtractBlock(tableText, "[TR]", "[/TR]");
+    tableText = ReplaceAll(tableText, TABLE NEW_LINE, "");
+    tableText = ReplaceAll(tableText, TABLE, "");
+    tableText = ReplaceAll(tableText, END_TABLE, "");
+    std::string rowText = ExtractBlock(tableText, TR, END_TR);
     std::vector<TableData> rowData;
     while (rowText != "")
     {
@@ -2195,7 +2235,7 @@ std::string CForumExportDlg::ConvertTable(std::string tableText)
         rowData.push_back(data);
         tableText = ReplaceFirst(tableText, rowText, "");
         // intialise for next loop
-        rowText = ExtractBlock(tableText, "[TR]", "[/TR]");
+        rowText = ExtractBlock(tableText, TR, END_TR);
     }
     // make sure all rowData entries are the same size
     size_t numColumns = 0;
@@ -2241,18 +2281,18 @@ std::string CForumExportDlg::ConvertTable(std::string tableText)
 
 void CForumExportDlg::ExtractTableRowData(std::string rowText, TableData* pData)
 {
-    rowText = ReplaceAll(rowText, "[TR]", "");
-    rowText = ReplaceAll(rowText, "[/TR]", "");
-    std::string entry = ExtractBlock(rowText, "[TD]", "[/TD]");
+    rowText = ReplaceAll(rowText, TR, "");
+    rowText = ReplaceAll(rowText, END_TR, "");
+    std::string entry = ExtractBlock(rowText, TD, END_TD);
     while (entry != "")
     {
         std::string content(entry);
-        content = ReplaceAll(content, "[TD]", "");
-        content = ReplaceAll(content, "[/TD]", "");
+        content = ReplaceAll(content, TD, "");
+        content = ReplaceAll(content, END_TD, "");
         pData->data.push_back(content);
         rowText = ReplaceFirst(rowText, entry, "");
         // intialise for next loop
-        entry = ExtractBlock(rowText, "[TD]", "[/TD]");
+        entry = ExtractBlock(rowText, TD, END_TD);
     }
 }
 
@@ -2268,7 +2308,7 @@ void CForumExportDlg::AddHeader(
             tableText += "-";
         }
     }
-    tableText += "+\r\n";
+    tableText += "+" NEW_LINE;
 }
 
 void CForumExportDlg::AddRow(
@@ -2288,5 +2328,5 @@ void CForumExportDlg::AddRow(
         }
         ++columnIndex;
     }
-    tableText += "|\r\n";
+    tableText += "|" NEW_LINE;
 }

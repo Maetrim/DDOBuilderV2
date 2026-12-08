@@ -1398,7 +1398,7 @@ void EquippedGear::ApplyClipboardItemAugment(Item* pItem, CString augmentLine)
     }
 }
 
-bool EquippedGear::ProcessClipboardFiligreeLine(CString line)
+bool EquippedGear::ProcessClipboardFiligreeLine(const CString& line)
 {
     // example lines are:
     // "Filigree 3: Angelic Wings: +1 Charisma (Rare)"

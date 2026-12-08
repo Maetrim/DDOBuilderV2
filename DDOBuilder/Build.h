@@ -133,6 +133,7 @@ class Build :
         std::string ClassAtLevel(size_t level) const;
         std::string BaseClassAtLevel(size_t level) const;
         void SwapClasses(size_t level1, size_t level2);
+        void MoveClass(size_t fromLevel, size_t toLevel);
 
         // ability tome support
         void SetAbilityTome(AbilityType ability, size_t value);
@@ -308,7 +309,7 @@ class Build :
         // gear support
         void UpdateGearToLatestVersions();
         Item GetLatestVersionOfItem(InventorySlotType slot, Item original);
-        Item GetLatestVersionOfItem(InventorySlotType slot, LegacyItem original);
+        Item GetLatestVersionOfItem(InventorySlotType slot, const LegacyItem& original);
         void VerifyGear();
         void AddGearSet(const EquippedGear& gear);
         void DeleteGearSet(const std::string& name);
@@ -404,6 +405,7 @@ class Build :
         DL_DECLARE_ACCESS(Build_PROPERTIES)
         DL_DECLARE_VARIABLES(Build_PROPERTIES)
     private:
+        void UpdateAfterClassLevelsChanged();
         void NotifyBuildLevelChanged();
         void NotifyClassChoiceChanged();
         void NotifyClassChanged(

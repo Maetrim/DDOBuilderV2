@@ -861,7 +861,7 @@ void CInventoryDialog::ShowTip(const Filigree& filigree, CRect itemRect)
     _TrackMouseEvent(&tme);
 }
 
-void CInventoryDialog::ShowTip(const Filigree& filigree, CPoint itemPoint)
+void CInventoryDialog::ShowTip(const Filigree& filigree, const CPoint& itemPoint)
 {
     HideTip();
     SetTooltipText(filigree, itemPoint, itemPoint, true);
@@ -902,8 +902,8 @@ void CInventoryDialog::HideTip()
 
 void CInventoryDialog::SetTooltipText(
         const Item& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
     m_tooltip.SetItem(&item, m_pBuild);
@@ -912,8 +912,8 @@ void CInventoryDialog::SetTooltipText(
 
 void CInventoryDialog::SetTooltipText(
         const Filigree& filigree,
-        CPoint tipTopLeft,
-        CPoint tipAlternate,
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate,
         bool rightAlign)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, rightAlign);
@@ -925,8 +925,8 @@ void CInventoryDialog::SetTooltipText(
 
 void CInventoryDialog::SetTooltipText(
         const std::string& setBonus,
-        CPoint tipTopLeft,
-        CPoint tipAlternate,
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate,
         bool rightAlign)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, rightAlign);
@@ -936,8 +936,8 @@ void CInventoryDialog::SetTooltipText(
 
 void CInventoryDialog::SetTooltipText(
         const Gem& gem,
-        CPoint tipTopLeft,
-        CPoint tipAlternate,
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate,
         bool rightAlign)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, rightAlign);

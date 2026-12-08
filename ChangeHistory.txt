@@ -1,5 +1,6 @@
 Build 2.0.0.88
 
+Changes with the help of Anthropic Claude
 ---Duplicate Enhancement icons removed  and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ---Duplicate Feat icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ---Duplicate Spell icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
@@ -31,9 +32,47 @@ Build 2.0.0.88
 ---Twists of Fate are no longer used: the old unused Epic Destinies pane source (EpicDestiniesPane.cpp/.h), which held the last Twist of Fate code, has been removed along with its unused Destiny tree dialog (DestinyTreeDialog.cpp/.h) (Changes by Anthropic Claude)
 ---Enhancement, Epic Destiny and Reaper tree tooltips: descriptions now support coloured text using {colour=#RGB}text{/colour} or {colour=#RRGGBB}text{/colour} tags (Changes by Anthropic Claude)
 ---Alchemist trees: Orchidium (blood red), Verdanite (forest green), Gildleaf (gold), Ceruleite (navy blue), Crimsonite (crimson) and Pyrite (orange) are now shown coloured in enhancement descriptions (Changes by Anthropic Claude)
----Epic feats: Master of the Storm, Alignment, Fire and Light, Force and Decay can no longer be trained if you have Magical Ambush (Master of Knowledge is unaffected) (Reported by hit_fido) (Changes by Anthropic Claude)
----Feat "Weapon Finesse" Fortification bypass now only applies when using a Finesseable weapon (Reported by Anty) (Changes by Anthropic Claude)
+---Epic feats: Master of the Storm, Alignment, Fire and Light, Force and Decay can no longer be trained if you have Magical Ambush (Master of Knowledge is unaffected) (Reported by hit_fido and IsThatSanta) (Changes by Anthropic Claude)
+---Feat "Weapon Finesse" Fortification bypass now applies correctly (Reported by Anty and SpartanKiller13) (Changes by Anthropic Claude)
+---Feat "Past Life: Rogue - Arcane Trickster" icon recoloured to match the gold palette of the other class Past Life icons (Changes by Anthropic Claude)
+---Enhancement, Epic Destiny and Reaper trees: the Reset Tree button can now be clicked correctly when Windows display scaling is above 100% (Reported by Snatas) (Changes by Anthropic Claude)
+---Menu icons are now drawn with a transparent background instead of a grey box (Changes by Anthropic Claude)
+---Fixed GDI resource leaks: a pen leaked on each repaint of the skills selection, a font leaked on each repaint of a set bonus button, and a bitmap leaked for each feat selection button created (Changes by Anthropic Claude)
+---Drawing code now restores the device context state it changes (selected bitmap, text colour and background mode) in the class/feat display, dark mode combo box, header, button and tab painting, and print output (Changes by Anthropic Claude)
+---Code: functions taking class/struct parameters (strings, CString, CRect, CPoint, items etc.) by value now take them by const reference where safe, avoiding needless copies (Changes by Anthropic Claude)
+---Forum Export: fixed badly formed BB code tags: unclosed table rows for restricted gear slots and the Heart of Wood/Lesser Reincarnation line, missing rows when a level has more than one feat slot (Consolidated feats), the ability name appearing outside the table on level up rows, and a stray [/COLOR] in the Spell Powers header (Changes by Anthropic Claude)
+---Forum Export: the plain text export now also removes the feat swap colour and strike through tags (Changes by Anthropic Claude)
+---Forum Export: the Bonuses table now includes the Legendary bonus column, matching the Bonuses pane (Changes by Anthropic Claude)
+---Code: Forum Export colour tags are now named #defines (COLOR_FIREBRICK, COLOR_MEDIUM_SEA_GREEN, COLOR_GOLD, COLOR_MEDIUM_PURPLE) instead of repeated literal text (Changes by Anthropic Claude)
+---Code: Forum Export size tags are now named #defines (SIZE_MEDIUM, SIZE_LARGE, SIZE_X_LARGE, SIZE_XX_LARGE) instead of repeated literal text (Changes by Anthropic Claude)
+---Code: Forum Export closing colour and size tags are now the END_COLOR and END_SIZE #defines (Changes by Anthropic Claude)
+---Code: Forum Export table tags are now the TABLE/END_TABLE, TR/END_TR and TD/END_TD #defines (Changes by Anthropic Claude)
+---Code: Forum Export line endings are now the NEW_LINE #define (Changes by Anthropic Claude)
+---Code: Forum Export horizontal rules are now the HORIZONTAL_RULE #define (Changes by Anthropic Claude)
+---Code: the remaining Forum Export tags are now #defines (FONT_COURIER/END_FONT, CODE/END_CODE, STRIKE_THROUGH/END_STRIKE_THROUGH), so no BB code tag text is repeated in the code (Changes by Anthropic Claude)
+---The Log window, if hidden when the application was last closed, is now hidden again once the application data load has completed (it is still shown during the load) (Changes by Anthropic Claude)
+---Class and Feats: moving a class up (right click Up 1..19) past another level of the same class now keeps that class's trained skills and feats in class level order, instead of putting a later class level's selections before its first level (Changes by Anthropic Claude)
+---Class and Feats: the right click Up 10..19 options are now correctly disabled when the move is not possible (previously they were always enabled and could move to before level 1) (Changes by Anthropic Claude)
+---Class and Feats: moving a class down (right click Down 1..19) past another level of the same class now keeps that class's trained skills and feats in class level order. A move down can never go beyond the last class level, and only the first MAX_CLASS_LEVEL levels can be moved up or down as the levels above are fixed class types (Changes by Anthropic Claude)
+---Class and Feats: the class drop down buttons at the top of the class columns are now drawn in the dark theme colours when dark mode is enabled (Changes by Anthropic Claude)
+---Code: removed the unused MFCCheckBox.cpp/.h files (not part of the project and could not compile) (Changes by Anthropic Claude)
+---Code: removed 25 unused source files that were not part of the project (ActiveEffect, AutomaticAcquision, BreakdownItemDice, BreakdownItemWeaponOtherDamageEffects, ClassFile, EnhancementsFile, EpicDestinySpendInTree, FavorEntry, OutlookControl, RaceFile, RequirementBase, RequirementBlock, SelectedEnhancementTrees) and the stale include of BreakdownItemWeaponOtherDamageEffects.h (Changes by Anthropic Claude)
+---Import V1 file: the special feats that unlock the imported enhancement trees (e.g. "Harper Agent Tree") and epic destiny trees (e.g. "Exalted Angel") are now trained before the trees are applied, so the imported trees and their AP spends are no longer auto revoked (Reported by MrEkshin) (Changes by Anthropic Claude)
+
+Manual fixes etc:
 ---Enhancement "Morninglord: Rejuvenation of Dawn" now correctly costs 1ap (Reported by ZombiePossum)
+---Sapphire of Negative Healing Amplification is now correctly an Profane bonus (Reported by Xylyth)
+---Filigree set bonus item "Divinity: +10% Fortification Bypass" is now correctly a stacking bonus (Reported by SpartanKiller13)
+---The filigree "City's Beacon/Enlightened Step +2 Strength" should now correctly award a stack of the "The City's Beacon" set bonus
+---Item "Legendary Null Blade" should now have the correct enhancement bonus of 16 (Wiki also fixed) (Reported by christhemisss)
+---"Vanguard: Vicious Shield II" CTR and CM are no longer a Competence bonus ahd should correctly stack (Reported by keluynn-Zey)
+---Morningstar and Warhammer are now classed as two handed weapons so that strikethrough will correctly apply to them (Reported by keluynn-Zey)
+
+Other changes merged from other contributers:
+---Fixes for import from the ddo-gear-planner.com by illusionistpm merged
+---Fixes for the select item dialog to speed up item sorting by longfreename merged
+---Fixes for 12 items which had incorrect names merged from work by longfreename
+---Missing Legendary Duergarcraft slashing weapons added by longfreename
 
 Build 2.0.0.87
 
@@ -4614,6 +4653,8 @@ Build 2.0.0.19
 Build 2.0.0.18
 
 ---"Divine Disciple: Light and Dark" now correctly has 3 ranks at 1ap/rank not 1 rank at 3ap (Reported by MrEkshin)
+---Import V1 file and Load enhancement/destiny tree from file: the import now adds a log entry and marks the document as modified (Changes by Anthropic Claude)
+---Class and Feats: the control's measured size now matches what is drawn (feat column gaps, header and level row heights, and the spell slot columns when the spell toggle is on are now included), and toggling the spell columns now resizes the control (Changes by Anthropic Claude)
 ---"Divine Disciple" core items now all correctly obey the requirements needed to train
 ---"Divine Disciple" core items will now have the correct "Can Revoke" flags during tree training
 ---"Divine Disciple: Acceptance" now has its icon

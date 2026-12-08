@@ -3104,7 +3104,7 @@ void CBreakdownsPane::OnLButtonUp(UINT nFlags, CPoint point)
     }
 }
 
-void CBreakdownsPane::CalculatePercent(CPoint point)
+void CBreakdownsPane::CalculatePercent(const CPoint& point)
 {
     CRect rect;
     CRect rctDivider;

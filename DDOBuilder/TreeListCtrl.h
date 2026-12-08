@@ -26,8 +26,8 @@ namespace MfcControls
             {
                 return GetSubstring(0);
             };
-            void SetSubstring(int m_nSub, CString m_sText);
-            void InsertItem(CString m_sText)
+            void SetSubstring(int m_nSub, const CString& m_sText);
+            void InsertItem(const CString& m_sText)
             {
                 SetSubstring(0, m_sText);
             };
@@ -128,12 +128,12 @@ namespace MfcControls
             int GetItemLevel(HTREEITEM hItem, HTREEITEM hBranchRoot = NULL, int iLevelsCheckedSoFar = 0);
             CSize GetImageDimensions(HTREEITEM hItem);
             void UpdateDisplay();
-            BOOL LocatePickLists(CString CustNum,BOOL HighlightLast,int ReturnToPickID);
+            BOOL LocatePickLists(const CString& CustNum,BOOL HighlightLast,int ReturnToPickID);
             CString GetNextLine(CString &message);
             CString Return_SelectedCustNum();
             int Return_SelectedPick();
-            BOOL IsInPickingList(CString csItem,CString OrdNum);
-            BOOL IsPointInBitmap(CPoint pt);
+            BOOL IsInPickingList(const CString& csItem,const CString& OrdNum);
+            BOOL IsPointInBitmap(const CPoint& pt);
             void ExpandBranch(HTREEITEM hItem);
             void CollapseBranch();
             void ExpandBranch();
@@ -278,7 +278,7 @@ namespace MfcControls
             BOOL SelectDropTarget(HTREEITEM hItem);
             BOOL SelectSetFirstVisible(HTREEITEM hItem);
             CEdit * EditLabel(HTREEITEM hItem);
-            HTREEITEM HitTest(CPoint pt, UINT* pFlags = NULL) const;
+            HTREEITEM HitTest(const CPoint& pt, UINT* pFlags = NULL) const;
             HTREEITEM HitTest(TVHITTESTINFO* pHitTestInfo) const;
             CImageList * CreateDragImage(HTREEITEM hItem);
             BOOL SortChildren(HTREEITEM hItem);
@@ -314,7 +314,7 @@ namespace MfcControls
             virtual BOOL EnableWindow(BOOL bEnable);
 
             void DeleteAllChildren(HTREEITEM hItem);
-            BOOL IsPtInBitmap(CPoint pt);
+            BOOL IsPtInBitmap(const CPoint& pt);
 
         protected:
             int StretchWidth(int m_nWidth, int m_nMeasure);

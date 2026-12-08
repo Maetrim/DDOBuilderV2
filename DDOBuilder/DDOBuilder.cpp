@@ -32,8 +32,130 @@
 #include "DDOBuilderView.h"
 #include "LocalSettingsStore.h"
 #include "LogPane.h"
+#include "EnhancementTree.h"
 #include <HtmlHelp.h>
+#include <set>
 
+namespace
+{
+    // a special feat that can be trained on a life to unlock a tree
+    bool IsTreeUnlockSpecialFeat(const std::string& featName)
+    {
+        const Feat& feat = FindFeat(featName);
+        return (feat.Acquire() == FeatAcquisition_UniversalTree
+                || feat.Acquire() == FeatAcquisition_EpicDestinyTree
+                || feat.Acquire() == FeatAcquisition_Special);
+    }
+
+    bool IsFeatRequirement(const Requirement& requirement)
+    {
+        return (requirement.Type() == Requirement_Feat
+                || requirement.Type() == Requirement_FeatTrained
+                || requirement.Type() == Requirement_FeatAnySource);
+    }
+
+    void TrainTreeUnlockFeat(
+            Build* pBuild,
+            const std::string& featName,
+            const std::string& treeName,
+            const char* treeKind)
+    {
+        pBuild->TrainSpecialFeat(featName);
+        std::stringstream ss;
+        ss << "Special feat \"" << featName << "\" trained for imported "
+                << treeKind << " tree \"" << treeName << "\"";
+        GetLog().AddLogEntry(ss.str().c_str());
+    }
+
+    // Imported enhancement and destiny trees are revoked when the build does
+    // not meet the tree's requirements (e.g. the "Exalted Angel" special feat
+    // is needed to claim the Exalted Angel destiny tree and the "Harper Agent
+    // Tree" special feat (or 3 Harpers favor rewards) for the Harper Agent
+    // tree). Train any special feats the imported trees require so they are
+    // kept.
+    void TrainImportedTreeFeats(
+            Build* pBuild,
+            const std::set<std::string>& treeNames,
+            const char* treeKind)
+    {
+        size_t level = (pBuild->Level() > 0) ? pBuild->Level() - 1 : 0;   // 0 based
+        for (auto&& tnit: treeNames)
+        {
+            const EnhancementTree& tree = GetEnhancementTree(tnit);
+            if (tree.Name() != tnit
+                    || !tree.HasRequirementsToTrain())
+            {
+                continue;   // unknown tree or no requirements
+            }
+            // all required feats
+            for (auto&& rit: tree.RequirementsToTrain().Requires())
+            {
+                if (IsFeatRequirement(rit))
+                {
+                    for (auto&& fit: rit.Item())
+                    {
+                        if (IsTreeUnlockSpecialFeat(fit)
+                                && pBuild->GetSpecialFeatTrainedCount(fit) == 0)
+                        {
+                            TrainTreeUnlockFeat(pBuild, fit, tnit, treeKind);
+                        }
+                    }
+                }
+            }
+            // one of a set of requirements (e.g. tree feat or favor rewards),
+            // train the first special feat option if none are met
+            for (auto&& oit: tree.RequirementsToTrain().OneOf())
+            {
+                if (!oit.Met(*pBuild, level, true, Inventory_Unknown, Weapon_Unknown, Weapon_Unknown))
+                {
+                    bool bTrained = false;
+                    for (auto&& rit: oit.Requirements())
+                    {
+                        if (IsFeatRequirement(rit))
+                        {
+                            for (auto&& fit: rit.Item())
+                            {
+                                if (IsTreeUnlockSpecialFeat(fit)
+                                        && pBuild->GetSpecialFeatTrainedCount(fit) == 0)
+                                {
+                                    TrainTreeUnlockFeat(pBuild, fit, tnit, treeKind);
+                                    bTrained = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (bTrained)
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // collect the names of all trees selected or spent in
+    template <typename SpendList>
+    std::set<std::string> ImportedTreeNames(
+            const SelectedTrees& selTrees,
+            const SpendList& treeSpends)
+    {
+        std::set<std::string> treeNames;
+        for (auto&& tit: selTrees.TreeName())
+        {
+            treeNames.insert(tit);
+        }
+        if (selTrees.HasTier5Tree())
+        {
+            treeNames.insert(selTrees.Tier5Tree());
+        }
+        for (auto&& sit: treeSpends)
+        {
+            treeNames.insert(sit.TreeName());
+        }
+        return treeNames;
+    }
+}
 // CDDOBuilderApp
 
 BEGIN_MESSAGE_MAP(CDDOBuilderApp, CWinAppEx)
@@ -1882,6 +2004,12 @@ void CDDOBuilderApp::ConvertToNewDataStructure(LegacyCharacter& importedCharacte
             trees.SetTier5Tree(importedCharacter.Tier5Tree());
             importedCharacter.Set_SelectedTrees(trees);
         }
+        // the special feats that unlock the imported enhancement trees must be
+        // trained before the trees are set, else they get auto revoked
+        TrainImportedTreeFeats(
+                pBuild,
+                ImportedTreeNames(importedCharacter.SelectedTrees(), importedCharacter.EnhancementTreeSpend()),
+                "enhancement");
         pBuild->Enhancement_SetSelectedTrees(importedCharacter.SelectedTrees());
         pBuild->Set_EnhancementTreeSpend(importedCharacter.EnhancementTreeSpend());
         if (importedCharacter.HasU51Destiny_Tier5Tree())
@@ -1890,6 +2018,12 @@ void CDDOBuilderApp::ConvertToNewDataStructure(LegacyCharacter& importedCharacte
             trees.SetTier5Tree(importedCharacter.U51Destiny_Tier5Tree());
             importedCharacter.Set_DestinyTrees(trees);
         }
+        // the special feats that unlock the imported destiny trees must be
+        // trained before the trees are set, else they get auto revoked
+        TrainImportedTreeFeats(
+                pBuild,
+                ImportedTreeNames(importedCharacter.DestinyTrees(), importedCharacter.DestinyTreeSpend()),
+                "destiny");
         pBuild->Destiny_SetSelectedTrees(importedCharacter.DestinyTrees());
         pBuild->Set_DestinyTreeSpend(importedCharacter.DestinyTreeSpend());
         pBuild->Set_ReaperTreeSpend(importedCharacter.ReaperTreeSpend());
@@ -1983,6 +2117,12 @@ void CDDOBuilderApp::ConvertToNewDataStructure(LegacyCharacter& importedCharacte
         //pBuild->BuildNowActive();
         //pBuildsPane->PopulateBuildsList();
         pBuildsPane->ReselectCurrentItem();
+        std::stringstream ss;
+        ss << "Legacy character \"" << importedCharacter.Name() << "\" imported as a new life.";
+        GetLog().AddLogEntry(ss.str().c_str());
+        // OnNewImportLife clears the modified flag for the first life, the
+        // document has changed due to the import
+        pBuild->SetModifiedFlag(TRUE);
     }
 }
 

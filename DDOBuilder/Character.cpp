@@ -146,7 +146,7 @@ const Life& Character::GetLife(size_t lifeIndex) const
 
 void Character::SetLifeName(
         size_t lifeIndex,
-        CString name)
+        const CString& name)
 {
     std::list<Life>::iterator lit = m_Lives.begin();
     std::advance(lit, lifeIndex);

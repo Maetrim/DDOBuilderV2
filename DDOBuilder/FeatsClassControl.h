@@ -75,7 +75,7 @@ private:
     size_t DrawTopLine(CDC* pDC);
     size_t DrawLevelLine(CDC* pDC, size_t top, size_t level);
     void DrawFeat(CDC* pDC, CRect rctItem, size_t featIndex, size_t level);
-    HitCheckItem HitCheck(CPoint mouse) const;
+    HitCheckItem HitCheck(const CPoint& mouse) const;
     void DoClass1();
     void DoClass2();
     void DoClass3();

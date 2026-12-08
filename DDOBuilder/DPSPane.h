@@ -76,7 +76,7 @@ class CDPSPane :
         double AttackCooldown(const Attack& attack) const;
         void ShowTip(const Attack& attack, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const Attack& attack, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const Attack& attack, const CPoint& tipTopLeft, const CPoint& tipAlternate);
 
         void CalculateAttackChainDPS();
         double EvaluateAttack(AttackType at, const Attack& attack, const std::list<AttackBuff>& buffs, double timePoint);

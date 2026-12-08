@@ -81,6 +81,9 @@ MemoryDC::MemoryDC(CDC* pDC, const CRect* pRect) :
         m_bPrinting = pDC->m_bPrinting;
         m_hDC       = pDC->m_hDC;
         m_hAttribDC = pDC->m_hAttribDC;
+        // FillSolidRect below sets the background colour of the DC we are
+        // sharing, use its current colour so it is left unchanged
+        m_crOldBkColor = GetBkColor();
     }
 
     // fill background 

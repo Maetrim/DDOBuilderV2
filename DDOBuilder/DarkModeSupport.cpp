@@ -152,11 +152,13 @@ static void PaintDarkComboBox(HWND hWnd, HDC hdc)
                 std::vector<TCHAR> text(len + 1, 0);
                 ::SendMessage(hWnd, CB_GETLBTEXT, sel, reinterpret_cast<LPARAM>(&text[0]));
                 HGDIOBJ hOldFont = ::SelectObject(hdc, reinterpret_cast<HFONT>(::SendMessage(hWnd, WM_GETFONT, 0, 0)));
-                ::SetBkMode(hdc, TRANSPARENT);
-                ::SetTextColor(hdc, bEnabled ? c_comboTextDark : c_disabledTextColour);
+                int oldBkMode = ::SetBkMode(hdc, TRANSPARENT);
+                COLORREF oldTextColour = ::SetTextColor(hdc, bEnabled ? c_comboTextDark : c_disabledTextColour);
                 RECT rcText = rcItem;
                 rcText.left += 2;
                 ::DrawText(hdc, &text[0], -1, &rcText, DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX | DT_END_ELLIPSIS);
+                ::SetTextColor(hdc, oldTextColour);
+                ::SetBkMode(hdc, oldBkMode);
                 ::SelectObject(hdc, hOldFont);
             }
         }
@@ -711,7 +713,8 @@ static void PaintDarkHeader(HWND hHeader, HDC hdc)
     HPEN hDivider = ::CreatePen(PS_SOLID, 1, c_headerDividerDark);
     HGDIOBJ hOldPen = ::SelectObject(hdc, hDivider);
     HGDIOBJ hOldFont = ::SelectObject(hdc, reinterpret_cast<HFONT>(::SendMessage(hHeader, WM_GETFONT, 0, 0)));
-    ::SetBkMode(hdc, TRANSPARENT);
+    int oldBkMode = ::SetBkMode(hdc, TRANSPARENT);
+    COLORREF oldTextColour = ::GetTextColor(hdc);
     bool bEnabled = (::IsWindowEnabled(hHeader) != FALSE);
 
     int count = Header_GetItemCount(hHeader);
@@ -789,6 +792,8 @@ static void PaintDarkHeader(HWND hHeader, HDC hdc)
     ::MoveToEx(hdc, rcClient.left, rcClient.bottom - 1, NULL);
     ::LineTo(hdc, rcClient.right, rcClient.bottom - 1);
 
+    ::SetTextColor(hdc, oldTextColour);
+    ::SetBkMode(hdc, oldBkMode);
     ::SelectObject(hdc, hOldFont);
     ::SelectObject(hdc, hOldPen);
     ::DeleteObject(hDivider);
@@ -1058,7 +1063,8 @@ static void PaintDarkButton(HWND hWnd, HDC hdc)
     UINT prefixFlag = ((uiState & UISF_HIDEACCEL) != 0) ? DT_HIDEPREFIX : 0;
     std::basic_string<TCHAR> text = WindowText(hWnd);
     HGDIOBJ hOldFont = ::SelectObject(hdc, reinterpret_cast<HFONT>(::SendMessage(hWnd, WM_GETFONT, 0, 0)));
-    ::SetBkMode(hdc, TRANSPARENT);
+    int oldBkMode = ::SetBkMode(hdc, TRANSPARENT);
+    COLORREF oldTextColour = ::GetTextColor(hdc);
     COLORREF textColour = bEnabled ? c_comboTextDark : c_buttonDisabledTextDark;
     bool bPushLike = (style & BS_PUSHLIKE) != 0;
     bool bChecked = (state & BST_CHECKED) != 0;
@@ -1238,6 +1244,8 @@ static void PaintDarkButton(HWND hWnd, HDC hdc)
             ::DrawFocusRect(hdc, &rcFocus);
         }
     }
+    ::SetTextColor(hdc, oldTextColour);
+    ::SetBkMode(hdc, oldBkMode);
     ::SelectObject(hdc, hOldFont);
 }
 
@@ -1328,7 +1336,8 @@ static void PaintDarkTabControl(HWND hTab, HDC hdc)
     FrameSolid(hdc, rcPage, c_editBorderDark);
 
     HGDIOBJ hOldFont = ::SelectObject(hdc, reinterpret_cast<HFONT>(::SendMessage(hTab, WM_GETFONT, 0, 0)));
-    ::SetBkMode(hdc, TRANSPARENT);
+    int oldBkMode = ::SetBkMode(hdc, TRANSPARENT);
+    COLORREF oldTextColour = ::GetTextColor(hdc);
     HIMAGELIST hImages = TabCtrl_GetImageList(hTab);
     int selected = TabCtrl_GetCurSel(hTab);
     POINT ptMouse;
@@ -1405,6 +1414,8 @@ static void PaintDarkTabControl(HWND hTab, HDC hdc)
     }
     ::SelectObject(hdc, hOldPen);
     ::DeleteObject(hBorder);
+    ::SetTextColor(hdc, oldTextColour);
+    ::SetBkMode(hdc, oldBkMode);
     ::SelectObject(hdc, hOldFont);
 }
 

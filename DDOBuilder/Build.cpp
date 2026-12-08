@@ -1284,6 +1284,106 @@ void Build::SwapClasses(size_t level1, size_t level2)
     (*it).Set_TrainedFeats(tf1);
     UpdateSkillPoints(level2);
 
+    UpdateAfterClassLevelsChanged();
+    // add the log entry
+    std::stringstream ss;
+    ss << "Class at level " << level1+1 << "("<<c1<<") swapped with class at level "<<level2+1 << "(" << c2 <<")";
+    GetLog().AddLogEntry(ss.str().c_str());
+}
+
+void Build::MoveClass(size_t fromLevel, size_t toLevel)
+{
+    // The class at fromLevel moves to toLevel and the class at toLevel moves
+    // to fromLevel (same class layout as SwapClasses). If the moved class also
+    // has other levels between the two, a straight swap would put the
+    // skills/feats trained for one level of that class out of class level
+    // order (e.g. its 2nd level selections before its 1st). Instead the
+    // trained data of the moved class is kept in class level order across the
+    // levels it occupies after the move, and the class from toLevel (with its
+    // data) goes to fromLevel.
+    ASSERT(toLevel != fromLevel);
+    ASSERT(fromLevel < MAX_CLASS_LEVEL && toLevel < MAX_CLASS_LEVEL);
+    std::string movedClass = ClassAtLevel(fromLevel);
+    size_t firstLevel = min(fromLevel, toLevel);
+    size_t lastLevel = max(fromLevel, toLevel);
+    std::vector<size_t> classLevels;    // levels of the moved class in range, before the move
+    std::vector<size_t> newClassLevels; // levels of the moved class in range, after the move
+    for (size_t level = firstLevel; level <= lastLevel; ++level)
+    {
+        if (ClassAtLevel(level) == movedClass)
+        {
+            classLevels.push_back(level);
+            if (level != fromLevel)
+            {
+                newClassLevels.push_back(level);
+            }
+        }
+        if (level == toLevel)
+        {
+            newClassLevels.push_back(level);
+        }
+    }
+    if (classLevels.size() <= 1)
+    {
+        // no other level of this class in the way, a simple swap is correct
+        SwapClasses(toLevel, fromLevel);
+        return;
+    }
+    ASSERT(classLevels.size() == newClassLevels.size());
+
+    struct LevelContent
+    {
+        std::string className;
+        std::list<TrainedSkill> skills;
+        std::list<TrainedFeat> feats;
+    };
+    auto getContent = [this](size_t level)
+    {
+        LevelContent content;
+        const LevelTraining& lt = LevelData(level);
+        content.className = lt.HasClass() ? lt.Class() : Class_Unknown;
+        content.skills = lt.TrainedSkills();
+        content.feats = lt.TrainedFeats();
+        return content;
+    };
+    auto setContent = [this](size_t level, const LevelContent& content)
+    {
+        std::list<LevelTraining>::iterator it = m_Levels.begin();
+        std::advance(it, level);
+        (*it).Set_Class(content.className);
+        (*it).Set_TrainedSkills(content.skills);
+        (*it).Set_TrainedFeats(content.feats);
+        UpdateSkillPoints(level);
+    };
+
+    // read everything before changing anything
+    LevelContent displaced = getContent(toLevel);
+    std::vector<LevelContent> classContent;
+    for (auto&& level : classLevels)
+    {
+        classContent.push_back(getContent(level));
+    }
+    // the moved class keeps its trained data in class level order
+    for (size_t i = 0; i < newClassLevels.size(); ++i)
+    {
+        setContent(newClassLevels[i], classContent[i]);
+    }
+    // and the class that was at toLevel ends up at fromLevel
+    setContent(fromLevel, displaced);
+
+    UpdateAfterClassLevelsChanged();
+    // add the log entry
+    std::stringstream ss;
+    ss << "Class at level " << fromLevel+1 << "(" << movedClass << ") moved "
+        << (toLevel < fromLevel ? "up" : "down") << " to level "
+        << toLevel+1 << ", class at level " << toLevel+1 << "(" << displaced.className
+        << ") moved to level " << fromLevel+1
+        << " (" << movedClass << " trained skills and feats kept in class level order)";
+    GetLog().AddLogEntry(ss.str().c_str());
+}
+
+void Build::UpdateAfterClassLevelsChanged()
+{
     UpdateCachedClassLevels();
 
     SetModifiedFlag(TRUE);
@@ -1292,10 +1392,6 @@ void Build::SwapClasses(size_t level1, size_t level2)
     VerifyTrainedFeats();
     AutoTrainSingleSelectionFeats();
     VerifyGear();
-    // add the log entry
-    std::stringstream ss;
-    ss << "Class at level " << level1+1 << "("<<c1<<") swapped with class at level "<<level2+1 << "(" << c2 <<")";
-    GetLog().AddLogEntry(ss.str().c_str());
 }
 
 int Build::LevelUpsAtLevel(AbilityType ability, size_t level) const
@@ -4515,7 +4611,7 @@ Item Build::GetLatestVersionOfItem(InventorySlotType slot, Item original)
     return newVersion;
 }
 
-Item Build::GetLatestVersionOfItem(InventorySlotType slot, LegacyItem original)
+Item Build::GetLatestVersionOfItem(InventorySlotType slot, const LegacyItem& original)
 {
     Item foundItem = FindItem(original.Name());
     // no name if not found

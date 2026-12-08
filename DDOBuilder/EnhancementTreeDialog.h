@@ -20,7 +20,7 @@ class EnhancementHitBox
         };
         ~EnhancementHitBox() {};
 
-        bool IsInRect(CPoint point) const
+        bool IsInRect(const CPoint& point) const
         {
             return (m_rect.PtInRect(point) != 0);
         };
@@ -98,14 +98,14 @@ class CEnhancementTreeDialog :
         static void InitialiseStaticImages();
         void RenderTreeItem(const EnhancementTreeItem& item, CDC* pDC);
         void RenderItemCore(const EnhancementTreeItem& item, CDC* pDC);
-        void RenderItemClickie(const EnhancementTreeItem& item, CDC* pDC, CRect itemRect);
-        void RenderItemPassive(const EnhancementTreeItem& item, CDC* pDC, CRect itemRect);
+        void RenderItemClickie(const EnhancementTreeItem& item, CDC* pDC, const CRect& itemRect);
+        void RenderItemPassive(const EnhancementTreeItem& item, CDC* pDC, const CRect& itemRect);
         void RenderItemState(const EnhancementTreeItem& item, CDC* pDC, CRect itemRect);
         void RenderItemSelection(const EnhancementTreeItem& item, CDC* pDC, const CRect& itemRect);
         const EnhancementTreeItem* FindByPoint(CRect* pRect = NULL) const;
         void ShowTip(const EnhancementTreeItem& item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const EnhancementTreeItem& item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const EnhancementTreeItem& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
         bool CanSwapTree(enum TreeType tt) const;
         void ValidateTreeSelections();
         void ApplyArrowToItem(bool bUpArrows);

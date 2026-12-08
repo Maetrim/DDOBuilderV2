@@ -53,7 +53,7 @@ class CFeatSelectionDialog :
         void LoadFeatBitmap();
         void ShowTip(CRect itemRect);
         void HideTip();
-        void SetTooltipText(CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const CPoint& tipTopLeft, const CPoint& tipAlternate);
         CMFCButtonMMRelay m_featButton;
         Character * m_pCharacter;
         Feat m_feat;

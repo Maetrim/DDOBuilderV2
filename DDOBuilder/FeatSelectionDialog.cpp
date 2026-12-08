@@ -143,7 +143,9 @@ void CFeatSelectionDialog::LoadFeatBitmap()
             &image,
             CSize(32, 32));
     }
-    m_featButton.SetBitmap(image.Detach());
+    // CMFCButton copies the bitmap (BM_SETIMAGE does not take ownership), so
+    // leave it owned by image which deletes it when it goes out of scope
+    m_featButton.SetBitmap((HBITMAP)image);
 }
 
 void CFeatSelectionDialog::OnFeatButtonLeftClick()
@@ -272,8 +274,8 @@ void CFeatSelectionDialog::HideTip()
 }
 
 void CFeatSelectionDialog::SetTooltipText(
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     if (m_pCharacter != NULL
             && m_pCharacter->ActiveBuild() != NULL)

@@ -72,8 +72,8 @@ class CItemSelectDialog : public CDialog
 
         void ShowTip(const Item& item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const Item& item, CPoint tipTopLeft, CPoint tipAlternate);
-        void SetTooltipText(const Augment& augment, CPoint tipTopLeft, CPoint tipAlternate, bool rightAlign);
+        void SetTooltipText(const Item& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
+        void SetTooltipText(const Augment& augment, const CPoint& tipTopLeft, const CPoint& tipAlternate, bool rightAlign);
         void SetupFilterCombobox();
         void RemoveAugment(std::vector<ItemAugment>* augments, const std::string& name);
         void SetupItemLevel(size_t maxLevel, size_t currentLevel, bool bSelectable);

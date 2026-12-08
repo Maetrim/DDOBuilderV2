@@ -11,7 +11,6 @@
 #include "BreakdownItemWeaponCriticalThreatRange.h"
 #include "BreakdownItemWeaponCriticalMultiplier.h"
 #include "BreakdownItemWeaponDRBypass.h"
-#include "BreakdownItemWeaponOtherDamageEffects.h"
 #include "BreakdownItemWeaponAttackSpeed.h"
 #include "BreakdownItemWeaponVorpalRange.h"
 #include "WeaponDamageTypes.h"

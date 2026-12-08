@@ -22,7 +22,7 @@ class InventoryHitBox
         };
         ~InventoryHitBox() {};
 
-        bool IsInRect(CPoint point) const
+        bool IsInRect(const CPoint& point) const
         {
             return (m_rect.PtInRect(point) != 0);
         };
@@ -56,7 +56,7 @@ class FiligreeHitBox
         };
         ~FiligreeHitBox() {};
 
-        bool IsInRect(CPoint point) const
+        bool IsInRect(const CPoint& point) const
         {
             return (m_rect.PtInRect(point) != 0);
         };
@@ -135,13 +135,13 @@ class CInventoryDialog :
                 CRect * pRect = NULL) const;
         void ShowTip(const Item & item, CRect itemRect);
         void ShowTip(const Filigree& filigree, CRect itemRect);
-        void ShowTip(const Filigree& filigree, CPoint itemPoint);
+        void ShowTip(const Filigree& filigree, const CPoint& itemPoint);
         void ShowTip(const Gem& gem, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const Item& item, CPoint tipTopLeft, CPoint tipAlternate);
-        void SetTooltipText(const Filigree& filigree, CPoint tipTopLeft, CPoint tipAlternate, bool rightAlign);
-        void SetTooltipText(const std::string& setBonus, CPoint tipTopLeft, CPoint tipAlternate, bool rightAlign);
-        void SetTooltipText(const Gem& gem, CPoint tipTopLeft, CPoint tipAlternate, bool rightAlign);
+        void SetTooltipText(const Item& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
+        void SetTooltipText(const Filigree& filigree, const CPoint& tipTopLeft, const CPoint& tipAlternate, bool rightAlign);
+        void SetTooltipText(const std::string& setBonus, const CPoint& tipTopLeft, const CPoint& tipAlternate, bool rightAlign);
+        void SetTooltipText(const Gem& gem, const CPoint& tipTopLeft, const CPoint& tipAlternate, bool rightAlign);
         CRect GetItemRect(InventorySlotType slot) const;
         void NotifySlotLeftClicked(InventorySlotType slot);
         void NotifySlotRightClicked(InventorySlotType slot);

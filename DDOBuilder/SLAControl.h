@@ -15,7 +15,7 @@ class SLAHitBox
         };
         ~SLAHitBox() {};
 
-        bool IsInRect(CPoint point) const
+        bool IsInRect(const CPoint& point) const
         {
             return (m_rect.PtInRect(point) != 0);
         };
@@ -137,7 +137,7 @@ class CSLAControl :
         const SLAHitBox* FindByPoint(CRect * pRect = NULL) const;
         void ShowTip(const SLAHitBox& item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const SLAHitBox& item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const SLAHitBox& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
 
         Character* m_pCharacter;
         CSize m_bitmapSize;

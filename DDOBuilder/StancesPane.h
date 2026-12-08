@@ -114,7 +114,7 @@ class CStancesPane :
         void PositionWindow(CWnd* pWnd, CRect* itemRect, int maxX);
         void ShowTip(const CStanceButton& item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const CStanceButton& item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const CStanceButton& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
         void UpdateSliders(const Effect& effect, bool bApply);
         std::list<SliderItem>::iterator GetSlider(const Effect& effect, bool bCreateIfMissing);
         std::list<SliderItem>::iterator GetSlider(UINT controlId);

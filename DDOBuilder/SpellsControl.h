@@ -17,7 +17,7 @@ class SpellHitBox
         };
         ~SpellHitBox() {};
 
-        bool IsInRect(CPoint point) const
+        bool IsInRect(const CPoint& point) const
         {
             return (m_rect.PtInRect(point) != 0);
         };
@@ -81,7 +81,7 @@ class CSpellsControl :
         const SpellHitBox* FindByPoint(CRect* pRect = NULL) const;
         void ShowTip(const SpellHitBox& item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const SpellHitBox& item, CPoint tipTopLeft, CPoint tipAlternate);
+        void SetTooltipText(const SpellHitBox& item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
         void ApplySpellEffects(const std::list<TrainedSpell>& spells);
         void RevokeSpellEffects(const std::list<TrainedSpell>& spells, size_t casterLevel);
         void ProcessScrollBars(int cx, int cy);

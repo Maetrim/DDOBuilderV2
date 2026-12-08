@@ -288,8 +288,8 @@ void CDCPane::HideTip()
 
 void CDCPane::SetTooltipText(
         const CDCButton & item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     m_tooltip.SetOrigin(tipTopLeft, tipAlternate, false);
     m_tooltip.SetDCItem(*m_pCharacter->ActiveBuild(), &item.GetDCItem());

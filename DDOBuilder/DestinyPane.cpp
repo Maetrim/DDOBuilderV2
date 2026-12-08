@@ -963,8 +963,8 @@ void CDestinyPane::HideTip()
 
 void CDestinyPane::SetTooltipText(
         const CIconButton & item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     CString text;
     item.GetWindowText(text);
@@ -1217,6 +1217,10 @@ void CDestinyPane::OnLoadTree()
                                     break;
                                 }
                             }
+                            std::stringstream ss;
+                            ss << "Destiny tree \"" << loadedTree.TreeName() << "\" imported from file.";
+                            GetLog().AddLogEntry(ss.str().c_str());
+                            pBuild->SetModifiedFlag(TRUE);
                         }
                     }
                     else

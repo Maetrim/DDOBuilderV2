@@ -36,7 +36,7 @@ private:
     // CharacterObserver
     virtual void UpdateActiveBuildChanged(Character* pCharacter) override;
     void CheckSelectedItems();
-    void ShowTip(const std::string& name, CRect itemRect);
+    void ShowTip(const std::string& name, const CRect& itemRect);
     void HideTip();
 
     CDocument* m_pDocument;

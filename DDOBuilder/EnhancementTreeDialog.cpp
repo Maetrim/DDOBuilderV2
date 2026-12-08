@@ -585,7 +585,7 @@ void CEnhancementTreeDialog::RenderItemCore(
 void CEnhancementTreeDialog::RenderItemClickie(
         const EnhancementTreeItem& item,
         CDC* pDC,
-        CRect itemRect)
+        const CRect& itemRect)
 {
     // it has a square active border
     VERIFY(s_imageBorders[IBE_ItemClickie].TransparentBlt(
@@ -618,7 +618,7 @@ void CEnhancementTreeDialog::RenderItemClickie(
 void CEnhancementTreeDialog::RenderItemPassive(
         const EnhancementTreeItem& item,
         CDC* pDC,
-        CRect itemRect)
+        const CRect& itemRect)
 {
     // it has a passive hexagonal border
     // it has a square active border
@@ -903,11 +903,14 @@ void CEnhancementTreeDialog::OnLButtonDown(UINT nFlags, CPoint point)
                 }
             }
             // check for a click of the reset tree button
+            // the tree is rendered at its base size and stretched to the
+            // display for DPI scaling, so the button position must be scaled too
+            double dScaleFactor = GetDPIMultiplier(GetSafeHwnd());
             CRect rctResetButton(
-                    c_sizeX - 79 - c_controlSpacing,
-                    c_sizeY - 24 - c_controlSpacing,
-                    c_sizeX - c_controlSpacing,
-                    c_sizeY - c_controlSpacing);
+                    static_cast<int>((c_sizeX - 79 - c_controlSpacing) * dScaleFactor),
+                    static_cast<int>((c_sizeY - 24 - c_controlSpacing) * dScaleFactor),
+                    static_cast<int>((c_sizeX - c_controlSpacing) * dScaleFactor),
+                    static_cast<int>((c_sizeY - c_controlSpacing) * dScaleFactor));
             if (rctResetButton.PtInRect(point))
             {
                 Build* pBuild = m_pCharacter->ActiveBuild();
@@ -1161,8 +1164,8 @@ void CEnhancementTreeDialog::HideTip()
 
 void CEnhancementTreeDialog::SetTooltipText(
         const EnhancementTreeItem& item,
-        CPoint tipTopLeft,
-        CPoint tipAlternate)
+        const CPoint& tipTopLeft,
+        const CPoint& tipAlternate)
 {
     UNREFERENCED_PARAMETER(item);
     UNREFERENCED_PARAMETER(tipTopLeft);

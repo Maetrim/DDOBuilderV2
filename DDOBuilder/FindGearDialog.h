@@ -68,8 +68,8 @@ class CFindGearDialog : public CDialog
         void PopulateDropList(size_t controlIndex, const std::list<std::string> & types);
         void ShowTip(const Item & item, CRect itemRect);
         void HideTip();
-        void SetTooltipText(const Item & item, CPoint tipTopLeft, CPoint tipAlternate);
-        void SetTooltipText(const Augment & augment, CPoint tipTopLeft, CPoint tipAlternate, bool rightAlign);
+        void SetTooltipText(const Item & item, const CPoint& tipTopLeft, const CPoint& tipAlternate);
+        void SetTooltipText(const Augment & augment, const CPoint& tipTopLeft, const CPoint& tipAlternate, bool rightAlign);
         void AddAugment(
                 std::vector<ItemAugment> * augments,
                 const std::string & name,
