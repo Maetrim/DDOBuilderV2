@@ -18,15 +18,10 @@ namespace
     enum ImageBackgroundEnum
     {
         IBE_CoreEnhancementOverlay = 0,
-        IBE_CoreInnateAbilityOverlay,
         IBE_CoreClickie,
         IBE_CorePassive,
         IBE_ItemClickie,
         IBE_ItemPassive,
-        IBE_CoreClickieDisabled,
-        IBE_CorePassiveDisabled,
-        IBE_ItemClickieDisabled,
-        IBE_ItemPassiveDisabled,
         IBE_ArrowLeft,
         IBE_ArrowRight,
         IBE_ArrowUp,
@@ -48,13 +43,18 @@ namespace
     };
     const int c_leftOffsetCore = 16;
     const int c_leftOffsetItem = 11;
-    const int c_topCore = 364;
+    const int c_topCore = 362;
     const int c_topItem1 = 362;
     const int c_xItemSpacingCore = 46;
     const int c_xItemSpacingItem = 59;
     const int c_yItemSpacing = 72;
     const int c_iconLeft = 10;
     const int c_iconTop = 424;
+    // the core enhancements overlay is an alpha blended image
+    const int c_coreOverlayLeft = 0;
+    const int c_coreOverlayTop = 352;
+    const int c_coreOverlayWidth = 298;
+    const int c_coreOverlayHeight = 76;
 }
 // global image data used for drawing all enhancements trees.
 // this is only initialised once
@@ -68,16 +68,11 @@ void CEnhancementTreeDialog::InitialiseStaticImages()
         // load all the standard static background images used when rendering
         // an enhancement tree
         std::string folderPath = "DataFiles\\UIImages\\";
-        LoadImageFile(folderPath, "CoreEnhancementOverlay", &s_imageBorders[IBE_CoreEnhancementOverlay], CSize(299, 71));
-        LoadImageFile(folderPath, "CoreInnateAbilityOverlay", &s_imageBorders[IBE_CoreInnateAbilityOverlay], CSize(299, 71));
+        LoadImageFile(folderPath, "CoreEnhancementOverlay", &s_imageBorders[IBE_CoreEnhancementOverlay], CSize(c_coreOverlayWidth, c_coreOverlayHeight));
         LoadImageFile(folderPath, "CoreClickie", &s_imageBorders[IBE_CoreClickie], CSize(38, 38));
         LoadImageFile(folderPath, "CorePassive", &s_imageBorders[IBE_CorePassive], CSize(38, 38));
         LoadImageFile(folderPath, "ItemClickie", &s_imageBorders[IBE_ItemClickie], CSize(43, 53));
         LoadImageFile(folderPath, "ItemPassive", &s_imageBorders[IBE_ItemPassive], CSize(43, 53));
-        LoadImageFile(folderPath, "CoreClickie", &s_imageBorders[IBE_CoreClickieDisabled], CSize(38, 38));
-        LoadImageFile(folderPath, "CorePassive", &s_imageBorders[IBE_CorePassiveDisabled], CSize(38, 38));
-        LoadImageFile(folderPath, "ItemClickie", &s_imageBorders[IBE_ItemClickieDisabled], CSize(43, 53));
-        LoadImageFile(folderPath, "ItemPassive", &s_imageBorders[IBE_ItemPassiveDisabled], CSize(43, 53));
         LoadImageFile(folderPath, "EnhancementArrowLeft", &s_imageBorders[IBE_ArrowLeft], CSize(13, 14));
         LoadImageFile(folderPath, "EnhancementArrowRight", &s_imageBorders[IBE_ArrowRight], CSize(13, 14));
         LoadImageFile(folderPath, "EnhancementArrowUp", &s_imageBorders[IBE_ArrowUp], CSize(14, 15));
@@ -99,11 +94,9 @@ void CEnhancementTreeDialog::InitialiseStaticImages()
         {
             s_imageBorders[i].SetTransparentColor(c_transparentColour);
         }
-        MakeGrayScale(&s_imageBorders[IBE_CoreClickieDisabled], c_transparentColour);
-        MakeGrayScale(&s_imageBorders[IBE_CorePassiveDisabled], c_transparentColour);
-        MakeGrayScale(&s_imageBorders[IBE_ItemClickieDisabled], c_transparentColour);
-        MakeGrayScale(&s_imageBorders[IBE_ItemPassiveDisabled], c_transparentColour);
         MakeGrayScale(&s_imageBorders[IBE_ResetTreeDisabled], c_transparentColour);
+        // the core enhancements overlay is drawn alpha blended
+        PremultiplyAlpha(&s_imageBorders[IBE_CoreEnhancementOverlay]);
         s_imagesInitiliased = true;
     }
 }
@@ -274,13 +267,17 @@ void CEnhancementTreeDialog::OnPaint()
     // if this tree has enhancement tree items. The tree could be an empty tree
     if (pBuild != NULL && m_pTree->Items().size() > 0)
     {
-        // add the core enhancements overlay
-        VERIFY(s_imageBorders[IBE_CoreEnhancementOverlay].TransparentBlt(
+        // add the core enhancements overlay (per pixel alpha blended)
+        VERIFY(s_imageBorders[IBE_CoreEnhancementOverlay].AlphaBlend(
                 memoryDc.GetSafeHdc(),
+                c_coreOverlayLeft,
+                c_coreOverlayTop,
+                c_coreOverlayWidth,
+                c_coreOverlayHeight,
                 0,
-                356,
-                c_sizeX,
-                71) != 0);
+                0,
+                c_coreOverlayWidth,
+                c_coreOverlayHeight) != 0);
 
         // add the tree icon and name
         VERIFY(m_treeIcon.TransparentBlt(

@@ -6,6 +6,7 @@
 #include "InventoryDialog.h"
 #include "SetBonusButton.h"
 #include "CMFCButtonEx.h"
+#include "ControlToolTip.h"
 
 class CEquipmentPane :
     public CFormView,
@@ -35,6 +36,7 @@ class CEquipmentPane :
         virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
         afx_msg void OnSize(UINT nType, int cx, int cy);
         afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+        afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
         afx_msg LRESULT OnNewDocument(WPARAM wParam, LPARAM lParam);
         afx_msg LRESULT OnLoadComplete(WPARAM, LPARAM);
         afx_msg void OnGearNew();
@@ -53,7 +55,8 @@ class CEquipmentPane :
         afx_msg void OnGearNumFiligreesSelEndOk();
         afx_msg void OnMouseMove(UINT nFlags, CPoint point);
         afx_msg LRESULT OnMouseLeave(WPARAM wParam, LPARAM lParam);
-        afx_msg BOOL OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
+        virtual BOOL PreTranslateMessage(MSG* pMsg) override;
+        bool ControlTipText(UINT controlId, CString* pText);
         afx_msg void OnGearSetSnapshotSelEndOk();
         DECLARE_MESSAGE_MAP()
 
@@ -105,7 +108,7 @@ class CEquipmentPane :
         bool m_showingTip;
         bool m_tipCreated;
         int m_nextSetId;
-        CString m_tipText;
+        CControlToolTip m_controlTip;   // control tooltips with no auto hide timeout
 
         CDDOBuilderDoc* m_pDocument;
         Character* m_pCharacter;

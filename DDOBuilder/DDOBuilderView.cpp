@@ -78,7 +78,6 @@ BEGIN_MESSAGE_MAP(CDDOBuilderView, CFormView)
     ON_UPDATE_COMMAND_UI(ID_EDIT_FEATS_SHOWUNAVAILABLE, &CDDOBuilderView::OnEditFeatsUpdateShowUnavailable)
     ON_COMMAND(ID_EDIT_FEATS_EPICONLY, &CDDOBuilderView::OnEditFeatsEpicOnly)
     ON_COMMAND(ID_EDIT_FEATS_SHOWUNAVAILABLE, &CDDOBuilderView::OnEditFeatsShowUnavailable)
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXTA, 0, 0xFFFF, &CDDOBuilderView::OnTtnNeedText)
     ON_COMMAND(ID_DEVELOPMENT_DUMPWEAPONGROUPSTOLOG, &CDDOBuilderView::OnDumpWeaponGroups)
     ON_UPDATE_COMMAND_UI(ID_DEVELOPMENT_DUMPWEAPONGROUPSTOLOG, &CDDOBuilderView::OnUpdateDumpWeaponGroups)
     ON_COMMAND(ID_EDIT_FORUMEXPORT, &CDDOBuilderView::OnEditForumExport)
@@ -193,6 +192,8 @@ void CDDOBuilderView::OnInitialUpdate()
         DisableControls();
         m_bHadIntialUpdate = true;
         OnThemeChanged(DarkModeEnabled(), 0L);
+        m_controlTip.Create(this, [this](UINT id, CString* pText) { return ControlTipText(id, pText); });
+        m_controlTip.Enable(false);     // until a build is active
 
         EnableBuddyButton2(m_staticValueStr.GetSafeHwnd(), m_buttonStrMinus.GetSafeHwnd(), m_buttonStrPlus.GetSafeHwnd());
         EnableBuddyButton2(m_staticValueDex.GetSafeHwnd(), m_buttonDexMinus.GetSafeHwnd(), m_buttonDexPlus.GetSafeHwnd());
@@ -498,7 +499,7 @@ void CDDOBuilderView::RestoreControls()
     Build* pBuild = m_pCharacter->ActiveBuild();
     if (pBuild != NULL)
     {
-        EnableToolTips(TRUE);
+        m_controlTip.Enable(true);
         m_editName.EnableWindow(TRUE);
         m_editName.SetWindowText(pBuild->Name().c_str());
         // Race
@@ -582,7 +583,7 @@ void CDDOBuilderView::RestoreControls()
     }
     else
     {
-        EnableToolTips(FALSE);
+        m_controlTip.Enable(false);
         DisableControls();
     }
 }
@@ -797,7 +798,7 @@ HBRUSH CDDOBuilderView::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
     if (!DarkModeEnabled()
             && (pWnd == &m_buttonGuildBuffs || pWnd == &m_staticGuildLevel))
     {
-        COLORREF clr = ThemeBackgroundColour(pWnd);
+        COLORREF clr = ThemeBackgroundColour(this, pWnd);
         if (clr != m_clrGuildBackground
                 || m_brushGuildBackground.GetSafeHandle() == NULL)
         {
@@ -811,47 +812,6 @@ HBRUSH CDDOBuilderView::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
     }
 
     return hbr;
-}
-
-COLORREF CDDOBuilderView::ThemeBackgroundColour(CWnd* pControl)
-{
-    // the colour the view's theme background has at the centre of the control
-    CRect rctControl;
-    pControl->GetWindowRect(&rctControl);
-    ScreenToClient(&rctControl);
-    CPoint pt = rctControl.CenterPoint();
-
-    CRect rctClient;
-    GetWindowRect(&rctClient);
-    ScreenToClient(&rctClient);
-
-    COLORREF clr = GetSysColor(COLOR_BTNFACE);
-    CClientDC dcScreen(this);
-    CDC dc;
-    CBitmap bitmap;
-    if (dc.CreateCompatibleDC(&dcScreen)
-            && bitmap.CreateCompatibleBitmap(&dcScreen, 1, 1))
-    {
-        CBitmap* pOldBitmap = dc.SelectObject(&bitmap);
-        dc.SetViewportOrg(-pt.x, -pt.y);
-        CMFCVisualManager* manager = CMFCVisualManager::GetInstance();
-        if (manager != NULL)
-        {
-            manager->OnFillPopupWindowBackground(&dc, rctClient);
-        }
-        else
-        {
-            dc.FillSolidRect(rctClient, GetSysColor(COLOR_BTNFACE));
-        }
-        dc.SetViewportOrg(0, 0);
-        COLORREF sampled = dc.GetPixel(0, 0);
-        if (sampled != CLR_INVALID)
-        {
-            clr = sampled;
-        }
-        dc.SelectObject(pOldBitmap);
-    }
-    return clr;
 }
 
 void CDDOBuilderView::OnButtonStrPlus()
@@ -1492,14 +1452,16 @@ void CDDOBuilderView::UpdateLifeFeatRevoked(Life*, const std::string&)
     UpdateAvailableSpend();
 }
 
-BOOL CDDOBuilderView::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
+BOOL CDDOBuilderView::PreTranslateMessage(MSG* pMsg)
 {
-    UNREFERENCED_PARAMETER(id);
-    UNREFERENCED_PARAMETER(pResult);
+    m_controlTip.RelayEvent(pMsg);
+    return CFormView::PreTranslateMessage(pMsg);
+}
 
-    m_tipText = "";
-    UINT_PTR nID = pNMHDR->idFrom;
-    nID = ::GetDlgCtrlID((HWND)nID);
+bool CDDOBuilderView::ControlTipText(UINT nID, CString* pText) const
+{
+    CString& text = *pText;    // text for the control under the mouse
+    text = "";
 
     switch (nID)
     {
@@ -1509,7 +1471,7 @@ BOOL CDDOBuilderView::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
     case IDC_STATIC_INT_VALUE:
     case IDC_STATIC_WIS_VALUE:
     case IDC_STATIC_CHA_VALUE:
-        m_tipText = "Current ability value of Base + Racial + Spent points";
+        text = "Current ability value of Base + Racial + Spent points";
         break;
     case IDC_BUTTON_STR_PLUS:
     case IDC_BUTTON_DEX_PLUS:
@@ -1517,7 +1479,7 @@ BOOL CDDOBuilderView::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
     case IDC_BUTTON_INT_PLUS:
     case IDC_BUTTON_WIS_PLUS:
     case IDC_BUTTON_CHA_PLUS:
-        m_tipText = "Enabled if you have enough points to buy the next rank of this ability";
+        text = "Enabled if you have enough points to buy the next rank of this ability";
         break;
     case IDC_BUTTON_STR_MINUS:
     case IDC_BUTTON_DEX_MINUS:
@@ -1525,19 +1487,19 @@ BOOL CDDOBuilderView::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
     case IDC_BUTTON_INT_MINUS:
     case IDC_BUTTON_WIS_MINUS:
     case IDC_BUTTON_CHA_MINUS:
-        m_tipText = "Enabled if you can revoke a rank of this ability";
+        text = "Enabled if you can revoke a rank of this ability";
         break;
 
     case IDC_COMBO_RACE:
         {
-            m_tipText = "Select your race\r\n\r\n";
+            text = "Select your race\r\n\r\n";
 
             const Race& race = FindRace(m_pCharacter->ActiveBuild()->Race());
-            m_tipText += race.Description().c_str();
+            text += race.Description().c_str();
         }
         break;
     case IDC_COMBO_ALIGNMENT:
-        m_tipText = "Choose your alignment, note that some classes are Alignment restricted.";
+        text = "Choose your alignment, note that some classes are Alignment restricted.";
         break;
     case IDC_COMBO_TOME_STR:
     case IDC_COMBO_TOME_DEX:
@@ -1545,11 +1507,11 @@ BOOL CDDOBuilderView::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
     case IDC_COMBO_TOME_INT:
     case IDC_COMBO_TOME_WIS:
     case IDC_COMBO_TOME_CHA:
-        m_tipText = "Set the Tome you have for this ability.\r\n"
+        text = "Set the Tome you have for this ability.\r\n"
                   "You can set all Tomes at the same time for all Abilities in the Strength option.";
         break;
     case IDC_NAME:
-        m_tipText = "Set the name of your character.";
+        text = "Set the name of your character.";
         break;
     case IDC_COMBO_LEVEL4_ABILITY:
     case IDC_COMBO_LEVEL8_ABILITY:
@@ -1561,30 +1523,26 @@ BOOL CDDOBuilderView::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
     case IDC_COMBO_LEVEL32_ABILITY:
     case IDC_COMBO_LEVEL36_ABILITY:
     case IDC_COMBO_LEVEL40_ABILITY:
-        m_tipText = "Select the ability that gains 1 additional point at this level.\r\n"
+        text = "Select the ability that gains 1 additional point at this level.\r\n"
                 "To set all level ups at the same time, select the \"all\" option in the Level 4\r\n"
                 "ability option.";
         break;
     case IDC_CHECK_GUILD_BUFFS:
-        m_tipText = "Set to enable guild buffs to be applied for your stated guild level.";
+        text = "Set to enable guild buffs to be applied for your stated guild level.";
         break;
     case IDC_EDIT_GUILD_LEVEL:
-        m_tipText = "Set the level of your guild for which buffs are available.";
+        text = "Set the level of your guild for which buffs are available.";
         break;
     case IDC_RADIO_28PT:
     case IDC_RADIO_32PT:
-        m_tipText = "Choose between the Adventurer and Hero level of build points for your character.";
+        text = "Choose between the Adventurer and Hero level of build points for your character.";
         break;
     case IDC_RADIO_34PT:
     case IDC_RADIO_36PT:
-        m_tipText = "To be able to spend Champion and Legend level of build points you need to assign yourself the relevant past lives.";
+        text = "To be able to spend Champion and Legend level of build points you need to assign yourself the relevant past lives.";
         break;
     }
-    // ensure multi-line tooltips
-    ::SendMessage(pNMHDR->hwndFrom, TTM_SETMAXTIPWIDTH, 0, 800);
-    TOOLTIPTEXTA* pTTTA = (TOOLTIPTEXTA*)pNMHDR;
-    pTTTA->lpszText = m_tipText.GetBuffer();
-    return TRUE;
+    return !text.IsEmpty();
 }
 
 void CDDOBuilderView::OnDumpWeaponGroups()

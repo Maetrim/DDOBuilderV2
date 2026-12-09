@@ -15,6 +15,7 @@
 #include "GroupLine.h"
 #include <map>
 #include "CMFCButtonEx.h"
+#include "ControlToolTip.h"
 
 class BreakdownItemWeaponEffects;
 
@@ -50,7 +51,8 @@ class CBreakdownsPane :
         afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
         afx_msg void OnEndtrackBreakdownList(NMHDR* pNMHDR, LRESULT* pResult);
         afx_msg void OnButtonClipboardCopy();
-        afx_msg BOOL OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
+        virtual BOOL PreTranslateMessage(MSG* pMsg) override;
+        bool ControlTipText(UINT controlId, CString* pText);
         afx_msg void OnDpsExportFile();
         afx_msg void OnDpsExportClipboard();
         DECLARE_MESSAGE_MAP()
@@ -134,5 +136,5 @@ class CBreakdownsPane :
         bool m_bUpdateBreakdowns;
         std::map<EffectType, std::list<EffectCallbackItem*> > m_mapBuildCallbacks;
         bool m_bHadInitialUpdate;
-        CString m_tipText;
+        CControlToolTip m_controlTip;   // control tooltips with no auto hide timeout
 };

@@ -8,6 +8,7 @@
 #include "InfoTip.h"
 #include "BreakdownItem.h"
 #include "CMFCButtonEx.h"
+#include "ControlToolTip.h"
 
 class EnhancementTree;
 class CEnhancementTreeDialog;
@@ -29,6 +30,7 @@ class CDestinyPane :
 
         afx_msg void OnSize(UINT nType, int cx, int cy);
         afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+        afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
         afx_msg LRESULT OnNewDocument(WPARAM wParam, LPARAM lParam);
         afx_msg LRESULT OnLoadComplete(WPARAM wParam, LPARAM lParam);
         afx_msg void OnTreeSelect(UINT nID);
@@ -38,7 +40,8 @@ class CDestinyPane :
         afx_msg void OnMouseMove(UINT nFlags, CPoint point);
         afx_msg LRESULT OnMouseLeave(WPARAM wParam, LPARAM lParam);
         afx_msg void OnSaveTree(UINT nID);
-        afx_msg BOOL OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
+        virtual BOOL PreTranslateMessage(MSG* pMsg) override;
+        bool ControlTipText(UINT controlId, CString* pText);
         afx_msg void OnLoadTree();
         DECLARE_DYNCREATE(CDestinyPane)
         DECLARE_MESSAGE_MAP()
@@ -95,7 +98,7 @@ class CDestinyPane :
         bool m_showingTip;
         bool m_tipCreated;
         const CIconButton * m_pTooltipItem;
-        CString m_tipText;
+        CControlToolTip m_controlTip;   // control tooltips with no auto hide timeout
 
         CDDOBuilderDoc*  m_pDoc;
         Character * m_pCharacter;

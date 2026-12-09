@@ -75,6 +75,7 @@ void CDestinyPane::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CDestinyPane, CFormView)
     ON_WM_SIZE()
     ON_WM_ERASEBKGND()
+    ON_WM_CTLCOLOR()
     ON_REGISTERED_MESSAGE(UWM_NEW_DOCUMENT, OnNewDocument)
     ON_REGISTERED_MESSAGE(UWM_LOAD_COMPLETE, OnLoadComplete)
     ON_REGISTERED_MESSAGE(UWM_UPDATE_TREES, OnUpdateTrees)
@@ -84,7 +85,6 @@ BEGIN_MESSAGE_MAP(CDestinyPane, CFormView)
     ON_WM_MOUSEMOVE()
     ON_MESSAGE(WM_MOUSELEAVE, OnMouseLeave)
     ON_CONTROL_RANGE(BN_CLICKED, IDC_BUTTON_SAVETREE1, IDC_BUTTON_SAVETREE3, OnSaveTree)
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXTA, 0, 0xFFFF, &CDestinyPane::OnTtnNeedText)
     ON_COMMAND(IDC_BUTTON_LOADTREE, OnLoadTree)
 END_MESSAGE_MAP()
 #pragma warning(pop)
@@ -103,7 +103,7 @@ void CDestinyPane::OnInitialUpdate()
             m_buttonSave[i].SetImage(IDB_BITMAP_SAVE);
             m_buttonSave[i].EnableWindow(FALSE);
         }
-        EnableToolTips(TRUE);
+        m_controlTip.Create(this, [this](UINT id, CString* pText) { return ControlTipText(id, pText); });
     }
 }
 
@@ -234,6 +234,17 @@ LRESULT CDestinyPane::OnNewDocument(WPARAM wParam, LPARAM lParam)
     EnableDisableComboboxes();
     UpdateWindowTitle();
     return 0L;
+}
+
+HBRUSH CDestinyPane::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
+{
+    static const int themedLabels[] =
+    {
+        IDC_STATIC_PREVIEW,
+        0 // end marker
+    };
+    HBRUSH hbr = ThemeStaticBackground(this, pDC, pWnd, themedLabels);
+    return (hbr != NULL) ? hbr : CFormView::OnCtlColor(pDC, pWnd, nCtlColor);
 }
 
 BOOL CDestinyPane::OnEraseBkgnd(CDC* pDC)
@@ -1048,33 +1059,31 @@ void CDestinyPane::OnSaveTree(UINT nID)
     }
 }
 
-BOOL CDestinyPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
+BOOL CDestinyPane::PreTranslateMessage(MSG* pMsg)
 {
-    UNREFERENCED_PARAMETER(id);
-    UNREFERENCED_PARAMETER(pResult);
+    m_controlTip.RelayEvent(pMsg);
+    return CFormView::PreTranslateMessage(pMsg);
+}
 
-    UINT_PTR nID = pNMHDR->idFrom;
-    nID = ::GetDlgCtrlID((HWND)nID);
+bool CDestinyPane::ControlTipText(UINT nID, CString* pText)
+{
+    CString& text = *pText;    // text for the control under the mouse
 
     switch (nID)
     {
         case IDC_BUTTON_SAVETREE1:
         case IDC_BUTTON_SAVETREE2:
         case IDC_BUTTON_SAVETREE3:
-            m_tipText = "Save this destiny tree layout to a file";
+            text = "Save this destiny tree layout to a file";
             break;
         case IDC_BUTTON_LOADTREE:
-            m_tipText = "Load in a previously saved destiny tree layout";
+            text = "Load in a previously saved destiny tree layout";
             break;
         default:
-            m_tipText = "";
+            text = "";
             break;
     }
-    // ensure multi line tooltips
-    ::SendMessage(pNMHDR->hwndFrom, TTM_SETMAXTIPWIDTH, 0, 800);
-    TOOLTIPTEXTA* pTTTA = (TOOLTIPTEXTA*)pNMHDR;
-    pTTTA->lpszText = m_tipText.GetBuffer();
-    return TRUE;
+    return !text.IsEmpty();
 }
 
 void CDestinyPane::OnLoadTree()

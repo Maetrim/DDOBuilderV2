@@ -5,6 +5,7 @@
 #include "resource.h"
 #include "Character.h"
 #include "MFCStaticEx.h"
+#include "ControlToolTip.h"
 
 class CDDOBuilderView :
     public CFormView,
@@ -77,7 +78,7 @@ class CDDOBuilderView :
         afx_msg void OnEditFeatsUpdateShowUnavailable(CCmdUI* pCmdUi);
         afx_msg void OnEditFeatsEpicOnly();
         afx_msg void OnEditFeatsShowUnavailable();
-        afx_msg BOOL OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
+        virtual BOOL PreTranslateMessage(MSG* pMsg) override;
         afx_msg void OnDumpWeaponGroups();
         afx_msg void OnUpdateDumpWeaponGroups(CCmdUI* pCmdUi);
         afx_msg void OnEditForumExport();
@@ -110,7 +111,7 @@ class CDDOBuilderView :
         void UpdateRadioPoints();
         void DisableControls();
         void ShowHidControls(size_t level, CComboBox* pCombo, UINT idStatic);
-        COLORREF ThemeBackgroundColour(CWnd* pControl);
+        bool ControlTipText(UINT controlId, CString* pText) const;
 
         Character* m_pCharacter;
         CMFCStaticEx m_staticBuildDescription;
@@ -176,7 +177,7 @@ class CDDOBuilderView :
         COLORREF m_clrGuildBackground;
 
         bool m_bIgnoreFocus;
-        CString m_tipText;
+        CControlToolTip m_controlTip;   // control tooltips with no auto hide timeout
         bool m_bHadIntialUpdate;
 };
 

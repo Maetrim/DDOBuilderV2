@@ -19,6 +19,7 @@ IMPLEMENT_DYNCREATE(CSpecialFeatPane, CFormView)
 BEGIN_MESSAGE_MAP(CSpecialFeatPane, CFormView)
     ON_WM_SIZE()
     ON_WM_ERASEBKGND()
+    ON_WM_CTLCOLOR()
     ON_REGISTERED_MESSAGE(UWM_NEW_DOCUMENT, OnNewDocument)
     ON_REGISTERED_MESSAGE(UWM_LOAD_COMPLETE, OnLoadComplete)
     ON_BN_CLICKED(IDC_STATIC_HEROIC, OnHeroic)
@@ -251,6 +252,22 @@ LRESULT CSpecialFeatPane::OnNewDocument(WPARAM wParam, LPARAM lParam)
     UpdateFeatTrainedCounts(FeatAcquisition_IconicPastLife);
     UpdateFeatTrainedCounts(FeatAcquisition_EpicPastLife);
     return 0L;
+}
+
+HBRUSH CSpecialFeatPane::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
+{
+    static const int themedLabels[] =
+    {
+        IDC_STATIC_HEROIC,
+        IDC_STATIC_RACIAL,
+        IDC_STATIC_ICONIC,
+        IDC_STATIC_EPIC,
+        IDC_STATIC_SPECIAL,
+        IDC_STATIC_FAVOR,
+        0 // end marker
+    };
+    HBRUSH hbr = ThemeStaticBackground(this, pDC, pWnd, themedLabels);
+    return (hbr != NULL) ? hbr : CFormView::OnCtlColor(pDC, pWnd, nCtlColor);
 }
 
 BOOL CSpecialFeatPane::OnEraseBkgnd(CDC* pDC)

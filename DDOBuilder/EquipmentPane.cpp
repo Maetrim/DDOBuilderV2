@@ -75,6 +75,7 @@ void CEquipmentPane::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CEquipmentPane, CFormView)
     ON_WM_SIZE()
     ON_WM_ERASEBKGND()
+    ON_WM_CTLCOLOR()
     ON_REGISTERED_MESSAGE(UWM_NEW_DOCUMENT, OnNewDocument)
     ON_REGISTERED_MESSAGE(UWM_LOAD_COMPLETE, OnLoadComplete)
     ON_COMMAND(ID_GEAR_NEW, OnGearNew)
@@ -100,7 +101,6 @@ BEGIN_MESSAGE_MAP(CEquipmentPane, CFormView)
     ON_CBN_SELENDOK(IDC_COMBO_GEAR_SNAPSHOT, OnGearSetSnapshotSelEndOk)
     ON_WM_MOUSEMOVE()
     ON_MESSAGE(WM_MOUSELEAVE, OnMouseLeave)
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXTA, 0, 0xFFFF, &CEquipmentPane::OnTtnNeedText)
 END_MESSAGE_MAP()
 #pragma warning(pop)
 
@@ -153,7 +153,7 @@ void CEquipmentPane::OnInitialUpdate()
         m_buttonImportClipboard.SetImage(IDB_BITMAP_IMPORTCLIPBOARD);
 
         EnableControls();
-        EnableToolTips(TRUE);
+        m_controlTip.Create(this, [this](UINT id, CString* pText) { return ControlTipText(id, pText); });
     }
 }
 
@@ -333,6 +333,18 @@ LRESULT CEquipmentPane::OnLoadComplete(WPARAM, LPARAM)
     m_bLoadComplete = true;
     // buttons should update on the next OnIdle
     return 0;
+}
+
+HBRUSH CEquipmentPane::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
+{
+    static const int themedLabels[] =
+    {
+        IDC_STATIC_NUM_FILIGREES,
+        IDC_STATIC_SNAPSHOT,
+        0 // end marker
+    };
+    HBRUSH hbr = ThemeStaticBackground(this, pDC, pWnd, themedLabels);
+    return (hbr != NULL) ? hbr : CFormView::OnCtlColor(pDC, pWnd, nCtlColor);
 }
 
 BOOL CEquipmentPane::OnEraseBkgnd(CDC* pDC)
@@ -1173,53 +1185,51 @@ void CEquipmentPane::UpdateGearChanged(Build* pBuild, InventorySlotType)
     EnableControls();
 }
 
-BOOL CEquipmentPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
+BOOL CEquipmentPane::PreTranslateMessage(MSG* pMsg)
 {
-    UNREFERENCED_PARAMETER(id);
-    UNREFERENCED_PARAMETER(pResult);
+    m_controlTip.RelayEvent(pMsg);
+    return CFormView::PreTranslateMessage(pMsg);
+}
 
-    UINT_PTR nID = pNMHDR->idFrom;
-    nID = ::GetDlgCtrlID((HWND)nID);
+bool CEquipmentPane::ControlTipText(UINT nID, CString* pText)
+{
+    CString& text = *pText;    // text for the control under the mouse
 
     switch (nID)
     {
     case IDC_COMBO_GEAR_NAME:
-        m_tipText = "This is the active gear set for this build\n"
+        text = "This is the active gear set for this build\n"
                 "Select another from the drop list if it is active.";
         break;
     case IDC_BUTTON_NEW:
-        m_tipText = "Create a new named gear set for this build.";
+        text = "Create a new named gear set for this build.";
         break;
     case IDC_BUTTON_COPY:
-        m_tipText = "Copy the current  gear set to the clipboard.";
+        text = "Copy the current  gear set to the clipboard.";
         break;
     case IDC_BUTTON_PASTE:
-        m_tipText = "Paste the current  gear set from the clipboard to a new named gear set.";
+        text = "Paste the current  gear set from the clipboard to a new named gear set.";
         break;
     case IDC_BUTTON_DELETE:
-        m_tipText = "Delete the active gear set from this build.";
+        text = "Delete the active gear set from this build.";
         break;
     case IDC_BUTTON_IMPORT:
-        m_tipText = "Import a .gearset file from the Gear Planner application.";
+        text = "Import a .gearset file from the Gear Planner application.";
         break;
     case IDC_BUTTON_IMPORT_CLIPBOARD:
-        m_tipText = "Import a gear set that has been copied to the clipboard by the Gear Planner website.";
+        text = "Import a gear set that has been copied to the clipboard by the Gear Planner website.";
         break;
     case IDC_COMBO_NUM_FILLIGREES:
-        m_tipText = "Set how many Weapon filigree slots you have for this gear set.";
+        text = "Set how many Weapon filigree slots you have for this gear set.";
         break;
     case IDC_COMBO_GEAR_SNAPSHOT:
-        m_tipText = "The gear set who's ability values will be used when calculating Trance effects";
+        text = "The gear set who's ability values will be used when calculating Trance effects";
         break;
     default:
-        m_tipText = "";
+        text = "";
         break;
     }
-    // ensure multi line tooltips
-    ::SendMessage(pNMHDR->hwndFrom, TTM_SETMAXTIPWIDTH, 0, 800);
-    TOOLTIPTEXTA* pTTTA = (TOOLTIPTEXTA*)pNMHDR;
-    pTTTA->lpszText = m_tipText.GetBuffer();
-    return TRUE;
+    return !text.IsEmpty();
 }
 
 void CEquipmentPane::PopulateSnapshotGearset()

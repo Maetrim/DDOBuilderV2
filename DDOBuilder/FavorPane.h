@@ -22,6 +22,7 @@ public:
 protected:
     afx_msg void OnSize(UINT nType, int cx, int cy);
     afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+    afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
     afx_msg LRESULT OnNewDocument(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnLoadComplete(WPARAM, LPARAM);
     afx_msg void OnColumnclickListQuests(NMHDR* pNMHDR, LRESULT* pResult);

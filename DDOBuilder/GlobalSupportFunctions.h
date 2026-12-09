@@ -102,6 +102,10 @@ BOOL OnEraseBackground(
         CWnd * pWnd,
         CDC * pDC,
         const int controlsNotToBeErased[]);
+COLORREF ThemeBackgroundColour(CWnd* pWnd, CWnd* pControl);
+// for a window's OnCtlColor: the theme background brush for the listed (0
+// terminated) static controls in light mode, else NULL
+HBRUSH ThemeStaticBackground(CWnd* pWnd, CDC* pDC, CWnd* pControl, const int controlIds[]);
 HTREEITEM GetNextTreeItem(const CTreeCtrl& treeCtrl, HTREEITEM hItem);
 
 CLogPane & GetLog();
@@ -115,6 +119,7 @@ bool ImageFileExists(
         const std::string& folder,
         const std::string& filename);
 void MakeGrayScale(CImage * pImage, COLORREF transparent = RGB(0, 0, 0));
+void PremultiplyAlpha(CImage * pImage);
 
 template <typename T>
 CString EnumEntryText(const T & t, const XmlLib::enumMapEntry<T> * m)

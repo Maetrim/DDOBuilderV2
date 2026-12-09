@@ -49,11 +49,11 @@ BEGIN_MESSAGE_MAP(CDPSPane, CFormView)
     ON_WM_CREATE()
     ON_WM_SIZE()
     ON_WM_ERASEBKGND()
+    ON_WM_CTLCOLOR()
     ON_REGISTERED_MESSAGE(UWM_NEW_DOCUMENT, &CDPSPane::OnNewDocument)
     ON_REGISTERED_MESSAGE(UWM_LOAD_COMPLETE, &CDPSPane::OnLoadComplete)
     ON_BN_CLICKED(IDC_BUTTON_NEW, &CDPSPane::OnButtonNewAttackChain)
     ON_BN_CLICKED(IDC_BUTTON_DELETE, &CDPSPane::OnButtonDeleteAttackChain)
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXTA, 0, 0xFFFF, &CDPSPane::OnTtnNeedText)
     ON_NOTIFY(HDN_ITEMCHANGED, IDC_COMBO_ATTACKCHAINS, &CDPSPane::OnEndtrackListAttackChain)
     ON_NOTIFY(HDN_ITEMCHANGED, IDC_AVAILABLE_LIST, &CDPSPane::OnEndtrackListAvailableAttacks)
     ON_NOTIFY(LVN_ITEMCHANGED, IDC_ATTACK_LIST, &CDPSPane::OnAttackListSelectionChanged)
@@ -93,7 +93,7 @@ void CDPSPane::OnInitialUpdate()
         m_bHadInitialUpdate = true;
         PopulateAttackChainCombo();
         PopulateAttackChain();
-        EnableToolTips(TRUE);
+        m_controlTip.Create(this, [this](UINT id, CString* pText) { return ControlTipText(id, pText); });
         m_attackList.GetHeaderCtrl()->SetDlgCtrlID(IDC_COMBO_ATTACKCHAINS);
         m_availableList.GetHeaderCtrl()->SetDlgCtrlID(IDC_AVAILABLE_LIST);
         LoadColumnWidthsByName(&m_attackList, "AttackList_%s");
@@ -187,6 +187,17 @@ void CDPSPane::OnSize(UINT nType, int cx, int cy)
     {
         pWnd = pWnd->GetParent();
     }
+}
+
+HBRUSH CDPSPane::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
+{
+    static const int themedLabels[] =
+    {
+        IDC_STATIC,     // the "Under Development" label
+        0 // end marker
+    };
+    HBRUSH hbr = ThemeStaticBackground(this, pDC, pWnd, themedLabels);
+    return (hbr != NULL) ? hbr : CFormView::OnCtlColor(pDC, pWnd, nCtlColor);
 }
 
 BOOL CDPSPane::OnEraseBkgnd(CDC* pDC)
@@ -525,55 +536,53 @@ void CDPSPane::OnButtonDeleteAttackChain()
     }
 }
 
-BOOL CDPSPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
+BOOL CDPSPane::PreTranslateMessage(MSG* pMsg)
 {
-    UNREFERENCED_PARAMETER(id);
-    UNREFERENCED_PARAMETER(pResult);
+    m_controlTip.RelayEvent(pMsg);
+    return CFormView::PreTranslateMessage(pMsg);
+}
 
-    UINT_PTR nID = pNMHDR->idFrom;
-    nID = ::GetDlgCtrlID((HWND)nID);
+bool CDPSPane::ControlTipText(UINT nID, CString* pText)
+{
+    CString& text = *pText;    // text for the control under the mouse
 
     switch (nID)
     {
     case IDC_BUTTON_NEW:
-        m_tipText = "Create a new Attack Chain";
+        text = "Create a new Attack Chain";
         break;
     case IDC_COMBO_ATTACKCHAINS:
-        m_tipText = "Select the active Attack Chain";
+        text = "Select the active Attack Chain";
         break;
     case IDC_BUTTON_DELETE:
-        m_tipText = "Delete the active Attack Chain";
+        text = "Delete the active Attack Chain";
         break;
     case IDC_ATTACK_LIST:
-        m_tipText = "The list of attacks in this Attack Chain";
+        text = "The list of attacks in this Attack Chain";
         break;
     case IDC_AVAILABLE_LIST:
-        m_tipText = "The list of attacks available for your Attack Chain";
+        text = "The list of attacks available for your Attack Chain";
         break;
     case IDC_BUTTON_REMOVE:
-        m_tipText = "Remove the selected attack from your Attack Chain";
+        text = "Remove the selected attack from your Attack Chain";
         break;
     case IDC_BUTTON_MOVEUP:
-        m_tipText = "Move the selected attack up in the Attack Chain\n"
+        text = "Move the selected attack up in the Attack Chain\n"
                     "This is disabled if doing so would violate the cooldown for this attack.";
         break;
     case IDC_BUTTON_MOVEDOWN:
-        m_tipText = "Move the selected attack down in the Attack Chain\n"
+        text = "Move the selected attack down in the Attack Chain\n"
                     "This is disabled if doing so would violate the cooldown for this attack.";
         break;
     case IDC_BUTTON_ADD:
-        m_tipText = "Add the selected attack to the Attack Chain, after the selected item.\n"
+        text = "Add the selected attack to the Attack Chain, after the selected item.\n"
                     "This is disabled if doing so would violate the cooldown for this attack.";
         break;
     default:
-        m_tipText = "";
+        text = "";
         break;
     }
-    // ensure multi line tooltips
-    ::SendMessage(pNMHDR->hwndFrom, TTM_SETMAXTIPWIDTH, 0, 800);
-    TOOLTIPTEXTA* pTTTA = (TOOLTIPTEXTA*)pNMHDR;
-    pTTTA->lpszText = m_tipText.GetBuffer();
-    return TRUE;
+    return !text.IsEmpty();
 }
 
 void CDPSPane::PopulateAttackChain()

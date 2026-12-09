@@ -11,6 +11,7 @@
 #include "SetBonus.h"
 #include "Spell.h"
 #include "IgnoredListFile.h"
+#include <map>
 #include <algorithm>
 #include <shellscalingapi.h> // GetDpiForMonitor
 #pragma comment(lib, "Shcore.lib")
@@ -580,6 +581,85 @@ BOOL OnEraseBackground(
     return TRUE;
 }
 
+COLORREF ThemeBackgroundColour(CWnd* pWnd, CWnd* pControl)
+{
+    // the colour the theme background drawn by OnEraseBackground for pWnd
+    // has at the centre of the given control (the background is a gradient
+    // in some themes, so the colour depends on where the control is)
+    CRect rctControl;
+    pControl->GetWindowRect(&rctControl);
+    pWnd->ScreenToClient(&rctControl);
+    CPoint pt = rctControl.CenterPoint();
+
+    CRect rctClient;
+    pWnd->GetWindowRect(&rctClient);
+    pWnd->ScreenToClient(&rctClient);
+
+    COLORREF clr = GetSysColor(COLOR_BTNFACE);
+    CClientDC dcScreen(pWnd);
+    CDC dc;
+    CBitmap bitmap;
+    if (dc.CreateCompatibleDC(&dcScreen)
+            && bitmap.CreateCompatibleBitmap(&dcScreen, 1, 1))
+    {
+        CBitmap* pOldBitmap = dc.SelectObject(&bitmap);
+        dc.SetViewportOrg(-pt.x, -pt.y);
+        CMFCVisualManager* manager = CMFCVisualManager::GetInstance();
+        if (manager != NULL)
+        {
+            manager->OnFillPopupWindowBackground(&dc, rctClient);
+        }
+        else
+        {
+            dc.FillSolidRect(rctClient, GetSysColor(COLOR_BTNFACE));
+        }
+        dc.SetViewportOrg(0, 0);
+        COLORREF sampled = dc.GetPixel(0, 0);
+        if (sampled != CLR_INVALID)
+        {
+            clr = sampled;
+        }
+        dc.SelectObject(pOldBitmap);
+    }
+    return clr;
+}
+
+HBRUSH ThemeStaticBackground(
+        CWnd* pWnd,
+        CDC* pDC,
+        CWnd* pControl,
+        const int controlIds[])
+{
+    // in light mode plain static text controls are drawn on the system
+    // button face colour, which does not match the theme background (a
+    // gradient in some themes). (Dark mode support colours them itself.)
+    HBRUSH hbr = NULL;
+    if (!DarkModeEnabled() && pControl != NULL)
+    {
+        int controlId = pControl->GetDlgCtrlID() & 0xFFFF;
+        const int* pId = controlIds;
+        while (*pId != 0 && hbr == NULL)
+        {
+            if ((*pId & 0xFFFF) == controlId)  // & 0xFFFF so IDC_STATIC (-1) matches
+            {
+                COLORREF clr = ThemeBackgroundColour(pWnd, pControl);
+                // brushes are kept for reuse, there are only as many as the
+                // number of distinct colours in the theme background
+                static std::map<COLORREF, HBRUSH> brushes;
+                std::map<COLORREF, HBRUSH>::iterator it = brushes.find(clr);
+                if (it == brushes.end())
+                {
+                    it = brushes.insert(std::make_pair(clr, ::CreateSolidBrush(clr))).first;
+                }
+                pDC->SetBkColor(clr);
+                hbr = it->second;
+            }
+            ++pId;
+        }
+    }
+    return hbr;
+}
+
 HTREEITEM GetNextTreeItem(const CTreeCtrl& treeCtrl, HTREEITEM hItem)
 {
     // we return the next HTEEITEM for a tree such as:
@@ -725,6 +805,28 @@ bool ImageFileExists(
         exists = true;
     }
     return exists;
+}
+
+// Convert a 32 bit per pixel image loaded with an alpha channel to the
+// pre-multiplied alpha format required by CImage::AlphaBlend
+void PremultiplyAlpha(CImage* pImage)
+{
+    if (!pImage->IsNull() && pImage->GetBPP() == 32)
+    {
+        for (int y = 0; y < pImage->GetHeight(); ++y)
+        {
+            BYTE* pPixel = static_cast<BYTE*>(pImage->GetPixelAddress(0, y));
+            for (int x = 0; x < pImage->GetWidth(); ++x)
+            {
+                // pixel bytes are in BGRA order
+                BYTE alpha = pPixel[3];
+                pPixel[0] = (BYTE)((pPixel[0] * alpha + 127) / 255);
+                pPixel[1] = (BYTE)((pPixel[1] * alpha + 127) / 255);
+                pPixel[2] = (BYTE)((pPixel[2] * alpha + 127) / 255);
+                pPixel += 4;
+            }
+        }
+    }
 }
 
 // CImage convert to GrayScale by changing the CImage color table

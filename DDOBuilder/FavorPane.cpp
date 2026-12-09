@@ -28,6 +28,7 @@ IMPLEMENT_DYNCREATE(CFavorPane, CFormView)
 BEGIN_MESSAGE_MAP(CFavorPane, CFormView)
     ON_WM_SIZE()
     ON_WM_ERASEBKGND()
+    ON_WM_CTLCOLOR()
     ON_REGISTERED_MESSAGE(UWM_NEW_DOCUMENT, OnNewDocument)
     ON_REGISTERED_MESSAGE(UWM_LOAD_COMPLETE, OnLoadComplete)
     ON_NOTIFY(LVN_COLUMNCLICK, IDC_LIST_QUESTS, OnColumnclickListQuests)
@@ -227,6 +228,20 @@ void CFavorPane::OnSize(UINT nType, int cx, int cy)
     {
         SetScrollSizes(MM_TEXT, CSize(cx - GetSystemMetrics(SM_CYHSCROLL), rectPatronItem.top));
     }
+}
+
+HBRUSH CFavorPane::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
+{
+    static const int themedLabels[] =
+    {
+        IDC_STATIC_FILTER_BY,
+        IDC_STATIC_TO,
+        IDC_STATIC_PATRON,
+        IDC_STATIC_TEXT,
+        0 // end marker
+    };
+    HBRUSH hbr = ThemeStaticBackground(this, pDC, pWnd, themedLabels);
+    return (hbr != NULL) ? hbr : CFormView::OnCtlColor(pDC, pWnd, nCtlColor);
 }
 
 BOOL CFavorPane::OnEraseBkgnd(CDC* pDC)

@@ -19,6 +19,11 @@
 /Output/XmlLib.pdb
 /Output/XmlLib.lib
 /XmlLib/Src/Debug
-/Output
+# Everything in Output is ignored except the DataFiles folder, all of which is
+# in source control so new item files and images are picked up automatically.
+# ("/Output/*" rather than "/Output" as git cannot re-include files from an
+# ignored folder. Files already tracked elsewhere in Output stay tracked.)
+/Output/*
+!/Output/DataFiles/
 /Release/DDOBuilder.tlog
 /Release

@@ -9,6 +9,7 @@
 #include "IconButton.h"
 #include "InfoTip.h"
 #include "CMFCButtonEx.h"
+#include "ControlToolTip.h"
 
 class CDDOBuilderDoc;
 class Character;
@@ -38,7 +39,8 @@ public:
     afx_msg void OnMouseMove(UINT nFlags, CPoint point);
     afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
     afx_msg LRESULT OnMouseLeave(WPARAM wParam, LPARAM lParam);
-    afx_msg BOOL OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
+    virtual BOOL PreTranslateMessage(MSG* pMsg) override;
+    bool ControlTipText(UINT controlId, CString* pText);
     afx_msg void OnLoadTree();
 
     DECLARE_DYNCREATE(CEnhancementsPane)
@@ -96,7 +98,7 @@ private:
     bool m_showingTip;
     bool m_tipCreated;
     const CIconButton * m_pTooltipItem;
-    CString m_tipText;
+    CControlToolTip m_controlTip;   // control tooltips with no auto hide timeout
 
     CDDOBuilderDoc* m_pDoc;
     Character* m_pCharacter;

@@ -5,6 +5,7 @@
 #include "AttackBuff.h"
 #include "InfoTip.h"
 #include "CMFCButtonEx.h"
+#include "ControlToolTip.h"
 
 enum AttackType
 {
@@ -34,11 +35,13 @@ class CDPSPane :
         virtual void OnInitialUpdate() override;
         afx_msg void OnSize(UINT nType, int cx, int cy);
         afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+        afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
         afx_msg LRESULT OnNewDocument(WPARAM wParam, LPARAM lParam);
         afx_msg LRESULT OnLoadComplete(WPARAM, LPARAM);
         afx_msg void OnButtonNewAttackChain();
         afx_msg void OnButtonDeleteAttackChain();
-        afx_msg BOOL OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
+        virtual BOOL PreTranslateMessage(MSG* pMsg) override;
+        bool ControlTipText(UINT controlId, CString* pText);
         afx_msg void OnEndtrackListAttackChain(NMHDR* pNMHDR, LRESULT* pResult);
         afx_msg void OnEndtrackListAvailableAttacks(NMHDR* pNMHDR, LRESULT* pResult);
         afx_msg void OnAttackListSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult);
@@ -103,7 +106,7 @@ class CDPSPane :
         bool m_bHadInitialUpdate;
         CImageList m_attackImages;
         std::map<std::string, int> m_imageMap;
-        CString m_tipText;
+        CControlToolTip m_controlTip;   // control tooltips with no auto hide timeout
         bool m_bIgnoreChange;
 
         std::list<Attack> m_availableAttacksWithStacks;

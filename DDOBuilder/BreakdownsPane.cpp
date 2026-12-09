@@ -95,7 +95,6 @@ BEGIN_MESSAGE_MAP(CBreakdownsPane, CFormView)
     ON_WM_LBUTTONUP()
     ON_NOTIFY(HDN_ITEMCHANGED, IDC_ITEM_BREAKDOWN, OnEndtrackBreakdownList)
     ON_BN_CLICKED(IDC_BUTTON_CLIPBOARD, OnButtonClipboardCopy)
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXTA, 0, 0xFFFF, &CBreakdownsPane::OnTtnNeedText)
     ON_BN_CLICKED(IDC_BUTTON_DPS_EXPORT_FILE, OnDpsExportFile)
     ON_BN_CLICKED(IDC_BUTTON_DPS_EXPORT_CLIPBOARD, OnDpsExportClipboard)
 END_MESSAGE_MAP()
@@ -231,7 +230,7 @@ void CBreakdownsPane::OnInitialUpdate()
         m_buttonDpsFile.SetImage(IDB_BITMAP_SAVE);
         m_buttonDpsClipboard.SetImage(IDB_BITMAP_COPYTOCLIPBOARD);
         m_buttonClipboard.SetImage(IDB_BITMAP_COPYTOCLIPBOARD);
-        EnableToolTips(TRUE);
+        m_controlTip.Create(this, [this](UINT id, CString* pText) { return ControlTipText(id, pText); });
     }
 }
 
@@ -3700,40 +3699,38 @@ void CBreakdownsPane::UpdateSliderChanged(Build* pBuild, const std::string& slid
     m_pWeaponEffects->SliderChanged(pBuild, sliderName, newValue);
 }
 
-BOOL CBreakdownsPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
+BOOL CBreakdownsPane::PreTranslateMessage(MSG* pMsg)
 {
-    UNREFERENCED_PARAMETER(id);
-    UNREFERENCED_PARAMETER(pResult);
+    m_controlTip.RelayEvent(pMsg);
+    return CFormView::PreTranslateMessage(pMsg);
+}
 
-    UINT_PTR nID = pNMHDR->idFrom;
-    nID = ::GetDlgCtrlID((HWND)nID);
+bool CBreakdownsPane::ControlTipText(UINT nID, CString* pText)
+{
+    CString& text = *pText;    // text for the control under the mouse
 
     switch (nID)
     {
         case IDC_ITEM_BREAKDOWN:
-            m_tipText = "All the breakdowns you can check";
+            text = "All the breakdowns you can check";
             break;
         case IDC_BUTTON_DPS_EXPORT_FILE:
-            m_tipText = "Export all breakdown values to a file for import into Griglok's DPS Calculator.";
+            text = "Export all breakdown values to a file for import into Griglok's DPS Calculator.";
             break;
         case IDC_BUTTON_DPS_EXPORT_CLIPBOARD:
-            m_tipText = "Export all breakdown values to the clipboard for import into Griglok's DPS Calculator.";
+            text = "Export all breakdown values to the clipboard for import into Griglok's DPS Calculator.";
             break;
         case IDC_DIVIDER:
-            m_tipText = "Use the mouse to allocate space by dragging this up/down.";
+            text = "Use the mouse to allocate space by dragging this up/down.";
             break;
         case IDC_BUTTON_CLIPBOARD:
-            m_tipText = "Copy the currently selected breakdown items to the clipboard.";
+            text = "Copy the currently selected breakdown items to the clipboard.";
             break;
         default:
-            m_tipText = "";
+            text = "";
             break;
     }
-    // ensure multi line tooltips
-    ::SendMessage(pNMHDR->hwndFrom, TTM_SETMAXTIPWIDTH, 0, 800);
-    TOOLTIPTEXTA* pTTTA = (TOOLTIPTEXTA*)pNMHDR;
-    pTTTA->lpszText = m_tipText.GetBuffer();
-    return TRUE;
+    return !text.IsEmpty();
 }
 
 void CBreakdownsPane::OnDpsExportFile()

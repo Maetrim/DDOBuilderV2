@@ -5,6 +5,7 @@
 #include "Character.h"
 #include "FeatsClassControl.h"
 #include "CMFCButtonEx.h"
+#include "ControlToolTip.h"
 
 class CClassAndFeatPane :
     public CFormView,
@@ -32,12 +33,14 @@ class CClassAndFeatPane :
         virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
         afx_msg void OnSize(UINT nType, int cx, int cy);
         afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+        afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
         afx_msg LRESULT OnNewDocument(WPARAM wParam, LPARAM lParam);
         afx_msg void OnHScroll(UINT, UINT, CScrollBar*);
         afx_msg void OnVScroll(UINT, UINT, CScrollBar*);
         afx_msg void OnComboBuildLevelSelect();
         afx_msg void OnButtonSpellToggle();
-        afx_msg BOOL OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
+        virtual BOOL PreTranslateMessage(MSG* pMsg) override;
+        bool ControlTipText(UINT controlId, CString* pText);
         afx_msg LRESULT OnMenuSelect(WPARAM wParam, LPARAM lParam);
         afx_msg void OnMoveClassDown(CCmdUI* pCmdUI);
         afx_msg void OnMoveClassUp(CCmdUI* pCmdUI);
@@ -57,5 +60,5 @@ class CClassAndFeatPane :
         bool m_bHadInitialise;
         bool m_bDone1stResize;
         int m_nOffset;
-        CString m_tipText;
+        CControlToolTip m_controlTip;   // control tooltips with no auto hide timeout
 };

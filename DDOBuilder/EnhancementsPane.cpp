@@ -90,7 +90,6 @@ BEGIN_MESSAGE_MAP(CEnhancementsPane, CFormView)
     ON_WM_LBUTTONDOWN()
     ON_WM_MOUSEMOVE()
     ON_MESSAGE(WM_MOUSELEAVE, OnMouseLeave)
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXTA, 0, 0xFFFF, &CEnhancementsPane::OnTtnNeedText)
     ON_COMMAND(IDC_BUTTON_LOADTREE, OnLoadTree)
 END_MESSAGE_MAP()
 #pragma warning(pop)
@@ -109,7 +108,7 @@ void CEnhancementsPane::OnInitialUpdate()
             m_buttonSave[i].SetImage(IDB_BITMAP_SAVE);
             m_buttonSave[i].EnableWindow(FALSE);
         }
-        EnableToolTips(TRUE);
+        m_controlTip.Create(this, [this](UINT id, CString* pText) { return ControlTipText(id, pText); });
     }
 }
 
@@ -1125,13 +1124,15 @@ void CEnhancementsPane::SetTooltipText(
     }
 }
 
-BOOL CEnhancementsPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
+BOOL CEnhancementsPane::PreTranslateMessage(MSG* pMsg)
 {
-    UNREFERENCED_PARAMETER(id);
-    UNREFERENCED_PARAMETER(pResult);
+    m_controlTip.RelayEvent(pMsg);
+    return CFormView::PreTranslateMessage(pMsg);
+}
 
-    UINT_PTR nID = pNMHDR->idFrom;
-    nID = ::GetDlgCtrlID((HWND)nID);
+bool CEnhancementsPane::ControlTipText(UINT nID, CString* pText)
+{
+    CString& text = *pText;    // text for the control under the mouse
 
     switch (nID)
     {
@@ -1151,7 +1152,7 @@ BOOL CEnhancementsPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
         case IDC_BUTTON_UNIVERSAL_TREE14:
         case IDC_BUTTON_UNIVERSAL_TREE15:
         case IDC_BUTTON_UNIVERSAL_TREE16:
-            m_tipText = "You have access to this universal tree";
+            text = "You have access to this universal tree";
             break;
         case IDC_BUTTON_SAVETREE1:
         case IDC_BUTTON_SAVETREE2:
@@ -1160,20 +1161,16 @@ BOOL CEnhancementsPane::OnTtnNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
         case IDC_BUTTON_SAVETREE5:
         case IDC_BUTTON_SAVETREE6:
         case IDC_BUTTON_SAVETREE7:
-            m_tipText = "Save this enhancement tree layout to a file";
+            text = "Save this enhancement tree layout to a file";
             break;
         case IDC_BUTTON_LOADTREE:
-            m_tipText = "Load in a previously saved enhancement tree layout";
+            text = "Load in a previously saved enhancement tree layout";
             break;
         default:
-            m_tipText = "";
+            text = "";
             break;
     }
-    // ensure multi line tooltips
-    ::SendMessage(pNMHDR->hwndFrom, TTM_SETMAXTIPWIDTH, 0, 800);
-    TOOLTIPTEXTA* pTTTA = (TOOLTIPTEXTA*)pNMHDR;
-    pTTTA->lpszText = m_tipText.GetBuffer();
-    return TRUE;
+    return !text.IsEmpty();
 }
 
 void CEnhancementsPane::OnLoadTree()
