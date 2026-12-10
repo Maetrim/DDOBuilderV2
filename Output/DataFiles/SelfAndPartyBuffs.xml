@@ -59,7 +59,8 @@ bonus to Hide.</Description>
   </OptionalBuff>
   <OptionalBuff>
     <Name>Death Ward</Name>
-    <Description>You are immune to death spells and effects, Energy Drained, and negative energy effects.</Description>
+    <Description>Grants a friendly creature immunity to death spells and effects, energy drain,
+and 50% absorption against negative energy effects.</Description>
     <Icon>DeathWard</Icon>
     <Effect>
       <Type>Immunity</Type>
@@ -72,6 +73,13 @@ bonus to Hide.</Description>
       <Bonus>Stacking</Bonus>
       <AType>NotNeeded</AType>
       <Item>Level drain</Item>
+    </Effect>
+    <Effect>
+      <Type>EnergyAbsorbance</Type>
+      <Bonus>Untyped</Bonus>
+      <AType>Simple</AType>
+      <Amount size="1">50</Amount>
+      <Item>Negative</Item>
     </Effect>
   </OptionalBuff>
   <OptionalBuff>
@@ -858,6 +866,18 @@ and spell critical chance.</Description>
       <Bonus>Competence</Bonus>
       <AType>Simple</AType>
       <Amount size="1">2</Amount>
+      <Item>All</Item>
+    </Effect>
+  </OptionalBuff>
+  <OptionalBuff>
+    <Name>Bard: Improved Inspire Excellence</Name>
+    <Icon>InspireExcellence</Icon>
+    <Description>This song grants an additional +2 Competence bonus to all ability scores.</Description>
+    <Effect>
+      <Type>AbilityBonus</Type>
+      <Bonus>Competence</Bonus>
+      <AType>Simple</AType>
+      <Amount size="1">4</Amount>
       <Item>All</Item>
     </Effect>
   </OptionalBuff>

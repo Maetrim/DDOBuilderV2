@@ -1,6 +1,8 @@
 Build 2.0.0.88
 
 Changes with the help of Anthropic Claude
+---Removed .tlog/.obj/.tlh/.tli/.loh/.pch/.pdb build files from source control and added them to .gitignore (also .idb/.log/.recipe/.lastbuildstate files)
+---Help contents page now lists every help topic, grouped by menu, pane navigation, window commands, dialogs and window elements (Changes by Anthropic Claude)
 ---Duplicate Enhancement icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ---Duplicate Feat icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
 ---Duplicate Spell icons removed and relevant .xml files updated to use the one original copy kept (Changes by Anthropic Claude)
@@ -74,6 +76,7 @@ Changes with the help of Anthropic Claude
 ---Help: dialogs that showed "No Help Available" for F1/Context Help (Item Select, Find Gear, Forum Export, Name Gear Set, enhancement selection, feat selection, inventory, development dialogs) now show the help topic that describes them (Changes by Anthropic Claude)
 ---Help: the menu help topics now match the app menus: added Help > Context Help (with its icon), Settings > Allow DPI Scaling and Development > Update Feat Transparency, reordered View > Toolbars and Docking Windows to match the menu, corrected the Gear > Import gear set from clipboard name, removed the outdated "only working partially" note from Dark Style, and fixed the Standard Toolbar topic's pane button order, its two Gear import button names and a typo (Changes by Anthropic Claude)
 ---Help: the menu item name column in each menu help topic table and the Standard Toolbar topic table is now kept on one line, so the longest item name in each table is no longer wrapped (Changes by Anthropic Claude)
+---Stances pane: the stance slider labels and sliders now repaint in the new theme's colours as soon as light/dark mode is changed, and are drawn on the theme background in light mode (Changes by Anthropic Claude)
 
 NEW FEATURE "Spell selection in the Class and Levels pane": (Changes by Anthropic Claude)
 When the Class and Levels pane is switched to show spells (the spell toggle button next to the Build Level drop list), new "Spell 1", "Spell 2"
@@ -87,6 +90,8 @@ level, in spell level order, along with any spell selected in each slot. This le
 ---Right click a selected spell to revoke it.
 ---Hover over a selected spell for its tooltip. Hover over an empty slot to see which spell it is for, e.g. "Click to train a Level 3 Wizard spell".
 ---Spells selected here and in the Spells pane are the same selections, a change made in one is shown straight away in the other.
+---Forum Export: the "Level and Feat Selections" sections (with and without skills) now list the spells selected at each level in the third
+   column as "Spell Level x: <Spell Name>".
 ---Each trained spell now records the class level it was trained at (saved in the file):
 ------The spell tooltip (in both the Class and Levels pane and the Spells pane) shows this, e.g. "Trained at Wizard class level 5".
 ------Spells selected in the Spells pane are placed in the first class level that has a free slot at that spell level. Replacing a spell
@@ -100,18 +105,31 @@ level, in spell level order, along with any spell selected in each slot. This le
 
 Manual fixes etc:
 ---Enhancement "Morninglord: Rejuvenation of Dawn" now correctly costs 1ap (Reported by ZombiePossum)
----Sapphire of Negative Healing Amplification is now correctly an Profane bonus (Reported by Xylyth)
+---Sapphire of Negative Healing Amplification is now correctly a Profane bonus (Reported by Xylyth)
 ---Filigree set bonus item "Divinity: +10% Fortification Bypass" is now correctly a stacking bonus (Reported by SpartanKiller13)
----The filigree "City's Beacon/Enlightened Step +2 Strength" should now correctly award a stack of the "The City's Beacon" set bonus
+---The filigree "City's Beacon/Enlightened Step +2 Strength" should now correctly award a stack of the "The City's Beacon" set bonus (Reported by SpartanKiller13)
 ---Item "Legendary Null Blade" should now have the correct enhancement bonus of 16 (Wiki also fixed) (Reported by christhemisss)
----"Vanguard: Vicious Shield II" CTR and CM are no longer a Competence bonus ahd should correctly stack (Reported by keluynn-Zey)
+---"Vanguard: Vicious Shield II" Critical Threat Range and Critical Multiplier are no longer a Competence bonus and should correctly stack (Reported by keluynn-Zey)
 ---Morningstar and Warhammer are now classed as two handed weapons so that strikethrough will correctly apply to them (Reported by keluynn-Zey)
+---Deathward 50% negative energy absorbance should now correctly stack with item (Reported by Gemini-Dragon)
+---The buff type "Quality Shield" will no longer take effect if you have a shield equipped (Reported by Gemini-Dragon)
+---Missing self buff "Bard: Improved Inspire Excellence" added
+---The Bone Paws +1[W] will now work correctly for all wild shapes (Reported by PatDBunny)
+---The Quiver of Alacrity movement speed bonus should no longer erroneously stack with "Topaz of Swiftness" (Reported by BATCHEST)
+
+DDO Release 82.2 Changes
+---Enhancement "Henshin Mystic: Ki Bolt" description updated
+---Enhancement "Henshin Mystic: Cauldron of Flame" description updated
+---Enhancement "Henshin Mystic: Incinerating Wave" description updated
+---Spell "Ki Explosion" description updated
 
 Other changes merged from other contributers:
 ---Fixes for import from the ddo-gear-planner.com by illusionistpm merged
 ---Fixes for the select item dialog to speed up item sorting by longfreename merged
+------I copied this fix in to the Find Item dialog as well
 ---Fixes for 12 items which had incorrect names merged from work by longfreename
 ---Missing Legendary Duergarcraft slashing weapons added by longfreename
+---Additional augment fixes by illusionistpm merged
 
 Build 2.0.0.87
 

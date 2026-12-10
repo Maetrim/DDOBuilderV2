@@ -914,13 +914,10 @@ int CFindGearDialog::SortCompareFunction(
     CFindGearDialog* pThis = static_cast<CFindGearDialog*>(pWnd);
 
     int sortResult = 0;
+    // SortItemsEx passes the current list control index of each item, so there
+    // is no need to search the control for the item data on every comparison
     size_t index1 = lParam1; // item data index
     size_t index2 = lParam2; // item data index
-
-    // need to find the actual current entry in the list control to compare the
-    // text content
-    index1 = FindItemIndexByItemData(&pThis->m_availableItemsCtrl, index1);
-    index2 = FindItemIndexByItemData(&pThis->m_availableItemsCtrl, index2);
 
     // get the current sort settings
     int column;

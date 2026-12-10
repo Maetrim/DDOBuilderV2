@@ -78,6 +78,8 @@ class CStancesPane :
         afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
         afx_msg LRESULT OnMouseLeave(WPARAM wParam, LPARAM lParam);
         afx_msg void OnHScroll(UINT sbCode, UINT nPos, CScrollBar* pScrollbar);
+        afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
+        afx_msg LRESULT OnThemeChanged(WPARAM wParam, LPARAM lParam);
         DECLARE_MESSAGE_MAP()
 
     private:

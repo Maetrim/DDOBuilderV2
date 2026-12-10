@@ -49,6 +49,8 @@ BEGIN_MESSAGE_MAP(CStancesPane, CFormView)
     ON_MESSAGE(WM_MOUSELEAVE, OnMouseLeave)
     ON_WM_LBUTTONDOWN()
     ON_WM_HSCROLL()
+    ON_WM_CTLCOLOR()
+    ON_REGISTERED_MESSAGE(UWM_THEME_CHANGED, OnThemeChanged)
 END_MESSAGE_MAP()
 #pragma warning(pop)
 
@@ -276,6 +278,59 @@ BOOL CStancesPane::OnEraseBkgnd(CDC* pDC)
     };
 
     return OnEraseBackground(this, pDC, controlsNotToBeErased);
+}
+
+HBRUSH CStancesPane::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
+{
+    // the run time created slider labels and slider controls are drawn on
+    // the theme background in light mode (dark mode support colours them
+    // itself when dark mode is active)
+    HBRUSH hbr = NULL;
+    if (pWnd != NULL)
+    {
+        UINT controlId = pWnd->GetDlgCtrlID();
+        for (auto&& sit : m_sliders)
+        {
+            if (controlId == sit.m_sliderControlId
+                    || controlId == sit.m_sliderControlId + 1)
+            {
+                const int themedControls[] =
+                {
+                    static_cast<int>(controlId),
+                    0 // end marker
+                };
+                hbr = ThemeStaticBackground(this, pDC, pWnd, themedControls);
+                break;
+            }
+        }
+    }
+    return (hbr != NULL) ? hbr : CFormView::OnCtlColor(pDC, pWnd, nCtlColor);
+}
+
+LRESULT CStancesPane::OnThemeChanged(WPARAM, LPARAM)
+{
+    // the slider labels and sliders are created at run time, make sure they
+    // repaint in the new theme's colours straight away. Trackbars cache their
+    // background, resetting the range makes them ask for it again.
+    for (auto&& sit : m_sliders)
+    {
+        if (sit.m_slider != NULL && ::IsWindow(sit.m_slider->GetSafeHwnd()))
+        {
+            sit.m_slider->SetRange(sit.m_sliderMin, sit.m_sliderMax, TRUE);
+            sit.m_slider->RedrawWindow(
+                    NULL,
+                    NULL,
+                    RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_UPDATENOW);
+        }
+        if (sit.m_label != NULL && ::IsWindow(sit.m_label->GetSafeHwnd()))
+        {
+            sit.m_label->RedrawWindow(
+                    NULL,
+                    NULL,
+                    RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+        }
+    }
+    return 0L;
 }
 
 void CStancesPane::CreateStanceWindows()

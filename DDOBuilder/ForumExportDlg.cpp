@@ -2095,6 +2095,23 @@ std::list<std::string> CForumExportDlg::GetLevelEntries(
         ss << ": +1 Level up" END_COLOR;
         lines.push_back(ss.str());
     }
+    // add the spells selected in the spell slots gained at this class level
+    if (level < MAX_CLASS_LEVEL)
+    {
+        std::string ct = m_pBuild->ClassAtLevel(level);
+        if (ct != Class_Unknown)
+        {
+            size_t classLevel = m_pBuild->ClassLevels(ct, level);
+            std::list<TrainedSpell> spells = m_pBuild->TrainedSpellsAtClassLevel(ct, classLevel);
+            for (auto&& sit : spells)
+            {
+                std::stringstream ss;
+                ss << COLOR_MEDIUM_SEA_GREEN "Spell Level " << sit.Level() << ": " END_COLOR;
+                ss << COLOR_FIREBRICK << sit.SpellName() << END_COLOR;
+                lines.push_back(ss.str());
+            }
+        }
+    }
     if (bIncludeSkills)
     {
         // get the ranks spent in each skill for this level
