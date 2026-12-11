@@ -7,6 +7,8 @@
 #include "Feat.h"
 #include "GlobalSupportFunctions.h"
 #include "LogPane.h"
+#include <algorithm>
+#include <set>
 
 #define DL_ELEMENT Life
 
@@ -91,6 +93,8 @@ void Life::EndElement()
 void Life::LoadComplete()
 {
     // handle file upgrades here after load completes
+
+    RemoveRepeatedSelfAndPartyBuffs();
 
     if (m_Race == "Dark Bargainer")
     {
@@ -859,8 +863,34 @@ size_t Life::GuildLevel() const
     return guildLevel;
 }
 
+void Life::RemoveRepeatedSelfAndPartyBuffs()
+{
+    // A file can list the same self and party buff more than once. Every
+    // entry is applied, so the buff's bonuses counted once per copy. Keep
+    // only the first copy of each buff.
+    std::set<std::string> seenBuffs;
+    std::list<std::string>::iterator bit = m_SelfAndPartyBuffs.begin();
+    while (bit != m_SelfAndPartyBuffs.end())
+    {
+        if (!seenBuffs.insert(*bit).second)
+        {
+            bit = m_SelfAndPartyBuffs.erase(bit);
+        }
+        else
+        {
+            ++bit;
+        }
+    }
+}
+
 void Life::EnableSelfAndPartyBuff(const std::string& name)
 {
+    // a buff can only be active once
+    if (std::find(m_SelfAndPartyBuffs.begin(), m_SelfAndPartyBuffs.end(), name)
+            != m_SelfAndPartyBuffs.end())
+    {
+        return;
+    }
     // add it to the list of enabled buffs
     m_SelfAndPartyBuffs.push_front(name);
     Build* pBuild = m_pCharacter->ActiveBuild();
