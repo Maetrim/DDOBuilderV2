@@ -94,22 +94,7 @@ void Life::LoadComplete()
 {
     // handle file upgrades here after load completes
 
-    // A file can list the same self and party buff more than once. Every
-    // entry is applied, so the buff's bonuses counted once per copy. Keep
-    // only the first copy of each buff.
-    std::set<std::string> seenBuffs;
-    std::list<std::string>::iterator bit = m_SelfAndPartyBuffs.begin();
-    while (bit != m_SelfAndPartyBuffs.end())
-    {
-        if (!seenBuffs.insert(*bit).second)
-        {
-            bit = m_SelfAndPartyBuffs.erase(bit);
-        }
-        else
-        {
-            ++bit;
-        }
-    }
+    RemoveRepeatedSelfAndPartyBuffs();
 
     if (m_Race == "Dark Bargainer")
     {
@@ -876,6 +861,26 @@ size_t Life::GuildLevel() const
         }
     }
     return guildLevel;
+}
+
+void Life::RemoveRepeatedSelfAndPartyBuffs()
+{
+    // A file can list the same self and party buff more than once. Every
+    // entry is applied, so the buff's bonuses counted once per copy. Keep
+    // only the first copy of each buff.
+    std::set<std::string> seenBuffs;
+    std::list<std::string>::iterator bit = m_SelfAndPartyBuffs.begin();
+    while (bit != m_SelfAndPartyBuffs.end())
+    {
+        if (!seenBuffs.insert(*bit).second)
+        {
+            bit = m_SelfAndPartyBuffs.erase(bit);
+        }
+        else
+        {
+            ++bit;
+        }
+    }
 }
 
 void Life::EnableSelfAndPartyBuff(const std::string& name)

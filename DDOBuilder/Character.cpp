@@ -196,6 +196,8 @@ size_t Character::AppendLife(const Life& life)
 {
     m_Lives.push_back(life);
     m_Lives.back().UpdateBuildLifePointers(this);
+    // lives imported from another file do not go through LoadComplete
+    m_Lives.back().RemoveRepeatedSelfAndPartyBuffs();
     m_pDocument->SetModifiedFlag(TRUE);
     return m_Lives.size() - 1;    // 0 based
 }

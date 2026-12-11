@@ -85,6 +85,7 @@ class Life :
         size_t GuildLevel() const;
 
         // self and party buffs
+        void RemoveRepeatedSelfAndPartyBuffs();
         void EnableSelfAndPartyBuff(const std::string& name);
         void DisableSelfAndPartyBuff(const std::string& name);
 
