@@ -591,7 +591,7 @@ void CForumExportDlg::AddTableEntryBreakdown(
     BreakdownType bt)
 {
     BreakdownItem* pBI = FindBreakdown(bt);
-    size_t value = (size_t)pBI->CappedTotal();      // whole numbers only
+    int value = static_cast<int>(pBI->CappedTotal());      // whole numbers only
     forumExport << TR;
     forumExport << TD << header << END_TD;
     forumExport << TD << sub << END_TD;
